@@ -67,6 +67,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Regenerated library goldens and showroom references for the closed caps.
 
 ### Fixed
+- Swept surfaces no longer texture their end caps from a single texel column,
+  which read as a swirl on the rear of a torso (and on every rigid part); caps
+  now project a small texture disc.
+- The closing radial quad no longer interpolates `V` backwards across the whole
+  texture, removing the banded seam streak around limbs and torsos.
+- The per-part closure gate welds coincident positions before counting edges, so
+  UV seams are no longer misreported as open surfaces.
 - The published viewer rendered an empty gallery because `three.module.js`
   imported a `three.core.js` file that was never vendored; the full 0.187.0
   module split is now shipped.

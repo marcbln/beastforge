@@ -113,7 +113,10 @@ surfaces:
 - `radius` is a `{start, end}` linear profile or a per-position list.
 - `rings` is the number of cross-sections; `segments` is the number of radial
   samples. Both must be positive (rings ≥ 2, segments ≥ 3).
-- UVs are emitted by the sweep: `U` along the sweep and `V` around it.
+- UVs are emitted by the sweep: `U` along the sweep and `V` around it. The
+  closing radial column is duplicated at `V = 1`, so the last quad wraps
+  forward; caps project a small texture disc rather than collapsing the rim
+  onto one texel column.
 - Silhouette modifiers are seeded and deterministic: `taper`, `twist`,
   `radial_noise`, `squash`, `scale`.
 - A rigid part binds to exactly one bone with weight 1.0 and is capped.

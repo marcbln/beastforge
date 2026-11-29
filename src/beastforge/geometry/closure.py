@@ -75,7 +75,16 @@ def analyze_part(positions: np.ndarray, indices: np.ndarray, name: str) -> Closu
     else:
         signed_volume = 0.0
 
-    for triangle in indices:
+    # UV seams duplicate vertices that share an exact position. Weld those
+    # before counting edges so the gate measures surface topology rather than
+    # the seam layout. Degeneracy and volume still use the raw triangles.
+    if positions.size and indices.size:
+        _unique_positions, inverse = np.unique(positions, axis=0, return_inverse=True)
+        welded_indices = inverse.reshape(-1)[indices]
+    else:
+        welded_indices = indices
+
+    for triangle in welded_indices:
         edges = (
             (triangle[0], triangle[1]),
             (triangle[1], triangle[2]),

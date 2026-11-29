@@ -17,6 +17,26 @@ from beastforge.rig.skeleton import BuiltSkeleton
 from beastforge.rig.weights import joint_weights
 from beastforge.rng import derive_phases
 
+# Caps project a disc of the texture instead of collapsing onto one texel
+# column. Mapping the rim's full V range onto a single U (the old cap fan)
+# squeezes an entire texture column through the cap apex, which reads as a
+# swirl. A disc centred on the texture keeps every cap triangle non-degenerate
+# in UV space; the radius matches the side's texel density because V spans one
+# tile over the circumference (2*pi*R).
+_CAP_UV_CENTER = 0.5
+_CAP_UV_RADIUS = 1.0 / math.tau
+
+
+def _cap_disc_uv(theta: float) -> np.ndarray:
+    """UV for one rim vertex of a cap disc, aligned with the ring angle."""
+    return np.array(
+        [
+            _CAP_UV_CENTER + _CAP_UV_RADIUS * math.cos(theta),
+            _CAP_UV_CENTER + _CAP_UV_RADIUS * math.sin(theta),
+        ],
+        dtype=np.float64,
+    )
+
 
 @dataclass
 class SurfaceGeometry:
@@ -170,6 +190,10 @@ def sweep_surface(
     joint_rows: list[np.ndarray] = []
     weight_rows: list[np.ndarray] = []
 
+    # One extra radial column duplicates the seam at V=1 so the closing quad
+    # interpolates to the texture edge instead of wrapping backwards to V=0.
+    columns = segments + 1
+
     tangent = samples[0][1]
     normal = _first_normal(tangent)
     previous_tangent = tangent
@@ -202,8 +226,11 @@ def sweep_surface(
         total_weight = float(weights.sum())
         weights = weights / total_weight if total_weight > 0.0 else np.array([1.0, 0.0, 0.0, 0.0])
 
-        for segment_radial in range(segments):
-            theta = math.tau * segment_radial / segments + float(modifiers.twist) * u
+        for segment_radial in range(columns):
+            # ``segment_radial`` can equal ``segments`` (the seam column); reuse
+            # the first column's angle so its position is bit-identical and the
+            # closure weld sees one vertex, not two.
+            theta = math.tau * (segment_radial % segments) / segments + float(modifiers.twist) * u
             radial = np.cos(theta) * normal + np.sin(theta) * binormal
             radius = (
                 base_radius * taper * _noise_multiplier(modifiers, surface.name, seed, u, theta)
@@ -219,31 +246,54 @@ def sweep_surface(
     indices: list[np.ndarray] = []
     for ring in range(rings - 1):
         for segment_radial in range(segments):
-            a = ring * segments + segment_radial
-            b = ring * segments + (segment_radial + 1) % segments
-            c = (ring + 1) * segments + segment_radial
-            d = (ring + 1) * segments + (segment_radial + 1) % segments
+            a = ring * columns + segment_radial
+            b = ring * columns + segment_radial + 1
+            c = (ring + 1) * columns + segment_radial
+            d = (ring + 1) * columns + segment_radial + 1
             indices.append(np.array([a, d, c], dtype=np.uint32))
             indices.append(np.array([a, b, d], dtype=np.uint32))
 
     if caps:
+        start_joints = joint_rows[0]
+        start_weights = weight_rows[0]
+        last_ring = (rings - 1) * columns
+        end_joints = joint_rows[last_ring]
+        end_weights = weight_rows[last_ring]
+
         start_center = len(positions)
         positions.append(samples[0][0].copy())
-        uvs.append(np.array([0.0, 0.0]))
-        joint_rows.append(joint_rows[0])
-        weight_rows.append(weight_rows[0])
+        uvs.append(np.array([_CAP_UV_CENTER, _CAP_UV_CENTER], dtype=np.float64))
+        joint_rows.append(start_joints)
+        weight_rows.append(start_weights)
+        start_ring: list[int] = []
+        for segment_radial in range(segments):
+            theta = math.tau * segment_radial / segments
+            start_ring.append(len(positions))
+            positions.append(positions[segment_radial].copy())
+            uvs.append(_cap_disc_uv(theta))
+            joint_rows.append(start_joints)
+            weight_rows.append(start_weights)
+
         end_center = len(positions)
         positions.append(samples[-1][0].copy())
-        uvs.append(np.array([1.0, 0.0]))
-        joint_rows.append(joint_rows[-1])
-        weight_rows.append(weight_rows[-1])
+        uvs.append(np.array([_CAP_UV_CENTER, _CAP_UV_CENTER], dtype=np.float64))
+        joint_rows.append(end_joints)
+        weight_rows.append(end_weights)
+        end_ring: list[int] = []
         for segment_radial in range(segments):
-            a = segment_radial
-            b = (segment_radial + 1) % segments
+            theta = math.tau * segment_radial / segments + float(modifiers.twist)
+            end_ring.append(len(positions))
+            positions.append(positions[last_ring + segment_radial].copy())
+            uvs.append(_cap_disc_uv(theta))
+            joint_rows.append(end_joints)
+            weight_rows.append(end_weights)
+
+        for segment_radial in range(segments):
+            a = start_ring[segment_radial]
+            b = start_ring[(segment_radial + 1) % segments]
             indices.append(np.array([start_center, b, a], dtype=np.uint32))
-            last_ring = (rings - 1) * segments
-            c = last_ring + segment_radial
-            d = last_ring + (segment_radial + 1) % segments
+            c = end_ring[segment_radial]
+            d = end_ring[(segment_radial + 1) % segments]
             indices.append(np.array([end_center, c, d], dtype=np.uint32))
 
     return SurfaceGeometry(
@@ -282,6 +332,7 @@ def rigid_surface(
     uvs: list[np.ndarray] = []
     joint_rows: list[np.ndarray] = []
     weight_rows: list[np.ndarray] = []
+    columns = segments + 1
     tangent = samples[0][1]
     normal = _first_normal(tangent)
     previous_tangent = tangent
@@ -290,8 +341,11 @@ def rigid_surface(
         normal = _rotate_normal(previous_tangent, tangent, normal)
         previous_tangent = tangent
         binormal = np.cross(tangent, normal)
-        for segment_radial in range(segments):
-            theta = math.tau * segment_radial / segments + float(modifiers.twist) * u
+        for segment_radial in range(columns):
+            # ``segment_radial`` can equal ``segments`` (the seam column); reuse
+            # the first column's angle so its position is bit-identical and the
+            # closure weld sees one vertex, not two.
+            theta = math.tau * (segment_radial % segments) / segments + float(modifiers.twist) * u
             radial = np.cos(theta) * normal + np.sin(theta) * binormal
             offset = radial * radius
             offset = offset * np.asarray(modifiers.squash, dtype=np.float64)
@@ -304,29 +358,45 @@ def rigid_surface(
     indices: list[np.ndarray] = []
     for ring in range(rings - 1):
         for segment_radial in range(segments):
-            a = ring * segments + segment_radial
-            b = ring * segments + (segment_radial + 1) % segments
-            c = (ring + 1) * segments + segment_radial
-            d = (ring + 1) * segments + (segment_radial + 1) % segments
+            a = ring * columns + segment_radial
+            b = ring * columns + segment_radial + 1
+            c = (ring + 1) * columns + segment_radial
+            d = (ring + 1) * columns + segment_radial + 1
             indices.append(np.array([a, d, c], dtype=np.uint32))
             indices.append(np.array([a, b, d], dtype=np.uint32))
     start_center = len(positions)
     positions.append(samples[0][0].copy())
-    uvs.append(np.array([0.0, 0.0]))
+    uvs.append(np.array([_CAP_UV_CENTER, _CAP_UV_CENTER], dtype=np.float64))
     joint_rows.append(joints)
     weight_rows.append(weights)
+    start_ring: list[int] = []
+    for segment_radial in range(segments):
+        theta = math.tau * segment_radial / segments
+        start_ring.append(len(positions))
+        positions.append(positions[segment_radial].copy())
+        uvs.append(_cap_disc_uv(theta))
+        joint_rows.append(joints)
+        weight_rows.append(weights)
+    last_ring = (rings - 1) * columns
     end_center = len(positions)
     positions.append(samples[-1][0].copy())
-    uvs.append(np.array([1.0, 0.0]))
+    uvs.append(np.array([_CAP_UV_CENTER, _CAP_UV_CENTER], dtype=np.float64))
     joint_rows.append(joints)
     weight_rows.append(weights)
+    end_ring: list[int] = []
     for segment_radial in range(segments):
-        a = segment_radial
-        b = (segment_radial + 1) % segments
+        theta = math.tau * segment_radial / segments + float(modifiers.twist)
+        end_ring.append(len(positions))
+        positions.append(positions[last_ring + segment_radial].copy())
+        uvs.append(_cap_disc_uv(theta))
+        joint_rows.append(joints)
+        weight_rows.append(weights)
+    for segment_radial in range(segments):
+        a = start_ring[segment_radial]
+        b = start_ring[(segment_radial + 1) % segments]
         indices.append(np.array([start_center, b, a], dtype=np.uint32))
-        last_ring = (rings - 1) * segments
-        c = last_ring + segment_radial
-        d = last_ring + (segment_radial + 1) % segments
+        c = end_ring[segment_radial]
+        d = end_ring[(segment_radial + 1) % segments]
         indices.append(np.array([end_center, c, d], dtype=np.uint32))
 
     return SurfaceGeometry(
