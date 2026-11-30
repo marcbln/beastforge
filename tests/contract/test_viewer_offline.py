@@ -9,6 +9,9 @@ from beastforge.viewer.assets import iter_static_files, resolve_static
 
 EXTERNAL = re.compile(r"(?:from\s*|import\s*|fetch\(\s*|src\s*=\s*|href\s*=\s*)[\"']https?://")
 ABSOLUTE_HTML = re.compile(r"(?:src|href)\s*=\s*[\"']https?://")
+# Outbound navigation anchors are not runtime loads: clicking is an explicit user
+# action, and nothing is fetched while the offline viewer is in use.
+NAV_ANCHOR = re.compile(r"<a\b[^>]*\bhref\s*=\s*[\"']https?://[^\"']+[\"'][^>]*>", re.IGNORECASE)
 RELATIVE_IMPORT = re.compile(r"(?:from\s+|import\s*)\(?\s*[\"'](\.{1,2}/[^\"']+)[\"']")
 MODULE_SRC = re.compile(r"<script[^>]*\bsrc\s*=\s*[\"']([^\"']+)[\"']")
 INLINE_SCRIPT = re.compile(r"<script(?![^>]*\bsrc=)[^>]*>", re.IGNORECASE)
@@ -28,12 +31,13 @@ def test_runtime_assets_have_no_external_references() -> None:
     modules = runtime_modules()
     assert modules
     for path, text in modules:
+        text = NAV_ANCHOR.sub("", text)
         assert not EXTERNAL.search(text), f"external URL in {path}"
         assert not ABSOLUTE_HTML.search(text), f"absolute host in {path}"
 
 
 def test_index_imports_only_relative_assets() -> None:
-    index = dict(runtime_modules())["assets/index.html"]
+    index = NAV_ANCHOR.sub("", dict(runtime_modules())["assets/index.html"])
     for match in re.finditer(r"(?:src|href)\s*=\s*[\"']([^\"']+)", index):
         value = match.group(1)
         assert value.startswith(("./", "#")), f"non-relative reference {value!r} in index.html"

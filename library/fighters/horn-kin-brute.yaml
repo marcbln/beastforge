@@ -1,0 +1,305 @@
+meta:
+  name: horn-kin-brute
+  description: "A horned, hooved brute: beast parts on the biped rig, the bridge between the creature and fighter halves of the library."
+  category: fighter
+  tags: [fighter, humanoid, beast-kin, kicker, bridge]
+  author: beastforge
+  tested_with: "0.2.0"
+  version: "1.0.0"
+
+params:
+  - {name: seed, type: int, default: 3303, min: 0, max: 1000000,
+     description: "Deterministic noise seed for scars, creases, and cloth grain."}
+
+budgets: {vertices: 20000, bones: 64, triangles: 60000, max_clip_ticks: 600}
+
+skeleton:
+  root: root
+  bones:
+    - {name: root, parent: null,
+       rest: {translation: [0, 0, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: hips, parent: root,
+       rest: {translation: [0, 1.02, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: spine-01, parent: hips,
+       rest: {translation: [0, 0.19, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: spine-02, parent: spine-01,
+       rest: {translation: [0, 0.19, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: chest, parent: spine-02,
+       rest: {translation: [0, 0.17, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: neck, parent: chest,
+       rest: {translation: [0, 0.1, -0.005], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: head, parent: neck,
+       rest: {translation: [0, 0.12, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: hair, parent: head,
+       rest: {translation: [0, 0.0504, 0.005], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: clavicle-l, parent: chest,
+       rest: {translation: [0.065, 0.105, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: upper-arm-l, parent: clavicle-l,
+       rest: {translation: [0.155, -0.015, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: forearm-l, parent: upper-arm-l,
+       rest: {translation: [0, -0.3, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: hand-l, parent: forearm-l,
+       rest: {translation: [0, -0.26, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: clavicle-r, parent: chest,
+       rest: {translation: [-0.065, 0.105, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: upper-arm-r, parent: clavicle-r,
+       rest: {translation: [-0.155, -0.015, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: forearm-r, parent: upper-arm-r,
+       rest: {translation: [0, -0.3, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: hand-r, parent: forearm-r,
+       rest: {translation: [0, -0.26, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: thigh-l, parent: hips,
+       rest: {translation: [0.11, -0.03, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: shin-l, parent: thigh-l,
+       rest: {translation: [0, -0.46, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: foot-l, parent: shin-l,
+       rest: {translation: [0, -0.44, -0.065], rotation: [-0.7071067811865476, 0.0, 0.0, 0.7071067811865476], scale: [1, 1, 1]}}
+    - {name: thigh-r, parent: hips,
+       rest: {translation: [-0.11, -0.03, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: shin-r, parent: thigh-r,
+       rest: {translation: [0, -0.46, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: foot-r, parent: shin-r,
+       rest: {translation: [0, -0.44, -0.065], rotation: [-0.7071067811865476, 0.0, 0.0, 0.7071067811865476], scale: [1, 1, 1]}}
+    - {name: sash-01, parent: hips,
+       rest: {translation: [0.08, -0.05, -0.14], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: sash-02, parent: sash-01,
+       rest: {translation: [0, -0.21, 0.013], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: sash-03, parent: sash-02,
+       rest: {translation: [0, -0.19, 0.013], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: horn-a-l, parent: head,
+       rest: {translation: [0.055, 0.075, 0.015], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: horn-b-l, parent: horn-a-l,
+       rest: {translation: [0.035, 0.05, 0.12], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: horn-a-r, parent: head,
+       rest: {translation: [-0.055, 0.075, 0.015], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: horn-b-r, parent: horn-a-r,
+       rest: {translation: [-0.035, 0.05, 0.12], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: tail-01, parent: hips,
+       rest: {translation: [0, -0.03, 0.14], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: tail-02, parent: tail-01,
+       rest: {translation: [0, -0.09, 0.17], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: tail-03, parent: tail-02,
+       rest: {translation: [0, -0.13, 0.15], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+  chains:
+    - {name: arm-l, bones: [upper-arm-l, forearm-l, hand-l]}
+    - {name: arm-r, bones: [upper-arm-r, forearm-r, hand-r]}
+    - {name: leg-l, bones: [thigh-l, shin-l, foot-l]}
+    - {name: leg-r, bones: [thigh-r, shin-r, foot-r]}
+    - {name: sash, bones: [sash-01, sash-02, sash-03]}
+    - {name: head-chain, bones: [neck, head]}
+    - {name: horn-l, bones: [horn-a-l, horn-b-l]}
+    - {name: horn-r, bones: [horn-a-r, horn-b-r]}
+    - {name: tail, bones: [tail-01, tail-02, tail-03]}
+
+surfaces: []
+
+parts:
+  - name: torso
+    preset: humanoid-torso
+    preset_version: "1.0.0"
+    bind: {spine-1: spine-01, spine-2: spine-02, chest: chest}
+    overrides: {"radius-start": 0.195, "radius-end": 0.18, "squash-z": 0.86}
+    material: skin
+  - name: neck
+    preset: humanoid-neck
+    preset_version: "1.0.0"
+    bind: {neck: neck, skull: head}
+    material: skin
+  - name: head
+    preset: humanoid-head
+    preset_version: "1.0.0"
+    bind: {skull: head}
+    overrides: {"radius-start": 0.108, "squash-y": 1.06, "squash-z": 1.1}
+    material: skin
+  - name: hair
+    preset: humanoid-hair
+    preset_version: "1.0.0"
+    bind: {crown: hair}
+    overrides: {"squash-y": 0.36, "radius-start": 0.104}
+    material: hair
+  - name: belt
+    preset: humanoid-belt
+    preset_version: "1.0.0"
+    bind: {waist: hips}
+    material: cloth
+  - name: sash
+    preset: cloth-strip
+    preset_version: "1.0.0"
+    bind: {top: sash-01, mid: sash-02, tip: sash-03}
+    overrides: {"radius-start": 0.06, "radius-end": 0.052}
+    material: cloth
+  - name: arm-l
+    preset: humanoid-arm
+    preset_version: "1.0.0"
+    bind: {shoulder: upper-arm-l, elbow: forearm-l, wrist: hand-l}
+    overrides: {"radius-start": 0.088, "radius-end": 0.044}
+    material: skin
+  - name: fist-l
+    preset: humanoid-fist
+    preset_version: "1.0.0"
+    bind: {hand: hand-l}
+    material: wrap
+  - name: leg-l
+    preset: humanoid-leg
+    preset_version: "1.0.0"
+    bind: {hip: thigh-l, knee: shin-l, ankle: foot-l}
+    overrides: {"radius-start": 0.1, "radius-end": 0.05}
+    material: skin
+  - name: foot-l
+    preset: humanoid-foot
+    preset_version: "1.0.0"
+    bind: {ankle: foot-l}
+    overrides: {"radius-start": 0.1, "squash-y": 0.46}
+    material: boot
+  - name: arm-r
+    preset: humanoid-arm
+    preset_version: "1.0.0"
+    bind: {shoulder: upper-arm-r, elbow: forearm-r, wrist: hand-r}
+    overrides: {"radius-start": 0.088, "radius-end": 0.044}
+    material: skin
+  - name: fist-r
+    preset: humanoid-fist
+    preset_version: "1.0.0"
+    bind: {hand: hand-r}
+    material: wrap
+  - name: leg-r
+    preset: humanoid-leg
+    preset_version: "1.0.0"
+    bind: {hip: thigh-r, knee: shin-r, ankle: foot-r}
+    overrides: {"radius-start": 0.1, "radius-end": 0.05}
+    material: skin
+  - name: foot-r
+    preset: humanoid-foot
+    preset_version: "1.0.0"
+    bind: {ankle: foot-r}
+    overrides: {"radius-start": 0.1, "squash-y": 0.46}
+    material: boot
+  - name: horn-l
+    preset: humanoid-horn
+    preset_version: "1.0.0"
+    bind: {base: horn-a-l, tip: horn-b-l}
+    overrides: {radius-start: 0.062, radius-end: 0.012}
+    material: horn
+  - name: horn-r
+    preset: humanoid-horn
+    preset_version: "1.0.0"
+    bind: {base: horn-a-r, tip: horn-b-r}
+    overrides: {radius-start: 0.062, radius-end: 0.012}
+    material: horn
+  - name: tail
+    preset: organic-tail
+    preset_version: "1.0.0"
+    bind: {base: tail-01, mid: tail-02, tip: tail-03}
+    overrides: {radius-start: 0.075, radius-end: 0.022}
+    material: skin
+
+materials:
+  - {name: skin, texture: leather, params: {"base-color": "#7a5a44", "crease-color": "#2e1d12", "seed": 8}, size: 256x256, metallic: 0.0, roughness: 0.88}
+  - {name: wrap, texture: denim, params: {"indigo": "#4d4232", "highlight": "#a2937a", "seed": 19}, size: 256x256, metallic: 0.0, roughness: 0.92}
+  - {name: cloth, texture: denim, params: {"indigo": "#4a3f30", "highlight": "#95866d", "seed": 23}, size: 256x256, metallic: 0.0, roughness: 0.92}
+  - {name: boot, texture: leather, params: {"base-color": "#2e2118", "crease-color": "#150e09", "seed": 24}, size: 256x256, metallic: 0.0, roughness: 0.88}
+  - {name: hair, texture: hair, params: {"root-color": "#241811", "tip-color": "#7c5c3a", "seed": 5}, size: 256x256, metallic: 0.0, roughness: 0.96}
+  - {name: horn, texture: marble-veined, params: {"body-color": "#d8cdb4", "vein-color": "#6d5f45", "seed": 31}, size: 256x256, metallic: 0.0, roughness: 0.55}
+
+clips:
+  - {name: idle, generator: breathe, duration: 2.4, loop: true,
+     params: {amplitude: 0.03, cycles: 1}}
+  - {name: locomotion, generator: gait, duration: 1.0, loop: true,
+     params: {stride: 0.48, duty: 0.62, bob: 0.03}}
+  - name: attack
+    generator: strike
+    ticks: 32
+    loop: false
+    params: {"side": "right", "kind": "kick", "windup": 0.18, "strike": 0.1, "recovery": 0.26, "reach": 1.2, "twist": 0.3}
+    events:
+      - {name: impact, time: 0.23}
+  - {name: hurt, generator: recoil, duration: 0.5, loop: false,
+     params: {amplitude: 0.20, decay: 8.0}}
+  - {name: death, generator: death-collapse, duration: 1.5, loop: false,
+     params: {collapse: 0.95}}
+  - name: stance
+    generator: pose-track
+    duration: 2.4
+    loop: true
+    params:
+      poses:
+        stance:
+          spine-01: [-5, 4, 0]
+          spine-02: [-3, 6, 0]
+          chest: [0, 4, 0]
+          neck: [5, -4, 0]
+          head: [3, -6, 0]
+          upper-arm-l: [30, 0, -14]
+          forearm-l: [86, 0, 0]
+          hand-l: [12, 0, 0]
+          upper-arm-r: [46, 0, 12]
+          forearm-r: [102, 0, 0]
+          hand-r: [8, 0, 0]
+          thigh-l: [9, 0, 4]
+          shin-l: [-16, 0, 0]
+          foot-l: [7, 0, 0]
+          thigh-r: [-11, 0, -4]
+          shin-r: [-9, 0, 0]
+          foot-r: [5, 0, 0]
+        stance-settle:
+          spine-01: [-7, 5, 0]
+          spine-02: [-4, 7, 0]
+          chest: [0, 4, 0]
+          neck: [5, -4, 0]
+          head: [3, -6, 0]
+          upper-arm-l: [27, 0, -15]
+          forearm-l: [90, 0, 0]
+          hand-l: [12, 0, 0]
+          upper-arm-r: [43, 0, 13]
+          forearm-r: [106, 0, 0]
+          hand-r: [8, 0, 0]
+          thigh-l: [11, 0, 4]
+          shin-l: [-20, 0, 0]
+          foot-l: [7, 0, 0]
+          thigh-r: [-13, 0, -4]
+          shin-r: [-11, 0, 0]
+          foot-r: [5, 0, 0]
+      keys:
+        - {at: 0.0, pose: stance}
+        - {at: 1.2, pose: stance-settle}
+        - {at: 2.4, pose: stance}
+  - name: roar
+    generator: pose-track
+    duration: 1.4
+    loop: false
+    params:
+      poses:
+        pose:
+          spine-01: [8, 0, 0]
+          spine-02: [10, 0, 0]
+          chest: [8, 0, 0]
+          neck: [16, 0, 0]
+          head: [20, 0, 0]
+          upper-arm-l: [58, 0, -52]
+          forearm-l: [72, 0, 0]
+          hand-l: [-24, 0, 0]
+          upper-arm-r: [58, 0, 52]
+          forearm-r: [72, 0, 0]
+          hand-r: [-24, 0, 0]
+          thigh-l: [4, 0, 8]
+          shin-l: [-12, 0, 0]
+          foot-l: [5, 0, 0]
+          thigh-r: [-4, 0, -8]
+          shin-r: [-12, 0, 0]
+          foot-r: [5, 0, 0]
+      keys:
+        - {at: 0.0, pose: pose}
+        - {at: 1.4, pose: pose}
+
+sockets:
+  - {name: fist-l, bone: hand-l, offset: [0, -0.06, 0]}
+  - {name: fist-r, bone: hand-r, offset: [0, -0.06, 0]}
+  - {name: weapon-r, bone: hand-r, offset: [0, -0.07, -0.02]}
+
+volumes:
+  - {name: body-hull, role: hit, center: [0, 1.26, 0],
+     extents: [0.30, 0.34, 0.20]}
+  - {name: skull, role: weak-point, bone: head, center: [0, 0, 0],
+     extents: [0.13, 0.14, 0.13]}
+  - {name: stance-zone, role: collision, center: [0, 0.51, 0],
+     extents: [0.24, 0.51, 0.24]}

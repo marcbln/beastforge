@@ -1,0 +1,36 @@
+name: humanoid-leg
+family: organic
+version: "1.0.0"
+description: "Closed biped leg from hip to ankle with a thigh and calf swell."
+surface:
+  mode: sweep
+  kind: swept-solid
+  bones: ["@hip", "@knee", "@ankle"]
+  rings: 12
+  segments: 8
+  radius: [0.086, 0.104, 0.074, 0.043]
+  blend: 0.22
+  modifiers:
+    squash: [1.0, 1.0, 1.02]
+    taper: {start: 1.0, end: 0.96}
+  material: hide
+params:
+  - {name: radius-start, type: float, min: 0.02, max: 0.4, unit: m,
+     description: "Radius at the hip."}
+  - {name: radius-end, type: float, min: 0.01, max: 0.4, unit: m,
+     description: "Radius at the ankle."}
+  - {name: rings, type: int, min: 4, max: 32, unit: count,
+     description: "Rings along the leg."}
+  - {name: segments, type: int, min: 4, max: 24, unit: count,
+     description: "Radial segments per ring."}
+  - {name: squash-x, type: float, min: 0.2, max: 3.0, unit: ratio,
+     description: "Left/right multiplier."}
+  - {name: squash-z, type: float, min: 0.2, max: 3.0, unit: ratio,
+     description: "Front/back multiplier."}
+controls:
+  - {name: swing, joint: "@hip", axis: [1, 0, 0], mode: rotation,
+     range: {min: -50, max: 60}, default: 0, units: deg}
+  - {name: knee, joint: "@knee", axis: [1, 0, 0], mode: rotation,
+     range: {min: -130, max: 10}, default: 0, units: deg}
+  - {name: ankle, joint: "@ankle", axis: [1, 0, 0], mode: rotation,
+     range: {min: -35, max: 35}, default: 0, units: deg}

@@ -25,7 +25,7 @@ from beastforge.utils.canonical import canonical_json
 SCHEMA_VERSION = "1.0"
 SCHEMA_MAJOR = "1"
 GENERATOR = "beastforge"
-CATEGORY_ORDER: tuple[str, ...] = ("boss", "quadruped", "swarm", "other")
+CATEGORY_ORDER: tuple[str, ...] = ("boss", "fighter", "quadruped", "swarm", "other")
 
 
 class CatalogVersionError(ValueError):

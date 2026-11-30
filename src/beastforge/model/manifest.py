@@ -17,6 +17,8 @@ GeneratorName = Literal[
     "hover-bob",
     "recoil",
     "telegraph-attack",
+    "strike",
+    "pose-track",
     "death-collapse",
     "baseline",
 ]
@@ -37,7 +39,7 @@ class Vec3(Strict):
 
 class ManifestCreature(Strict):
     name: str
-    category: Literal["boss", "quadruped", "swarm", "other"]
+    category: Literal["boss", "fighter", "quadruped", "swarm", "other"]
     description: str
 
 

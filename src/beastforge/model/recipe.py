@@ -172,7 +172,7 @@ class Meta(StrictModel):
 
     name: str
     description: str
-    category: Literal["boss", "quadruped", "swarm", "other"]
+    category: Literal["boss", "fighter", "quadruped", "swarm", "other"]
     tags: list[str] = Field(default_factory=list)
     author: str | None = None
     tested_with: str

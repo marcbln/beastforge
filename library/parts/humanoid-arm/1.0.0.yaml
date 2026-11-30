@@ -1,0 +1,42 @@
+name: humanoid-arm
+family: organic
+version: "1.0.0"
+description: "Closed biped arm from shoulder to wrist, with a deltoid bulge."
+surface:
+  mode: sweep
+  kind: swept-solid
+  bones: ["@shoulder", "@elbow", "@wrist"]
+  rings: 12
+  segments: 8
+  radius: [0.082, 0.084, 0.058, 0.040]
+  blend: 0.22
+  modifiers:
+    squash: [1.0, 1.0, 1.0]
+    taper: {start: 1.0, end: 0.95}
+  material: hide
+params:
+  - {name: radius-start, type: float, min: 0.02, max: 0.4, unit: m,
+     description: "Radius at the shoulder."}
+  - {name: radius-end, type: float, min: 0.01, max: 0.4, unit: m,
+     description: "Radius at the wrist."}
+  - {name: rings, type: int, min: 4, max: 32, unit: count,
+     description: "Rings along the arm."}
+  - {name: segments, type: int, min: 4, max: 24, unit: count,
+     description: "Radial segments per ring."}
+  - {name: taper-start, type: float, min: 0.2, max: 2.0, unit: ratio,
+     description: "Radius multiplier at the shoulder."}
+  - {name: taper-end, type: float, min: 0.2, max: 2.0, unit: ratio,
+     description: "Radius multiplier at the wrist."}
+  - {name: squash-x, type: float, min: 0.2, max: 3.0, unit: ratio,
+     description: "Left/right multiplier."}
+  - {name: squash-y, type: float, min: 0.2, max: 3.0, unit: ratio,
+     description: "Vertical multiplier."}
+  - {name: squash-z, type: float, min: 0.2, max: 3.0, unit: ratio,
+     description: "Front/back multiplier."}
+controls:
+  - {name: swing, joint: "@shoulder", axis: [1, 0, 0], mode: rotation,
+     range: {min: -80, max: 120}, default: 0, units: deg}
+  - {name: elbow, joint: "@elbow", axis: [1, 0, 0], mode: rotation,
+     range: {min: -10, max: 140}, default: 0, units: deg}
+  - {name: wrist, joint: "@wrist", axis: [0, 0, 1], mode: rotation,
+     range: {min: -45, max: 45}, default: 0, units: deg}

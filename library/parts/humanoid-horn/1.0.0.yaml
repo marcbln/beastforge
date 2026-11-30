@@ -1,0 +1,26 @@
+name: humanoid-horn
+family: organic
+version: "1.0.0"
+description: "Closed tapered horn along a two-bone chain."
+surface:
+  mode: sweep
+  kind: swept-solid
+  bones: ["@base", "@tip"]
+  rings: 7
+  segments: 8
+  radius: [0.058, 0.040, 0.004]
+  blend: 0.2
+  material: horn
+params:
+  - {name: radius-start, type: float, min: 0.01, max: 0.3, unit: m,
+     description: "Radius at the base."}
+  - {name: radius-end, type: float, min: 0.002, max: 0.2, unit: m,
+     description: "Radius at the tip."}
+  - {name: rings, type: int, min: 3, max: 24, unit: count,
+     description: "Rings along the horn."}
+  - {name: segments, type: int, min: 4, max: 16, unit: count,
+     description: "Radial segments per ring."}
+  - {name: taper-start, type: float, min: 0.2, max: 2.0, unit: ratio,
+     description: "Radius multiplier at the base."}
+  - {name: taper-end, type: float, min: 0.05, max: 2.0, unit: ratio,
+     description: "Radius multiplier at the tip."}

@@ -19,7 +19,11 @@ def _duration(clip: Clip) -> float | None:
 
 
 def check_clips(
-    recipe: Recipe, *, recipe_label: str, max_ticks: int = 600
+    recipe: Recipe,
+    *,
+    recipe_label: str,
+    max_ticks: int = 600,
+    bone_names: set[str] | None = None,
 ) -> list[ValidationFinding]:
     """Check reserved clips, durations, generator parameters, and events."""
     findings: list[ValidationFinding] = []
@@ -150,7 +154,9 @@ def check_clips(
                 )
             )
 
-        findings.extend(check_clip_params(clip, recipe_label=recipe_label))
+        findings.extend(
+            check_clip_params(clip, recipe_label=recipe_label, bone_names=bone_names)
+        )
 
         event_names: list[str] = []
         for event_index, event in enumerate(clip.events):

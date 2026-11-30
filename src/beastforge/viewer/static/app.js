@@ -26,6 +26,7 @@ import { renderInspector } from "./lib/inspector.js";
 import { Stage, loadModel } from "./lib/stage.js";
 
 const els = {
+  filters: document.getElementById("filters"),
   category: document.getElementById("category-filter"),
   search: document.getElementById("search"),
   clear: document.getElementById("clear-filters"),
@@ -329,6 +330,9 @@ async function openStage(current) {
 
   els.galleryView.hidden = true;
   els.stageView.hidden = false;
+  // Single-beast mode: gallery-only controls would be misleading here.
+  els.filters.hidden = true;
+  els.matchCount.hidden = true;
   els.stageTitle.textContent = entry.name;
   els.stageCategory.textContent = entry.category;
   renderInspector(els.inspector, { manifest, raw: manifest, onPlayEvent: playEvent });
@@ -515,6 +519,8 @@ function updateTime(time, duration) {
 function closeStage() {
   els.stageView.hidden = true;
   els.galleryView.hidden = false;
+  els.filters.hidden = false;
+  els.matchCount.hidden = false;
   disposeStage();
 }
 

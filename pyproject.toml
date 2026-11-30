@@ -21,8 +21,8 @@ dependencies = [
 beastforge = "beastforge.cli.app:main"
 
 [project.urls]
-Homepage = "https://github.com/marc/beastforge"
-Repository = "https://github.com/marc/beastforge"
+Homepage = "https://github.com/marcbln/beastforge"
+Repository = "https://github.com/marcbln/beastforge"
 
 [dependency-groups]
 dev = [

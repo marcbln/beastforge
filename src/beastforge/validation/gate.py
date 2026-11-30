@@ -271,7 +271,12 @@ def run_gate(
         )
 
     findings.extend(
-        check_clips(recipe, recipe_label=recipe_label, max_ticks=recipe.budgets.max_clip_ticks)
+        check_clips(
+            recipe,
+            recipe_label=recipe_label,
+            max_ticks=recipe.budgets.max_clip_ticks,
+            bone_names=set(skeleton.names) if skeleton is not None else None,
+        )
     )
     findings.extend(check_hooks(recipe, recipe_label=recipe_label))
 

@@ -88,12 +88,15 @@ class RenderScene:
             material_colors = np.asarray([[0.6, 0.6, 0.6]])
         texture_arrays = [_decode_texture(texture_by_name.get(name)) for name in material_names]
 
+        # Every merged range carries its own resolved material name, so preset
+        # parts get the same shading as hand-authored surfaces (the range list,
+        # not ``recipe.surfaces``, is the source of truth once parts append).
         triangle_material = np.full(mesh.triangle_count, -1, dtype=np.int32)
-        for surface_range, surface in zip(mesh.surfaces, recipe.surfaces, strict=False):
-            if surface.material in index_by_name:
+        for surface_range in mesh.surfaces:
+            if surface_range.material in index_by_name:
                 start = surface_range.index_offset
                 end = start + surface_range.index_count
-                triangle_material[start:end] = index_by_name[surface.material]
+                triangle_material[start:end] = index_by_name[surface_range.material]
 
         triangles = mesh.positions[mesh.indices]
         normals = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])

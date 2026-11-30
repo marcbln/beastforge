@@ -1,0 +1,28 @@
+name: humanoid-foot
+family: organic
+version: "1.0.0"
+description: "Closed shoe-shaped foot pointing along the foot bone, flat sole."
+surface:
+  mode: sweep
+  kind: rigid-part
+  bones: ["@ankle"]
+  rigid_bone: "@ankle"
+  rings: 3
+  segments: 8
+  radius: {start: 0.115, end: 0.115}
+  modifiers:
+    squash: [0.92, 0.42, 1.0]
+  material: hide
+params:
+  - {name: radius-start, type: float, min: 0.03, max: 0.3, unit: m,
+     description: "Half foot length."}
+  - {name: rings, type: int, min: 2, max: 8, unit: count,
+     description: "Rings along the foot."}
+  - {name: segments, type: int, min: 4, max: 16, unit: count,
+     description: "Radial segments per ring."}
+  - {name: squash-x, type: float, min: 0.2, max: 3.0, unit: ratio,
+     description: "Foot width multiplier."}
+  - {name: squash-y, type: float, min: 0.1, max: 3.0, unit: ratio,
+     description: "Sole thickness multiplier."}
+  - {name: squash-z, type: float, min: 0.2, max: 3.0, unit: ratio,
+     description: "Front/back multiplier."}

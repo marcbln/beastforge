@@ -1,0 +1,22 @@
+name: humanoid-neck
+family: organic
+version: "1.0.0"
+description: "Closed neck column from the chest to the base of the skull."
+surface:
+  mode: sweep
+  kind: swept-solid
+  bones: ["@neck", "@skull"]
+  rings: 6
+  segments: 8
+  radius: [0.070, 0.060, 0.050]
+  blend: 0.2
+  material: hide
+params:
+  - {name: radius-start, type: float, min: 0.02, max: 0.3, unit: m,
+     description: "Radius at the chest."}
+  - {name: radius-end, type: float, min: 0.01, max: 0.3, unit: m,
+     description: "Radius at the skull."}
+  - {name: rings, type: int, min: 2, max: 16, unit: count,
+     description: "Rings along the neck."}
+  - {name: segments, type: int, min: 4, max: 16, unit: count,
+     description: "Radial segments per ring."}

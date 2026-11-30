@@ -1,0 +1,33 @@
+name: cloth-strip
+family: organic
+version: "1.0.0"
+description: "Closed hanging ribbon on a three-bone chain: sash, headband tail, loincloth."
+surface:
+  mode: sweep
+  kind: swept-solid
+  bones: ["@top", "@mid", "@tip"]
+  rings: 9
+  segments: 6
+  radius: [0.055, 0.085, 0.090, 0.055]
+  blend: 0.3
+  modifiers:
+    squash: [1.0, 1.0, 0.16]
+  material: cloth
+params:
+  - {name: radius-start, type: float, min: 0.01, max: 0.3, unit: m,
+     description: "Half-width at the top."}
+  - {name: radius-end, type: float, min: 0.01, max: 0.3, unit: m,
+     description: "Half-width at the tip."}
+  - {name: rings, type: int, min: 3, max: 24, unit: count,
+     description: "Rings along the strip."}
+  - {name: segments, type: int, min: 4, max: 12, unit: count,
+     description: "Radial segments per ring."}
+  - {name: squash-x, type: float, min: 0.2, max: 3.0, unit: ratio,
+     description: "Width multiplier."}
+  - {name: squash-z, type: float, min: 0.05, max: 3.0, unit: ratio,
+     description: "Thickness multiplier."}
+controls:
+  - {name: sway, joint: "@top", axis: [0, 0, 1], mode: rotation,
+     range: {min: -30, max: 30}, default: 0, units: deg}
+  - {name: flick, joint: "@mid", axis: [0, 0, 1], mode: rotation,
+     range: {min: -40, max: 40}, default: 0, units: deg}

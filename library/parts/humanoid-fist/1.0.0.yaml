@@ -1,0 +1,28 @@
+name: humanoid-fist
+family: organic
+version: "1.0.0"
+description: "Closed fist: one rigid capsule on the hand bone, no finger rig."
+surface:
+  mode: sweep
+  kind: rigid-part
+  bones: ["@hand"]
+  rigid_bone: "@hand"
+  rings: 3
+  segments: 8
+  radius: {start: 0.054, end: 0.054}
+  modifiers:
+    squash: [1.0, 1.12, 1.08]
+  material: hide
+params:
+  - {name: radius-start, type: float, min: 0.02, max: 0.2, unit: m,
+     description: "Fist radius."}
+  - {name: rings, type: int, min: 2, max: 8, unit: count,
+     description: "Rings along the fist."}
+  - {name: segments, type: int, min: 4, max: 16, unit: count,
+     description: "Radial segments per ring."}
+  - {name: squash-x, type: float, min: 0.2, max: 3.0, unit: ratio,
+     description: "Left/right multiplier."}
+  - {name: squash-y, type: float, min: 0.2, max: 3.0, unit: ratio,
+     description: "Vertical multiplier."}
+  - {name: squash-z, type: float, min: 0.2, max: 3.0, unit: ratio,
+     description: "Front/back multiplier."}
