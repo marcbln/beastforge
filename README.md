@@ -1,5 +1,7 @@
 # beastforge
 
+**Browse the live creature gallery: <https://marcbln.github.io/beastforge/>**
+
 **Offline, deterministic procedural 3D creature generator.** beastforge turns a
 declarative YAML recipe into an animated, skinned glTF 2.0 package (`.glb`) plus
 a sidecar gameplay manifest (`*.manifest.json`). It is built for AI coding agents
@@ -10,6 +12,13 @@ accept visual changes only explicitly.
 The primary contract is in [specs/001-procedural-creature-generator/](specs/001-procedural-creature-generator/):
 one standard asset, one manifest, byte-identical output for the same recipe,
 parameters, and tool version.
+
+The library ships two leagues on one rig grammar: **beasts** and **fighters**. A
+fighter is a biped recipe (`category: fighter`) that uses the shared joint
+vocabulary, so the closed move generators (`strike`, `pose-track`) address its
+limbs by name and any fighter can share another's poses. Three fighters ship as a
+vertical slice of that space: a lean bare-chested striker, a heavy singlet
+wrestler, and a horned, hooved brute built from beast parts.
 
 Every generated part is a **closed solid** (watertight, manifold, outward-wound,
 no degenerate faces). Backface culling stays on; no two-sided material is ever
@@ -56,6 +65,9 @@ uv run beastforge validate
 
 # Compare rendered frames with the approved showroom references
 uv run beastforge showroom
+
+# Render the fighter cast into one labelled contact sheet
+uv run beastforge showroom --sheet docs/roster.png
 
 # Browse the library in the browser (assets generated on demand)
 uv run beastforge view

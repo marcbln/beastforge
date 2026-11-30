@@ -218,7 +218,7 @@ clips:
 - Required core clips: `idle`, `locomotion`, `attack`, `hurt`, `death`. Extra
   clip names are allowed.
 - Closed generator registry: `breathe`, `gait`, `hover-bob`, `recoil`,
-  `telegraph-attack`, `death-collapse`.
+  `telegraph-attack`, `strike`, `pose-track`, `death-collapse`.
 - Declare exactly one of `duration` (seconds) or `ticks` (integer at 60 Hz).
   `duration = ticks / 60` exactly.
 - Events use the same time/ticks rule and must satisfy `0 <= time < duration`.
@@ -270,3 +270,108 @@ A recipe must not reference files outside itself and the texforge library.
 | Fractional ticks / non-positive duration | `clip-fractional-ticks` / `clip-nonpositive-duration` | 3 |
 | Dangling socket/event/volume/material | matching `*-missing` / `*-unresolved` | 3 |
 | Budget exceeded | `budget-exceeded` | 3 |
+
+## Fighters and biped anatomy
+
+A `category: fighter` recipe is still an ordinary recipe: same sections, same
+gate, same closed solids. What makes it a fighter is a **shared joint
+vocabulary** plus the two biped move generators that address it by name.
+
+| Slot | Bones |
+|------|-------|
+| spine | `hips`, `spine-01`, `spine-02`, `chest` |
+| head | `neck`, `head`, `crown` |
+| arm | `upper-arm-l/r`, `forearm-l/r`, `hand-l/r` |
+| leg | `thigh-l/r`, `shin-l/r`, `foot-l/r` |
+
+`left`/`right` are accepted as aliases of `l`/`r`. The character faces `-Z`, so
++X is its left. Author the rest pose as an **A-pose**: arms hanging with a small
+outward rest rotation about Z. Every swing is then a rotation about local X —
+shoulder forward, elbow tilts forward, knee bends backward — so one sign
+convention drives the whole body.
+
+The arm and leg presets deliberately start their sweep *inside* the torso and
+taper out to the limb: the bridge segment is weighted to the limb and lies along
+the X axis, so rotating the limb about X leaves the shoulder reliably closed.
+That is the trick that makes a shoulder work without a continuous skin.
+
+### `strike`
+
+One committed blow. The curve chambers (`-1`), snaps to full extension (`+1`),
+and recovers to guard (`0`).
+
+```yaml
+- name: attack
+  generator: strike
+  ticks: 26
+  loop: false
+  params: {side: left, kind: punch, windup: 0.14, strike: 0.09,
+           recovery: 0.20, reach: 0.9, twist: 0.26}
+  events:
+    - {name: impact, time: 0.185}
+```
+
+`kind: kick` drives `thigh/shin/foot` instead of the arm and leans the torso back
+over the planted leg. `impact` marks the frame the limb passes the guard, so put
+it inside the `strike` window. The manifest then publishes the two numbers a
+fighting game needs: the impact time (startup) and the clip length (from which
+recovery follows).
+
+### `pose-track`
+
+Moves authored as inert data — a named pose library interpolated over keyed times.
+
+```yaml
+- name: stance
+  generator: pose-track
+  duration: 2.4
+  loop: true
+  params:
+    poses:
+      guard:
+        spine-01: [-5, 4, 0]          # degrees, X then Y then Z
+        upper-arm-l: [30, 0, -14]
+        forearm-l: [86, 0, 0]
+      guard-low:
+        spine-01: [-7, 5, 0]
+    keys:
+      - {at: 0.0, pose: guard}
+      - {at: 1.2, pose: guard-low}
+      - {at: 2.4, pose: guard}
+```
+
+- Pose values are **deltas from rest**, in degrees, composed X→Y→Z.
+- A bone can also take `{rot: [...], loc: [...]}`; `loc` is metres.
+- Every bone named anywhere in the library is animated for the whole clip, so a
+  pose that omits a joint returns it to rest rather than freezing the last value.
+- Keys must be non-decreasing in time.
+- `clip-pose-bone-missing` catches a misspelled joint; it is an error, never a
+  silent no-op.
+
+Poses are portable between fighters because the joint names are shared: the guard
+in the pilgrim's recipe animates the grappler unchanged.
+
+### Rigid parts have one axis
+
+A `rigid-part` is a capped capsule whose **axis** is the bone's local Y and whose
+length is `2 * radius`. `squash` and `scale` only multiply the *radial* offsets,
+so they cannot shorten a rigid part.
+
+- A belt, band, or cuff must be a short **swept** part between two closely spaced
+  bones — see `humanoid-belt` (`@top` → `@low`) and `cloth-strip`.
+- Offsets are in world axes. A vertical part is widened by `squash-x`/`squash-z`;
+  a forward-pointing foot (bone rotated -90° about X) is widened by
+  `squash-x` and flattened by `squash-y`.
+
+### The shipped cast
+
+| Recipe | Silhouette | What it proves |
+|--------|------------|----------------|
+| `bare-knuckle-pilgrim` | lean, bare-chested, wrapped fists | the baseline body |
+| `mountain-grappler` | short, wide, heavy singlet | proportion extremes on the same rig |
+| `horn-kin-brute` | horns, hooves, tail | beast parts on a biped skeleton |
+
+```bash
+uv run beastforge render horn-kin-brute -o dist/fighters
+uv run beastforge showroom --sheet docs/roster.png
+```

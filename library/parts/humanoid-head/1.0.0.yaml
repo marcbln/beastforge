@@ -1,30 +1,30 @@
 name: humanoid-head
 family: organic
 version: "1.0.0"
-description: "Closed egg-shaped skull: one rigid part, no facial rig."
+description: "Closed egg-shaped skull swept from the neck to the crown, no facial rig."
 surface:
   mode: sweep
-  kind: rigid-part
-  bones: ["@skull"]
-  rigid_bone: "@skull"
-  rings: 5
+  kind: swept-solid
+  bones: ["@skull", "@crown"]
+  rings: 8
   segments: 12
-  radius: {start: 0.105, end: 0.105}
+  radius: [0.052, 0.114, 0.062]
+  blend: 0.24
   modifiers:
-    squash: [0.93, 1.12, 1.02]
+    squash: [1.06, 1.0, 0.96]
   material: hide
 params:
-  - {name: radius-start, type: float, min: 0.03, max: 0.3, unit: m,
-     description: "Skull radius."}
-  - {name: rings, type: int, min: 2, max: 12, unit: count,
+  - {name: radius-start, type: float, min: 0.02, max: 0.3, unit: m,
+     description: "Radius at the base of the skull."}
+  - {name: radius-end, type: float, min: 0.01, max: 0.3, unit: m,
+     description: "Radius at the crown."}
+  - {name: rings, type: int, min: 3, max: 24, unit: count,
      description: "Rings along the skull."}
   - {name: segments, type: int, min: 4, max: 24, unit: count,
      description: "Radial segments per ring."}
-  - {name: squash-x, type: float, min: 0.2, max: 3.0, unit: ratio,
+  - {name: scale-x, type: float, min: 0.2, max: 3.0, unit: ratio,
      description: "Left/right multiplier."}
-  - {name: squash-y, type: float, min: 0.2, max: 3.0, unit: ratio,
-     description: "Vertical multiplier."}
-  - {name: squash-z, type: float, min: 0.2, max: 3.0, unit: ratio,
+  - {name: scale-z, type: float, min: 0.2, max: 3.0, unit: ratio,
      description: "Front/back multiplier."}
 controls:
   - {name: nod, joint: "@skull", axis: [1, 0, 0], mode: rotation,

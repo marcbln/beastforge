@@ -12,12 +12,12 @@ ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = ROOT / "specs/003-closed-part-library/contracts/preset.schema.json"
 
 
-def test_twelve_presets_across_three_families() -> None:
-    documents = [
-        yaml.safe_load(path.read_text(encoding="utf-8"))
-        for path in sorted((ROOT / "library/parts").glob("*/*.yaml"))
-    ]
-    assert len(documents) == 12
+def test_shipped_presets_across_three_families() -> None:
+    paths = sorted((ROOT / "library/parts").glob("*/*.yaml"))
+    assert paths
+    documents = [yaml.safe_load(path.read_text(encoding="utf-8")) for path in paths]
+    keys = [(document["name"], document["version"]) for document in documents]
+    assert len(set(keys)) == len(keys), "duplicate preset (name, version)"
     assert {document["family"] for document in documents} == {
         "organic",
         "mechanical",
@@ -26,6 +26,8 @@ def test_twelve_presets_across_three_families() -> None:
     names = {document["name"] for document in documents}
     assert "vehicle-rotor" in names
     assert "organic-leg" in names
+    assert "humanoid-torso" in names
+    assert "humanoid-arm" in names
 
 
 def test_every_shipped_preset_matches_the_schema() -> None:

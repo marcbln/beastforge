@@ -36,6 +36,66 @@ That rewrites `showroom/reference/<creature>/` with the newly rendered frames.
 Commit the updated references and refresh the image links below in the same
 change.
 
+## The fighter roster
+
+The biped rig ships as a cast, not a single asset: one skeleton vocabulary, one
+pose library, and one move grammar shared by three very different bodies. Render
+them side by side with:
+
+```bash
+uv run beastforge showroom --sheet docs/roster.png
+```
+
+![Roster contact sheet: bare-knuckle-pilgrim, mountain-grappler, horn-kin-brute](roster.png)
+
+## bare-knuckle-pilgrim
+
+Recipe: [`library/fighters/bare-knuckle-pilgrim.yaml`](../library/fighters/bare-knuckle-pilgrim.yaml)
+
+**Turntable, rest pose**
+
+| Front | Three-quarter | Side | Rear |
+|:---:|:---:|:---:|:---:|
+| ![Front view, rest pose](../showroom/reference/bare-knuckle-pilgrim/frames/front__rest.png) | ![Three-quarter view, rest pose](../showroom/reference/bare-knuckle-pilgrim/frames/three-quarter__rest.png) | ![Side view, rest pose](../showroom/reference/bare-knuckle-pilgrim/frames/side__rest.png) | ![Rear view, rest pose](../showroom/reference/bare-knuckle-pilgrim/frames/rear__rest.png) |
+
+**Deformation check**
+
+| Front, extreme bend (90°) |
+|:---:|
+| ![Front view with the test joint bent 90 degrees](../showroom/reference/bare-knuckle-pilgrim/frames/front__extreme-bend.png) |
+
+## mountain-grappler
+
+Recipe: [`library/fighters/mountain-grappler.yaml`](../library/fighters/mountain-grappler.yaml)
+
+**Turntable, rest pose**
+
+| Front | Three-quarter | Side | Rear |
+|:---:|:---:|:---:|:---:|
+| ![Front view, rest pose](../showroom/reference/mountain-grappler/frames/front__rest.png) | ![Three-quarter view, rest pose](../showroom/reference/mountain-grappler/frames/three-quarter__rest.png) | ![Side view, rest pose](../showroom/reference/mountain-grappler/frames/side__rest.png) | ![Rear view, rest pose](../showroom/reference/mountain-grappler/frames/rear__rest.png) |
+
+**Deformation check**
+
+| Front, extreme bend (90°) |
+|:---:|
+| ![Front view with the test joint bent 90 degrees](../showroom/reference/mountain-grappler/frames/front__extreme-bend.png) |
+
+## horn-kin-brute
+
+Recipe: [`library/fighters/horn-kin-brute.yaml`](../library/fighters/horn-kin-brute.yaml)
+
+**Turntable, rest pose**
+
+| Front | Three-quarter | Side | Rear |
+|:---:|:---:|:---:|:---:|
+| ![Front view, rest pose](../showroom/reference/horn-kin-brute/frames/front__rest.png) | ![Three-quarter view, rest pose](../showroom/reference/horn-kin-brute/frames/three-quarter__rest.png) | ![Side view, rest pose](../showroom/reference/horn-kin-brute/frames/side__rest.png) | ![Rear view, rest pose](../showroom/reference/horn-kin-brute/frames/rear__rest.png) |
+
+**Deformation check**
+
+| Front, extreme bend (90°) |
+|:---:|
+| ![Front view with the test joint bent 90 degrees](../showroom/reference/horn-kin-brute/frames/front__extreme-bend.png) |
+
 ## ash-crowned-tyrant
 
 Recipe: [`library/boss/ash-crowned-tyrant.yaml`](../library/boss/ash-crowned-tyrant.yaml)

@@ -14,6 +14,7 @@
 | Validate one recipe | `beastforge validate {{name}}` |
 | Compare showroom frames | `beastforge showroom` |
 | Accept new references | `beastforge showroom --accept` |
+| Contact sheet of the cast | `beastforge showroom --sheet docs/roster.png` |
 | Browse the library | `beastforge view` |
 | Export the static site | `beastforge view --export {{dir}}` |
 | Print version | `beastforge version` |
@@ -93,7 +94,8 @@
 |------|---------|
 | Compare the whole library | `beastforge showroom` |
 | Compare one creature | `beastforge showroom {{name}}` |
-| Accept new references explicitly | `beastforge showroom --accept` |
+| Accept new references explicitly | `beastforge showroom --accept
+beastforge showroom --sheet docs/roster.png   # labelled contact sheet` |
 | Machine-readable report | `beastforge showroom --json` |
 
 ## view

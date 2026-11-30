@@ -289,11 +289,21 @@ def _limb_joints(skeleton: BuiltSkeleton, kind: str, side: str) -> tuple[str, st
     ``thigh-<side>`` -> ``shin-<side>`` -> ``foot-<side>``.
     """
     names = set(skeleton.names)
-    if kind == "kick":
-        chain = (f"thigh-{side}", f"shin-{side}", f"foot-{side}")
-    else:
-        chain = (f"upper-arm-{side}", f"forearm-{side}", f"hand-{side}")
-    return chain if all(bone in names for bone in chain) else None
+    prefixes = ("thigh", "shin", "foot") if kind == "kick" else (
+        "upper-arm",
+        "forearm",
+        "hand",
+    )
+    suffixes = ("l", "left") if side == "left" else ("r", "right")
+    for suffix in suffixes:
+        chain = (
+            f"{prefixes[0]}-{suffix}",
+            f"{prefixes[1]}-{suffix}",
+            f"{prefixes[2]}-{suffix}",
+        )
+        if all(bone in names for bone in chain):
+            return chain
+    return None
 
 
 def _strike(
@@ -752,7 +762,16 @@ def check_clip_params(
     return findings
 
 
-def _clip_finding(code: str, message: str, *, recipe_label: str, path: str, expected, actual, remedy):
+def _clip_finding(
+    code: str,
+    message: str,
+    *,
+    recipe_label: str,
+    path: str,
+    expected,
+    actual,
+    remedy,
+):
     return ValidationFinding(
         code=code,
         location={"recipe": recipe_label, "path": path},

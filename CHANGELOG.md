@@ -8,6 +8,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Fighter roster: humans on the same rig grammar as beasts.** New
+  `category: fighter`, a shared biped joint vocabulary (`hips` … `foot-r`), and
+  three shipped fighters: `bare-knuckle-pilgrim`, `mountain-grappler`, and
+  `horn-kin-brute` (beast parts on a biped skeleton).
+- `strike` clip generator: a `side`/`kind`-parameterised chamber → extension →
+  recovery curve with torso counter-rotation and a root lunge, so `attack.impact`
+  is real frame data (startup/active/recovery).
+- `pose-track` clip generator: a named pose library interpolated over keyed
+  times, so stances, taunts, and victories are authored as inert data instead of
+  new generators.
+- Eleven humanoid part presets (`humanoid-torso`, `-arm`, `-leg`, `-fist`,
+  `-foot`, `-head`, `-neck`, `-hair`, `-belt`, `-horn`) plus `cloth-strip`, all
+  closed solids.
+- `showroom --sheet PATH` composes the rendered front frames into one labelled
+  contact sheet; `docs/roster.png` is the shipped cast sheet.
+- New findings: `clip-strike-invalid`, `clip-pose-invalid`,
+  `clip-pose-key-invalid`, `clip-pose-missing`, `clip-pose-bone-missing`.
+  `pose-track` validates pose bones against the skeleton, so a misspelled joint
+  is an error rather than a silent no-op.
+
+### Fixed
+- Showroom shading now maps materials from the merged mesh ranges, so preset
+  parts render with their texforge textures instead of flat fallback grey.
+  `iron-warden` and `hover-skiff` references were re-accepted.
+- The published recipe schema now allows `parts[]` and `surfaces: []`, and lets
+  clip generator parameters be an open bag validated by the closed registry.
+  Both were shipped behaviour that the schema never described.
+
+### Changed
+- Golden `.glb` hashes refreshed after the cap-UV and texforge shading changes
+  landed; no geometry changed in this change set.
+
+### Added
 - `beastforge` CLI with `list`, `params`, `render`, `validate`, `showroom`,
   `version`, and `about`, including global flags and stable `--json` surfaces.
 - Deterministic procedural build core: skeleton-first recipes, swept limb tubes,

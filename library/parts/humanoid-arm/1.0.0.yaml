@@ -8,7 +8,7 @@ surface:
   bones: ["@shoulder", "@elbow", "@wrist"]
   rings: 12
   segments: 8
-  radius: [0.082, 0.084, 0.058, 0.040]
+  radius: [0.036, 0.084, 0.058, 0.040]
   blend: 0.22
   modifiers:
     squash: [1.0, 1.0, 1.0]

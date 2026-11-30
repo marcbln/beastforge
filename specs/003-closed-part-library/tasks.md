@@ -85,7 +85,7 @@ description: "Task list for the Closed Part Library feature"
 
 **Goal**: Ship immutable versioned preset files, a deterministic registry, partial overrides, a pure resolver, a preset-discovery CLI, and two example assemblies (a mech and a limbless craft) built entirely from presets.
 
-**Independent Test**: Author/load `iron-warden` and `hover-skiff`, run `validate` and `render` with no new geometry code, and confirm preset discovery lists 12 presets across three families.
+**Independent Test**: Author/load `iron-warden` and `hover-skiff`, run `validate` and `render` with no new geometry code, and confirm preset discovery lists every shipped preset across three families.
 
 ### Tests for User Story 2 (required) ⚠️
 

@@ -41,7 +41,7 @@ the frontend and by the export writer.
 | `schemaVersion` | string | yes | `"1.0"`; `MAJOR.MINOR`. Additive fields bump MINOR; breaking changes bump MAJOR. |
 | `toolVersion` | string | yes | `beastforge.__version__`; no timestamps/build metadata. |
 | `generatedBy` | string | yes | Constant `"beastforge"`. |
-| `categories` | array of `Category` | yes | Canonical order `["boss","quadruped","swarm","other"]`, filtered to categories present in `creatures`; unique. |
+| `categories` | array of `Category` | yes | Canonical order `["boss","fighter","quadruped","swarm","other"]`, filtered to categories present in `creatures`; unique. |
 | `creatures` | array of [CatalogEntry](#3-catalogentry) | yes | One per **loadable** recipe; sorted by `name`; names unique. |
 | `warnings` | array of [CatalogWarning](#4-catalogwarning) | yes | Sorted by `path`; may be empty. |
 
@@ -72,7 +72,7 @@ a stored duplicate.
 | Field | Type | Required | Rules / source |
 |-------|------|----------|----------------|
 | `name` | string | yes | `recipe.meta.name`; matches `^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$`. |
-| `category` | enum | yes | `boss \| quadruped \| swarm \| other` from `recipe.meta.category`. |
+| `category` | enum | yes | `boss \| fighter \| quadruped \| swarm \| other` from `recipe.meta.category`. |
 | `description` | string | yes | Non-empty; `recipe.meta.description`. |
 | `tags` | array of string | yes | `recipe.meta.tags`, declaration order preserved (recipe-authored, deterministic). |
 | `recipeVersion` | string | yes | `recipe.meta.version`. |

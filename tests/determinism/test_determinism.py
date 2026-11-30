@@ -49,3 +49,33 @@ def test_render_is_identical_across_working_directories(settings, tmp_path, env)
     assert first.glb is not None and second.glb is not None
     assert hashlib.sha256(first.glb).hexdigest() == hashlib.sha256(second.glb).hexdigest()
     assert first.manifest_text == second.manifest_text
+
+
+def test_fighter_with_parts_builds_byte_identically() -> None:
+    from beastforge.parts.registry import PresetRegistry
+    from beastforge.parts.resolve import resolve_parts
+
+    path = ROOT / "library/fighters/horn-kin-brute.yaml"
+    recipe, document = load_recipe(path)
+    registry = PresetRegistry.from_library_root(ROOT / "library")
+    resolution = resolve_parts(recipe, registry)
+    assert not resolution.findings
+    hashes: set[str] = set()
+    for _ in range(2):
+        built = prepare(
+            recipe,
+            document=document,
+            recipe_path=str(path),
+            tool_version="0.2.0",
+            resolved_parts=resolution.parts,
+        )
+        glb = build_glb(
+            recipe=built.recipe,
+            skeleton=built.skeleton,
+            mesh=built.mesh,
+            clips=built.clips,
+            textures=[],
+            tool_version="0.2.0",
+        )
+        hashes.add(hashlib.sha256(glb).hexdigest())
+    assert len(hashes) == 1

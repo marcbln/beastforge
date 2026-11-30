@@ -254,7 +254,7 @@ and the gallery links resolve.
 | Check | Command | Pass condition |
 |-------|---------|----------------|
 | Library validity | `uv run beastforge validate` | exit 0, 0 errors |
-| Preset discovery | `uv run beastforge parts` | 12 presets, 3 families |
+| Preset discovery | `uv run beastforge parts` | one row per shipped preset, 3 families |
 | Mech assembly | `uv run beastforge render iron-warden …` | pair written, controls published |
 | Craft assembly | `uv run beastforge render hover-skiff …` | pair written, `baseline` clip present |
 | Closure | `uv run pytest tests/unit/test_closure.py` | all geometry cases pass |

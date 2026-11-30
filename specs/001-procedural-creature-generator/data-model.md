@@ -80,7 +80,7 @@ One YAML file per creature at `library/<category>/<name>.yaml`. Loaded with
 | `phases` | Phase[] | boss only | Required for `meta.category: boss` (see 11) |
 
 **Invariants**
-- `meta.category` is one of `boss`, `quadruped`, `swarm`, `other`.
+- `meta.category` is one of `boss`, `fighter`, `quadruped`, `swarm`, `other`.
 - `meta.name` equals the file stem and matches `^[a-z0-9][a-z0-9-]*$`.
 - No unknown top-level or nested keys (suggestion on error).
 - No executable content: no custom YAML tags, no `eval`/`exec`/`import` keys.
@@ -93,7 +93,7 @@ One YAML file per creature at `library/<category>/<name>.yaml`. Loaded with
 |-------|------|----------|-------|
 | `name` | string | yes | Stable identifier, `^[a-z0-9][a-z0-9-]*$`, ≤64 chars |
 | `description` | string | yes | One line, catalog text |
-| `category` | enum | yes | `boss` \| `quadruped` \| `swarm` \| `other` |
+| `category` | enum | yes | `boss` \| `fighter` \| `quadruped` \| `swarm` \| `other` |
 | `tags` | string[] | no | Lowercase tokens; duplicates rejected |
 | `author` | string | no | Free text |
 | `tested_with` | string | yes | Generator `MAJOR.MINOR.PATCH` this recipe was verified against |
@@ -215,7 +215,7 @@ recorded. A missing texture recipe fails **before** any asset is staged.
 | Field | Type | Required | Notes |
 |-------|------|----------|-------|
 | `name` | string | yes | Unique; reserved set required (see below) |
-| `generator` | enum | yes | Closed registry: `breathe`, `gait`, `hover-bob`, `recoil`, `telegraph-attack`, `death-collapse` |
+| `generator` | enum | yes | Closed registry: `breathe`, `gait`, `hover-bob`, `recoil`, `telegraph-attack`, `strike`, `pose-track`, `death-collapse` |
 | `params` | map | no | Generator-specific, validated against the registry |
 | `duration` | number (s) | one of | Positive, ≤6 decimals |
 | `ticks` | int | one of | 60 Hz; converted exactly (`s = ticks/60`) |

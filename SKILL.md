@@ -152,6 +152,7 @@ bind to bone names.
 beastforge showroom
 beastforge showroom ridge-stalker
 beastforge showroom --accept      # explicit reference update only
+beastforge showroom --sheet docs/roster.png   # labelled contact sheet
 ```
 
 The showroom renders fixed-camera turntable frames plus an extreme-bend pose,

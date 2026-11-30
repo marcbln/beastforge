@@ -64,11 +64,16 @@ current frame paths. It exits `3` on any `fail` or `no-baseline`.
 
 Browse the approved frames in the [showroom gallery](showroom-gallery.md).
 
+`--sheet PATH` tiles the rendered front frames into one labelled PNG. It is a
+human-facing artifact (the cast at a glance), not a compared reference, so it is
+never byte-gated and `--accept` never writes it.
+
 Accept mode is the only way references change:
 
 ```bash
 uv run beastforge showroom --accept
 uv run beastforge showroom          # must pass immediately afterwards
+uv run beastforge showroom --sheet docs/roster.png   # labelled contact sheet
 ```
 
 ## JSON

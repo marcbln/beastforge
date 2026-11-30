@@ -11,7 +11,7 @@ surface:
   segments: 8
   radius: {start: 0.115, end: 0.115}
   modifiers:
-    squash: [0.92, 0.42, 1.0]
+    squash: [0.58, 0.42, 1.0]
   material: hide
 params:
   - {name: radius-start, type: float, min: 0.03, max: 0.3, unit: m,

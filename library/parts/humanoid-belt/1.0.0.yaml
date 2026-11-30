@@ -1,28 +1,28 @@
 name: humanoid-belt
 family: organic
 version: "1.0.0"
-description: "Closed flattened waist band that reads as rope, cloth, or webbing."
+description: "Closed waist band swept between two belt bones: rope, webbing, or sash."
 surface:
   mode: sweep
-  kind: rigid-part
-  bones: ["@waist"]
-  rigid_bone: "@waist"
-  rings: 2
+  kind: swept-solid
+  bones: ["@top", "@low"]
+  rings: 4
   segments: 16
-  radius: {start: 0.195, end: 0.195}
+  radius: [0.178, 0.182, 0.172]
+  blend: 0.2
   modifiers:
-    squash: [1.02, 0.16, 0.80]
+    squash: [1.02, 1.0, 0.74]
   material: cloth
 params:
   - {name: radius-start, type: float, min: 0.03, max: 0.5, unit: m,
-     description: "Band radius."}
-  - {name: rings, type: int, min: 2, max: 6, unit: count,
+     description: "Band radius at the top."}
+  - {name: radius-end, type: float, min: 0.03, max: 0.5, unit: m,
+     description: "Band radius at the bottom."}
+  - {name: rings, type: int, min: 2, max: 8, unit: count,
      description: "Rings across the band."}
   - {name: segments, type: int, min: 6, max: 32, unit: count,
      description: "Radial segments around the waist."}
   - {name: squash-x, type: float, min: 0.2, max: 3.0, unit: ratio,
      description: "Left/right multiplier."}
-  - {name: squash-y, type: float, min: 0.05, max: 3.0, unit: ratio,
-     description: "Band thickness multiplier."}
   - {name: squash-z, type: float, min: 0.2, max: 3.0, unit: ratio,
      description: "Front/back multiplier."}

@@ -1,33 +1,31 @@
 name: humanoid-torso
 family: organic
 version: "1.0.0"
-description: "Closed biped torso shell from the pelvis to the chest, wide and flat."
+description: "Closed biped torso shell from the pelvis through the chest into the neck."
 surface:
   mode: sweep
   kind: shell
-  bones: ["@spine-1", "@spine-2", "@chest"]
-  rings: 12
+  bones: ["@spine-1", "@spine-2", "@chest", "@neck"]
+  rings: 14
   segments: 16
-  radius: [0.175, 0.150, 0.180, 0.205]
+  radius: [0.145, 0.150, 0.175, 0.190, 0.070]
   blend: 0.25
   modifiers:
-    squash: [1.30, 1.0, 0.78]
+    squash: [1.15, 1.0, 0.78]
     scale: [1.0, 1.0, 1.0]
-    radial_noise: {amplitude: 0.012, frequency: 4.0, seed: 11}
+    radial_noise: {amplitude: 0.010, frequency: 4.0, seed: 11}
   material: hide
 params:
   - {name: radius-start, type: float, min: 0.02, max: 0.9, unit: m,
      description: "Half-width at the pelvis."}
   - {name: radius-end, type: float, min: 0.02, max: 0.9, unit: m,
-     description: "Half-width at the chest."}
+     description: "Half-width where the torso meets the neck."}
   - {name: rings, type: int, min: 4, max: 32, unit: count,
      description: "Rings along the torso."}
   - {name: segments, type: int, min: 4, max: 24, unit: count,
      description: "Radial segments per ring."}
   - {name: squash-x, type: float, min: 0.2, max: 3.0, unit: ratio,
      description: "Left/right width multiplier."}
-  - {name: squash-y, type: float, min: 0.2, max: 3.0, unit: ratio,
-     description: "Vertical multiplier."}
   - {name: squash-z, type: float, min: 0.2, max: 3.0, unit: ratio,
      description: "Front/back depth multiplier."}
 controls:

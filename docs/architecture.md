@@ -70,6 +70,7 @@ flowchart LR
 | `export/` | deterministic GLB writer and manifest assembly | no |
 | `validation/` | one ordered gate over skeleton, surfaces, skin, clips, hooks, materials, budgets, determinism | reads texforge recipe metadata only |
 | `showroom/raster+compare+structural` | software rendering, perceptual comparison, structural summary | no |
+| `showroom/sheet.py` | tiling finished front frames into a labelled contact sheet | yes (write) |
 | `pipeline.py` | pure orchestration of recipe → skeleton → mesh → clips | no |
 | `render.py` | staging dir, texture rendering, atomic commit, report | yes |
 | `texture/texforge_adapter.py` | the only texforge-aware module | yes |
@@ -103,6 +104,12 @@ resolved surfaces are appended after hand-authored `surfaces[]`, so closure,
 skinning, materials, and budgets see one ordered list. The canonical build digest
 includes the pinned preset documents, so the viewer cache and manifest provenance
 stay deterministic.
+
+Humanoid assets are ordinary recipes: a `fighter` is a recipe whose skeleton uses
+the shared biped joint vocabulary, so `strike` and `pose-track` can address its
+limbs and poses are portable between fighters. The arm and leg presets start
+their sweep inside the torso and taper out to the limb; that bridge is weighted
+to the limb and lies along X, so a swing about X cannot tear the shoulder.
 
 Controls are published as `parts[].controls[]` with a unique `part/control`
 address. Automatic behaviours (`breathe`, `bob`, `sway`, `rotate`) are baked into

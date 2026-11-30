@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import typer
 
 from beastforge.cli.common import emit_json, merge_state, settings_for
@@ -15,6 +17,9 @@ def showroom_command(
         None, help="Creature names or recipe paths (default: whole library)."
     ),
     accept: bool = typer.Option(False, "--accept", help="Accept new references explicitly."),
+    sheet: str | None = typer.Option(
+        None, "--sheet", help="Compose the front frames into a labelled contact sheet PNG."
+    ),
     json_output: bool = typer.Option(False, "--json", help="Machine-readable output."),
     quiet: bool = typer.Option(False, "-q", "--quiet", help="Suppress diagnostics."),
     verbose: bool = typer.Option(False, "-v", "--verbose", help="Extra diagnostics."),
@@ -45,7 +50,12 @@ def showroom_command(
         config=config,
     )
     settings = settings_for(state)
-    outcome = run_showroom(sources or None, settings=settings, accept=accept)
+    outcome = run_showroom(
+        sources or None,
+        settings=settings,
+        accept=accept,
+        sheet=Path(sheet) if sheet else None,
+    )
     if state.json_output:
         emit_json(showroom_json(outcome.report))
     else:
@@ -54,5 +64,7 @@ def showroom_command(
             typer.echo(f"{creature.name}: {status}")
             for frame in creature.comparison.differing_frames:
                 typer.echo(f"  differs: {frame}")
+        if sheet:
+            typer.echo(f"sheet: {sheet}")
         typer.echo(f"showroom: {'ok' if outcome.ok else 'failed'}")
     raise typer.Exit(0 if outcome.ok else 3)

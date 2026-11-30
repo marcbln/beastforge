@@ -15,7 +15,8 @@ meta:        # catalog identity (required)
 params:      # declared knobs (required, may be [])
 budgets:     # measured-value ceilings (required)
 skeleton:    # bones + chains — declared first (required)
-surfaces:    # skinned body regions bound to bones (required)
+surfaces:    # skinned body regions bound to bones (may be [] when parts[] build the body)
+parts:       # reusable preset instances (optional, may be [])
 materials:   # texforge texture references (required, may be [])
 clips:       # clip generators + events (required)
 sockets:     # attachment points (optional)
@@ -31,7 +32,10 @@ phases:      # boss phase thresholds (required for category boss)
 - Names are a public contract once shipped: renaming or removing a clip, socket,
   event, or phase requires a manifest schema **major** bump (FR-032).
 - Reserved clip names: `idle`, `locomotion`, `attack`, `hurt`, `death`. All five
-  are required; extra clip names are allowed.
+  are required for any category other than `other` when at least one clip is
+  authored; extra clip names are allowed.
+- `category: fighter` marks a humanoid that uses the shared biped joint
+  vocabulary (see §12) so the move generators can find its limbs.
 
 ## 2. `meta`
 
@@ -39,7 +43,7 @@ phases:      # boss phase thresholds (required for category boss)
 meta:
   name: ridge-stalker
   description: "A low, ridge-backed quadruped predator with a chitin skull plate."
-  category: quadruped          # boss | quadruped | swarm | other
+  category: quadruped          # boss | fighter | quadruped | swarm | other
   tags: [quadruped, predator]  # optional, lowercase, unique
   author: beastforge           # optional
   tested_with: "0.1.0"         # required; generator version verified against
@@ -238,7 +242,7 @@ clips:
 ```
 
 **Closed generator registry**: `breathe`, `gait`, `hover-bob`, `recoil`,
-`telegraph-attack`, `death-collapse`. Generator parameters are validated against
+`telegraph-attack`, `strike`, `pose-track`, `death-collapse`. Generator parameters are validated against
 the registry; changing a generator's math is a breaking change for recipes that
 use it and requires a `meta.tested_with` bump (ADR 261114-4).
 
@@ -386,3 +390,89 @@ volumes:
 | Missing boss phases | `phase-missing-for-boss`, exit 3 |
 | Fractional `ticks`, non-positive duration | `clip-fractional-ticks` / `clip-nonpositive-duration`, exit 3 |
 | Dangling socket/event/volume/material reference | matching `*-missing` / `*-unresolved` code, exit 3 |
+
+## 12. Biped anatomy and fighter moves
+
+A `category: fighter` recipe is an ordinary recipe whose skeleton uses a shared
+joint vocabulary. Nothing in the grammar requires it; the two biped move
+generators do, and a rig without those names simply animates nothing.
+
+| Slot | Bones | Purpose |
+|------|-------|---------|
+| spine | `hips`, `spine-01`, `spine-02`, `chest` | torso chain |
+| head | `neck`, `head`, `crown` | skull sweep ends at `crown` |
+| arm | `upper-arm-<l\|r>`, `forearm-<l\|r>`, `hand-<l\|r>` | punch chain |
+| leg | `thigh-<l\|r>`, `shin-<l\|r>`, `foot-<l\|r>` | kick chain |
+
+`<l\|r>` is also accepted as `<left\|right>`. The character faces `-Z`, so +X is
+its left. Joints are authored in an A-pose: arms hang with a small outward rest
+rotation, and every swing is a rotation about the local X axis, so one sign
+convention drives arms, legs, and the torso twist.
+
+### 12.1 `strike`
+
+One committed blow from a named limb.
+
+```yaml
+- name: attack
+  generator: strike
+  ticks: 26
+  loop: false
+  params:
+    side: left            # left | right (default left)
+    kind: punch           # punch | kick (default punch)
+    windup: 0.14          # seconds to chamber
+    strike: 0.09          # seconds from chamber to full extension
+    recovery: 0.20        # seconds back to guard
+    reach: 0.9            # root lunge scale
+    twist: 0.26           # torso counter-rotation, radians at peak
+  events:
+    - {name: impact, time: 0.185}
+```
+
+The curve runs from chambered (`-1`) through full extension (`+1`) back to guard
+(`0`). `impact` marks the frame the limb passes the guard; place it inside the
+`strike` window. A rig missing the named chain produces no limb motion, so the
+gate reports `clip-strike-invalid` for an unknown `side`/`kind` only.
+
+### 12.2 `pose-track`
+
+A move authored as inert data: a named pose library interpolated over keyed times.
+
+```yaml
+- name: stance
+  generator: pose-track
+  duration: 2.4
+  loop: true
+  params:
+    poses:
+      guard:
+        spine-01: [-5, 4, 0]        # degrees about X, then Y, then Z
+        upper-arm-l: [30, 0, -14]
+        forearm-l: [86, 0, 0]
+      guard-low:
+        spine-01: [-7, 5, 0]
+      root: {loc: [0, 0, -0.02]}    # or {rot: [...], loc: [...]}
+    keys:
+      - {at: 0.0, pose: guard}
+      - {at: 1.2, pose: guard-low}
+      - {at: 2.4, pose: guard}
+```
+
+- Pose values are **deltas from rest**, in degrees, composed X→Y→Z.
+- Every bone named anywhere in `poses` is animated for the whole clip; a pose
+  that omits a joint returns it to rest rather than freezing it.
+- Keys must be non-decreasing in time. Times are seconds; `ticks/duration` rules
+  are unchanged.
+- The gate reports `clip-pose-invalid`, `clip-pose-key-invalid`,
+  `clip-pose-missing`, and `clip-pose-bone-missing`; a misspelled joint is an
+  error, never a silent no-op.
+
+### 12.3 Rigid parts and squash axes
+
+A `rigid-part` is a capped capsule whose **axis** is the bone's local Y and whose
+length is `2 * radius`; `squash`/`scale` only multiply the radial offsets. So a
+belt, band, or cuff must be a short *swept* part between two closely spaced bones
+(see `humanoid-belt`), never a squashed rigid capsule. Offsets are in world axes:
+a vertical part is widened by `squash-x`/`squash-z`, a forward-pointing part
+(a foot, whose bone is rotated -90° about X) by `squash-x`/`squash-y`.

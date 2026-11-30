@@ -46,3 +46,18 @@ def test_missing_baseline_reports_no_baseline(settings, monkeypatch, tmp_path) -
     outcome = run_showroom(["chitter-mite"], settings=settings, accept=False)
     assert outcome.ok is False
     assert outcome.report.creatures[0].comparison.status == "no-baseline"
+
+
+def test_sheet_is_composed_from_front_frames(settings, monkeypatch, tmp_path) -> None:
+    from PIL import Image
+
+    import beastforge.showroom.runner as runner
+
+    monkeypatch.setattr(runner, "reference_base", lambda settings, cwd=None: tmp_path / "ref")
+    sheet = tmp_path / "sheet.png"
+    run_showroom(["chitter-mite"], settings=settings, accept=False, sheet=sheet)
+    assert sheet.is_file()
+    with Image.open(sheet) as image:
+        # one 384px tile, plus padding, label, and header
+        assert image.size == (16 + 384 + 16, 64 + 16 + 384 + 44 + 16)
+        assert image.mode == "RGBA"

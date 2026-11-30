@@ -46,6 +46,7 @@ from beastforge.showroom.reference import (
     reference_base,
     save_reference,
 )
+from beastforge.showroom.sheet import compose_sheet
 from beastforge.showroom.structural import build_structural
 from beastforge.texture.texforge_adapter import TexforgeLibrary
 from beastforge.validation.gate import ValidationFailed, error_findings, run_gate
@@ -150,6 +151,7 @@ def run_showroom(
     *,
     settings: Settings,
     accept: bool = False,
+    sheet: Path | None = None,
     cwd: Path | None = None,
     tool_version: str = __version__,
 ) -> ShowroomOutcome:
@@ -167,6 +169,7 @@ def run_showroom(
         changed_pixel_ratio=DEFAULT_CHANGED_PIXEL_RATIO,
     )
     results: list[ShowroomCreatureResult] = []
+    sheet_frames: list[tuple[str, bytes]] = []
     all_ok = True
     for source in names:
         current_dir = _current_directory(Path(source).stem)
@@ -177,6 +180,9 @@ def run_showroom(
             cwd=cwd,
             current_dir=current_dir,
         )
+        front_key = frame_filename("front", "rest")
+        if front_key in frames:
+            sheet_frames.append((name, frames[front_key][2]))
         reference = load_reference(base / name)
         frame_reports: list[ShowroomFrame] = []
         differing: list[str] = []
@@ -251,6 +257,12 @@ def run_showroom(
                 structural=structural,
                 comparison=comparison,
             )
+        )
+    if sheet is not None and sheet_frames:
+        compose_sheet(
+            sheet_frames,
+            sheet,
+            caption=f"{len(sheet_frames)} assets · beastforge {tool_version}",
         )
     report = ShowroomReport(
         tool_version=tool_version,
