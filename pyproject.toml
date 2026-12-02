@@ -19,6 +19,7 @@ dependencies = [
 
 [project.scripts]
 beastforge = "beastforge.cli.app:main"
+beastforge-mcp = "beastforge.mcp.server:main"
 
 [project.urls]
 Homepage = "https://github.com/marcbln/beastforge"

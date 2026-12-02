@@ -129,3 +129,32 @@ def emit_error(exc: BeastforgeError, *, json_mode: bool) -> None:
     if exc.remedy:
         sys.stderr.write(f"try: {exc.remedy}\n")
     sys.stderr.flush()
+
+
+def serve_until_stopped(server: Any, on_ready: Any) -> None:
+    """Run ``server`` until SIGINT/SIGTERM, then shut it down cleanly."""
+    import signal
+    import threading
+
+    stop = threading.Event()
+    received: list[int] = []
+
+    def handler(signum: int, _frame: Any) -> None:
+        received.append(signum)
+        stop.set()
+
+    previous_int = signal.signal(signal.SIGINT, handler)
+    previous_term = signal.signal(signal.SIGTERM, handler)
+    thread = threading.Thread(target=server.serve_forever, name="beastforge-serve", daemon=True)
+    thread.start()
+    try:
+        on_ready()
+        stop.wait()
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+        signal.signal(signal.SIGINT, previous_int)
+        signal.signal(signal.SIGTERM, previous_term)
+    if signal.SIGINT in received:
+        raise SystemExit(130)

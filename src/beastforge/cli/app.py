@@ -8,6 +8,7 @@ import click
 import typer
 
 from beastforge import __version__
+from beastforge.cli.character import character_app
 from beastforge.cli.common import GlobalState, emit_error
 from beastforge.cli.library import list_command
 from beastforge.cli.meta_cmds import about_command, version_command
@@ -77,6 +78,7 @@ app.command("render", context_settings=HELP_CONTEXT)(render_command)
 app.command("validate", context_settings=HELP_CONTEXT)(validate_command)
 app.command("showroom", context_settings=HELP_CONTEXT)(showroom_command)
 app.command("view", context_settings=HELP_CONTEXT)(view_command)
+app.add_typer(character_app, name="character")
 app.command("version", context_settings=HELP_CONTEXT)(version_command)
 app.command("about", context_settings=HELP_CONTEXT)(about_command)
 

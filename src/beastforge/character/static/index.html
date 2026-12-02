@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'"
+    />
+    <title>beastforge character studio</title>
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#inspector">Skip to the controls</a>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span class="brand-name">beastforge</span>
+        <span class="brand-sub">character studio</span>
+      </div>
+      <div class="topbar-actions">
+        <span id="save-state" class="save-state" aria-live="polite">loading…</span>
+        <button id="new-character" type="button" class="button ghost">New</button>
+        <button id="delete-character" type="button" class="button danger" hidden>Delete</button>
+        <button id="save-character" type="button" class="button primary" disabled>Save</button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner" role="alert" hidden></div>
+
+    <main class="layout">
+      <aside class="sidebar" aria-label="Characters and base">
+        <section class="panel">
+          <h2 class="panel-title">Roster</h2>
+          <ul id="character-list" class="roster" aria-label="Saved characters"></ul>
+          <p id="roster-empty" class="muted small">No saved characters yet.</p>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">Identity</h2>
+          <label class="field" for="character-name">
+            <span>Name</span>
+            <input id="character-name" type="text" autocomplete="off" spellcheck="false" />
+          </label>
+          <label class="field" for="character-base">
+            <span>Base fighter</span>
+            <select id="character-base"></select>
+          </label>
+          <label class="field" for="character-description">
+            <span>Description</span>
+            <input id="character-description" type="text" autocomplete="off" />
+          </label>
+          <label class="field" for="character-version">
+            <span>Version</span>
+            <input id="character-version" type="text" autocomplete="off" spellcheck="false" />
+          </label>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">Palette</h2>
+          <div id="palette" class="palette"></div>
+          <p class="muted small">Colours recolour the base recipe's materials.</p>
+        </section>
+      </aside>
+
+      <section class="stage" aria-label="Preview">
+        <canvas id="viewport"></canvas>
+        <div class="stage-hud">
+          <div class="hud-row">
+            <h1 id="stage-name" class="stage-name">untitled</h1>
+            <span id="stage-base" class="pill">base</span>
+          </div>
+          <p id="preview-status" class="preview-status" aria-live="polite">waiting for a character</p>
+        </div>
+        <div class="stage-footer">
+          <div class="clips" id="clips" role="group" aria-label="Preview clip"></div>
+          <div class="stats" id="stats"></div>
+        </div>
+        <div id="render-veil" class="render-veil" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span>rendering…</span>
+        </div>
+      </section>
+
+      <aside class="inspector" id="inspector" aria-label="Sliders">
+        <div id="slider-groups"></div>
+        <section class="panel">
+          <h2 class="panel-title">Style</h2>
+          <div id="hair-options" class="field-stack"></div>
+        </section>
+        <section class="panel">
+          <h2 class="panel-title">Output</h2>
+          <dl id="output-facts" class="facts"></dl>
+          <div id="warnings" class="warnings" role="status"></div>
+          <div class="download-row">
+            <a id="download-glb" class="button ghost" href="#" download>GLB</a>
+            <a id="open-manifest" class="button ghost" href="#" target="_blank" rel="noopener"
+              >manifest</a
+            >
+            <a id="open-recipe" class="button ghost" href="#" target="_blank" rel="noopener"
+              >recipe</a
+            >
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <noscript>
+      <p class="noscript">The character studio needs JavaScript. The JSON API still works.</p>
+    </noscript>
+
+    <script type="module" src="./assets/app.js"></script>
+  </body>
+</html>

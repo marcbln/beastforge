@@ -24,7 +24,7 @@ def test_render_both_examples(settings, tmp_path) -> None:
         outcome = render(name, settings=settings, out_dir=str(tmp_path / name), force=True)
         assert outcome.glb is not None
         assert outcome.manifest is not None
-        assert outcome.manifest.schemaVersion == "1.1"
+        assert outcome.manifest.schemaVersion == "1.2"
         assert [part.name for part in outcome.manifest.parts]
         manifest_text = outcome.manifest_text
         assert manifest_text is not None

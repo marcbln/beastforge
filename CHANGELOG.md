@@ -5,6 +5,54 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-02
+
+### Added
+- **Character studio.** A tiny `characters/<name>.character.yaml` document of
+  semantic sliders, one hair-style option, and a palette compiles
+  deterministically onto an authored fighter base. The generated recipe lands at
+  `library/characters/<name>.yaml`, so `list`, `validate`, `render`, `showroom`,
+  `view`, and the game's bake script discover it with no special casing.
+- **`beastforge character`** with `bases`, `schema`, `create`, `update`, `get`,
+  `list`, `compile`, `preview`, `export`, `delete`, and `studio`. Every command
+  has the project's `--json` contract and exit codes.
+- **Loopback character editor + JSON API.** `beastforge character studio` serves
+  a buildless three.js editor with debounced, content-addressed previews and a
+  documented HTTP surface for agents.
+- **`beastforge-mcp`.** A dependency-free MCP stdio server exposing the character
+  operations as nine tools with in-band tool errors.
+- **Twenty-two semantic sliders**: height, arm/leg/neck length, head size,
+  shoulders, hips, hand/foot size, build, chest, belly, eight face controls, and
+  hair volume/length. A neutral document is an exact identity projection.
+- **Palette roles** (`skin`, `face`, `hair`, `eye`, `lip`, `cloth`, `leather`,
+  `horn`) that patch only the colour parameters each texforge texture declares,
+  with warnings for unsupported targets.
+- **`humanoid-hair-tail`** part preset and a `hair_style: long` branch that adds
+  `hair-02`/`hair-03` bones and a length-scaled hair fall.
+- **Per-material texture cache** for previews: a shape-only edit reuses every
+  unchanged PNG instead of re-rendering the texture set.
+- **`rain-market-brawler`** as a worked example: an editable character source and
+  its generated recipe.
+- **Belt Riot slot baking**: `scripts/bake-fighters.sh --slot KEY=RECIPE` puts a
+  designed character into an existing roster slot without game-code changes.
+- Docs: `docs/character-studio.md`, a `character` cheat-sheet section, and a
+  project skill under `skills/character-studio/`.
+
+### Changed
+- `render()` accepts optional `label`, `texture_provider`, `registry`, and
+  `texforge_library` arguments. All default to the previous behaviour.
+- `run_gate()` accepts optional pre-scanned `registry` and `texforge_library`
+  instances, avoiding repeated full-library YAML scans during previews.
+- Golden hashes regenerated for the 0.4.0 tool version (`tests/golden/library.sha256`).
+- Stale 0.3.0 expectations repaired: `reef-courser` in the quadruped filter test
+  and manifest schema `1.2` in the example-assembly render test.
+- New `character-*` finding codes for the closed slider, option, palette, seed,
+  and hair vocabulary.
+
+### Compatibility
+- Existing recipes, manifests, golden hashes, and CLI behaviour are unchanged.
+  The new render and gate arguments are optional and additive.
+
 ## [0.3.0] - 2026-12-02
 
 ### Added

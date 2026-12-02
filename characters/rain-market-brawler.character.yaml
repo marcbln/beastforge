@@ -1,0 +1,28 @@
+# beastforge character — semantic sliders over a base fighter recipe.
+# Edit `sliders`, `options`, and `palette`, then run:
+#   beastforge character compile rain-market-brawler
+# The compiled recipe is generated at library/characters/rain-market-brawler.yaml.
+schema_version: '1'
+name: rain-market-brawler
+description: A rangy night-market scrapper with a long braid and a rope-wrapped fist.
+base: bare-knuckle-pilgrim
+version: 1.0.0
+tags: []
+sliders:
+  height: 1.03
+  build: 1.08
+  shoulders: 1.06
+  chest: 1.04
+  brow_size: 1.1
+  nose_width: 1.12
+  jaw_width: 1.05
+  hair_length: 0.72
+  hair_volume: 1.05
+options:
+  hair_style: long
+palette:
+  skin: '#8d5a3b'
+  face: '#c08a5e'
+  hair: '#241610'
+  cloth: '#2f3b46'
+  eye: '#4a6b3f'

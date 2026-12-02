@@ -141,6 +141,52 @@ serving; progress and warnings stay on stderr:
 Exit codes: `0` success/dry-run, `1` IO or `export-exists`, `2` usage, `3`
 gate/generation failure during export, `4` library not found, `130` Ctrl-C.
 
+## Character studio
+
+`beastforge character …` compiles a semantic character document into a normal
+fighter recipe. The full contract is in
+[character-studio.md](character-studio.md); the machine surfaces are:
+
+### `character schema --json`
+
+Emits `{schema_version, tool_version, status, sliders[], groups[], options[],
+palette_roles[], bases[]}`. `bases[]` carries each fighter's `palette[]` entries
+(`id`, `material`, `texture`, `current`), so a caller never sends a colour the
+base cannot express.
+
+### `character compile|preview|create|update|get|list|delete --json`
+
+All commands return the shared envelope. `create`/`update` carry
+`character {name, base, version, description, tags, sliders, overridden,
+options, palette, source, recipe, recipe_sha256, warnings}`. `preview` returns
+`{character, glb, manifest, recipe_sha256, stats, warnings}`. `compile` writes
+only the compiled recipe. Errors use the standard error document and may add
+`findings[]`; exit codes are `0/1/2/3/4`.
+
+### Studio HTTP API
+
+`beastforge character studio` binds `127.0.0.1` and serves the editor plus:
+
+| Method | Path |
+|--------|------|
+| `GET` | `/api/schema`, `/api/bases`, `/api/characters`, `/api/characters/<name>` |
+| `POST` | `/api/characters`, `/api/compile`, `/api/preview` |
+| `PUT` | `/api/characters/<name>` |
+| `DELETE` | `/api/characters/<name>` |
+| `GET` | `/api/preview/<key>/{model.glb,manifest.json,recipe.yaml}` |
+
+Bodies are JSON, capped at 1 MiB. Preview responses are content-addressed by
+`(name, recipe digest)` and immutable. Server errors use the CLI error document
+with HTTP `400` (usage), `422` (invalid document), `404` (missing), `500` (IO).
+
+### MCP
+
+`beastforge-mcp` is a dependency-free stdio JSON-RPC 2.0 server exposing
+`character_schema`, `character_bases`, `character_list`, `character_get`,
+`character_create`, `character_update`, `character_preview`, `character_export`,
+and `character_delete`. Tool failures are in-band (`isError: true`) and include
+the finding list.
+
 ## Viewer contracts
 
 The viewer adds one discovery document, one build-provenance document, and one

@@ -43,6 +43,7 @@ def test_list_filters(env) -> None:
     assert [entry["name"] for entry in payload["creatures"]] == [
         "elephant",
         "giraffe",
+        "reef-courser",
         "ridge-stalker",
     ]
 

@@ -10,6 +10,7 @@ import os
 import shutil
 import tempfile
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -32,7 +33,7 @@ from beastforge.model.manifest import (
     ReportProvenance,
     ReportTexture,
 )
-from beastforge.model.recipe import Recipe
+from beastforge.model.recipe import Material, Recipe
 from beastforge.params import parse_set_tokens
 from beastforge.parts.registry import PresetRegistry
 from beastforge.parts.resolve import resolve_parts
@@ -91,6 +92,8 @@ def _validation_check(
     settings: Settings,
     texforge_root: Path | None,
     manifest: Manifest | None = None,
+    registry: PresetRegistry | None = None,
+    texforge_library: TexforgeLibrary | None = None,
 ) -> list[ValidationFinding]:
     return run_gate(
         built.recipe,
@@ -103,6 +106,8 @@ def _validation_check(
         manifest=manifest,
         texforge_root=texforge_root,
         resolved_parts=built.parts,
+        registry=registry,
+        texforge_library=texforge_library,
     )
 
 
@@ -116,15 +121,26 @@ def render(
     dry_run: bool = False,
     cwd: Path | None = None,
     tool_version: str = __version__,
+    label: str | None = None,
+    texture_provider: Callable[[Material, Path], TextureImage] | None = None,
+    registry: PresetRegistry | None = None,
+    texforge_library: TexforgeLibrary | None = None,
 ) -> RenderOutcome:
-    """Generate one creature package, gated before commit."""
+    """Generate one creature package, gated before commit.
+
+    ``label`` overrides the provenance label written into the manifest. The
+    character studio uses it to record the *source* document
+    (``characters/<name>.character.yaml``) even though the recipe it renders is a
+    short-lived compiled file.
+    """
     started = time.perf_counter()
     path = resolve_recipe_path(source, settings, cwd=cwd)
-    label = project_relative(path, cwd=cwd)
+    label = label or project_relative(path, cwd=cwd)
     recipe, document = load_recipe(path, recipe_label=label)
     overrides = parse_set_tokens(set_values or [])
     library_root = find_library_root(settings, cwd=cwd)
-    registry = PresetRegistry.from_library_root(library_root, cwd=cwd)
+    active_registry = registry or PresetRegistry.from_library_root(library_root, cwd=cwd)
+    registry = active_registry
     resolution = resolve_parts(recipe, registry, recipe_label=label)
     resolution_errors = error_findings(resolution.findings)
     if resolution_errors:
@@ -144,6 +160,8 @@ def render(
         file_stem=path.stem,
         settings=settings,
         texforge_root=texforge_root,
+        registry=registry,
+        texforge_library=texforge_library,
     )
     errors = error_findings(findings)
     if errors:
@@ -198,10 +216,16 @@ def render(
         ) from exc
 
     try:
-        library = TexforgeLibrary(texforge_root)
-        textures = [
-            library.render_material(material, staging_dir=staging) for material in recipe.materials
-        ]
+        library = texforge_library or TexforgeLibrary(texforge_root)
+        if texture_provider is None:
+            textures = [
+                library.render_material(material, staging_dir=staging)
+                for material in recipe.materials
+            ]
+        else:
+            textures = [
+                texture_provider(material, staging) for material in recipe.materials
+            ]
         manifest = build_manifest(
             recipe=recipe,
             recipe_path=label,
@@ -222,6 +246,8 @@ def render(
             settings=settings,
             texforge_root=texforge_root,
             manifest=manifest,
+            registry=registry,
+            texforge_library=texforge_library,
         )
         final_errors = error_findings(final_findings)
         if final_errors:

@@ -8,8 +8,6 @@ a thin boundary: catalog derivation, caching, serving, and export live in the
 
 from __future__ import annotations
 
-import signal
-import threading
 import webbrowser
 from pathlib import Path
 from typing import Any
@@ -23,6 +21,7 @@ from beastforge.cli.common import (
     emit_json,
     emit_text,
     merge_state,
+    serve_until_stopped,
     settings_for,
 )
 from beastforge.config import resolve_cache_dir
@@ -178,7 +177,7 @@ def _run_serve(
             except Exception:  # noqa: BLE001 - a missing browser must not stop the server
                 emit_diagnostic("warning: could not open a browser; use the printed URL.")
 
-    _serve_until_stopped(server, on_ready)
+    serve_until_stopped(server, on_ready)
 
 
 def _report_serve(*, url: str | None, cache_root: Path, json_output: bool, dry_run: bool) -> None:
@@ -202,31 +201,6 @@ def _report_serve(*, url: str | None, cache_root: Path, json_output: bool, dry_r
     emit_text(f"cache:  {cache_root}")
     if not dry_run:
         emit_text("serving the current library; press Ctrl-C to stop")
-
-
-def _serve_until_stopped(server: Any, on_ready: Any) -> None:
-    stop = threading.Event()
-    received: list[int] = []
-
-    def handler(signum: int, _frame: Any) -> None:
-        received.append(signum)
-        stop.set()
-
-    previous_int = signal.signal(signal.SIGINT, handler)
-    previous_term = signal.signal(signal.SIGTERM, handler)
-    thread = threading.Thread(target=server.serve_forever, name="beastforge-view", daemon=True)
-    thread.start()
-    try:
-        on_ready()
-        stop.wait()
-    finally:
-        server.shutdown()
-        server.server_close()
-        thread.join(timeout=5)
-        signal.signal(signal.SIGINT, previous_int)
-        signal.signal(signal.SIGTERM, previous_term)
-    if signal.SIGINT in received:
-        raise SystemExit(130)
 
 
 # -- export mode ----------------------------------------------------------

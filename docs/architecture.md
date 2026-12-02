@@ -82,6 +82,15 @@ flowchart LR
 | `viewer/export.py` | pure export plan plus staged static-bundle writer | yes |
 | `viewer/assets.py` | `importlib.resources` locator for packaged frontend | no |
 | `viewer/static/` | buildless ES-module frontend; no Node or bundler | browser |
+| `character/catalog.py` | closed semantic slider/option/palette vocabulary | no |
+| `character/compile.py` | pure character document + base recipe -> recipe projection | no |
+| `character/palette.py` | role resolution and texture-aware colour patching | no |
+| `character/store.py` | `characters/` source docs and generated `library/characters/` recipes | yes |
+| `character/preview.py` | content-addressed compile+render cache for unsaved drafts | yes |
+| `character/texture_cache.py` | texture PNG reuse keyed by the exact material | yes |
+| `character/studio.py` | loopback editor server and JSON API | yes |
+| `character/static/` | buildless editor frontend; reuses the viewer's three.js | browser |
+| `mcp/server.py` | dependency-free MCP stdio server over the character library | yes |
 
 ## Closed geometry and part presets
 
@@ -151,6 +160,40 @@ flowchart LR
   shared offscreen renderer for thumbnails, and manifest-driven stage framing.
   `third_party/three/` is pinned and vendored; there is no npm/build step and no
   runtime request to an external host.
+
+## Character studio component
+
+The studio is a semantic layer above the generator, not a second generator. A
+character document names a base fighter and carries sliders, one enum, and a
+palette; `character/compile.py` projects it onto a deep copy of the base recipe.
+Nothing in the compile path reads the filesystem or texforge, so the digest is a
+pure function of the document, the base, and the pinned presets.
+
+```mermaid
+flowchart LR
+  DOC[(characters/name.character.yaml)] --> CMP[character/compile.py]
+  BASE[(library/fighters/*.yaml)] --> CMP
+  PRESETS[(library/parts)] --> CMP
+  CMP --> REC[(library/characters/name.yaml)]
+  REC --> REN[render.py]
+  DOC --> CLI[beastforge character]
+  DOC --> SRV[character/studio.py]
+  DOC --> MCP[beastforge-mcp]
+  CLI --> CMP
+  SRV --> CMP
+  MCP --> CMP
+  SRV --> PCACHE[preview.py + texture_cache.py]
+  PCACHE --> REN
+```
+
+- **Identity**: neutral sliders are exact multipliers of `1.0`; an empty document
+  compiles to the base recipe with only meta changes.
+- **Grounding**: height and limb scaling re-ground against the base's lowest
+  foot, so the stance is preserved instead of sinking or floating.
+- **Preview cache**: keyed by `(name, recipe digest)`; textures are cached
+  separately by the exact material, so a shape edit reuses unchanged PNGs.
+- **Surfaces**: CLI, HTTP, and MCP call the same store/compile/preview functions;
+  none of them owns behaviour.
 
 ## Data flow and determinism
 

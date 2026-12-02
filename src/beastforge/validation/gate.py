@@ -185,8 +185,15 @@ def run_gate(
     manifest: Manifest | dict[str, Any] | None = None,
     texforge_root: Path | None = None,
     resolved_parts: list[ResolvedPart] | None = None,
+    registry: PresetRegistry | None = None,
+    texforge_library: TexforgeLibrary | None = None,
 ) -> list[ValidationFinding]:
-    """Run the full gate and return findings in documented group order."""
+    """Run the full gate and return findings in documented group order.
+
+    ``registry`` and ``texforge_library`` let a caller reuse already-scanned
+    libraries. Both scans parse every YAML file in their library, which dominates
+    a short render; the studio passes warm instances so previews stay responsive.
+    """
     findings: list[ValidationFinding] = []
     findings.extend(check_recipe_metadata(recipe, recipe_label=recipe_label, file_stem=file_stem))
     findings.extend(check_geometry_present(recipe, recipe_label=recipe_label))
@@ -194,7 +201,7 @@ def run_gate(
     resolution = resolve_params(recipe, overrides, recipe_label=recipe_label, strict=False)
     findings.extend(resolution.findings)
 
-    registry = _registry(settings)
+    registry = registry or _registry(settings)
     if resolved_parts is None:
         parts_resolution = check_parts(recipe, registry, recipe_label=recipe_label)
         findings.extend(parts_resolution.findings)
@@ -280,7 +287,7 @@ def run_gate(
     )
     findings.extend(check_hooks(recipe, recipe_label=recipe_label))
 
-    library = TexforgeLibrary(texforge_root)
+    library = texforge_library or TexforgeLibrary(texforge_root)
     findings.extend(
         check_materials(recipe, library, recipe_label=recipe_label, parts=resolved_parts)
     )

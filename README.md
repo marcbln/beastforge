@@ -16,9 +16,11 @@ parameters, and tool version.
 The library ships two leagues on one rig grammar: **beasts** and **fighters**. A
 fighter is a biped recipe (`category: fighter`) that uses the shared joint
 vocabulary, so the closed move generators (`strike`, `pose-track`) address its
-limbs by name and any fighter can share another's poses. Three fighters ship as a
-vertical slice of that space: a lean bare-chested striker, a heavy singlet
-wrestler, and a horned, hooved brute built from beast parts.
+limbs by name and any fighter can share another's poses. Three base fighters ship
+as a vertical slice of that space: a lean bare-chested striker, a heavy singlet
+wrestler, and a horned, hooved brute built from beast parts. A fourth recipe,
+`rain-market-brawler`, is a worked example of the character studio deriving a
+fighter from a base.
 
 Every generated part is a **closed solid** (watertight, manifold, outward-wound,
 no degenerate faces). Backface culling stays on; no two-sided material is ever
@@ -26,6 +28,15 @@ emitted. Reusable, anatomy-neutral parts live in an immutable, versioned preset
 library under `library/parts/`, and recipes may assemble them with `parts[]`,
 `@slot` bindings, control contracts, and automatic motion. See
 [specs/003-closed-part-library/](specs/003-closed-part-library/).
+
+**Character studio.** Fighters can also be authored with semantic sliders instead
+of hand-editing bones and part overrides. A tiny
+`characters/<name>.character.yaml` document (height, build, face, hair, palette)
+compiles deterministically into a normal fighter recipe under
+`library/characters/`, so render, validate, the viewer, and the game bake script
+keep working unchanged. The same contract is exposed as a CLI, a loopback HTTP
+API with a visual editor, and an MCP server for agents. See
+[docs/character-studio.md](docs/character-studio.md).
 
 ## Prerequisites
 
@@ -72,6 +83,14 @@ uv run beastforge showroom --sheet docs/roster.png
 # Browse the library in the browser (assets generated on demand)
 uv run beastforge view
 
+# Design a fighter with sliders, then compile or render it
+uv run beastforge character create my-brawler --base bare-knuckle-pilgrim \
+  --set height=1.04 --set build=1.12 --option hair_style=long
+uv run beastforge character preview my-brawler -o /tmp/characters
+
+# Open the character editor and its JSON API
+uv run beastforge character studio
+
 # Build the publishable static bundle
 uv run beastforge view --export site --force --no-browser
 ```
@@ -110,8 +129,9 @@ See [docs/development.md](docs/development.md) for setup, golden and showroom
 workflows, and release steps. Architecture is in
 [docs/architecture.md](docs/architecture.md); the machine surface is documented
 in [docs/api.md](docs/api.md); recipe authoring is in
-[docs/recipes.md](docs/recipes.md); the approved frames are browsable in the
-[showroom gallery](docs/showroom-gallery.md).
+[docs/recipes.md](docs/recipes.md); the character editor and its API are in
+[docs/character-studio.md](docs/character-studio.md); the approved frames are
+browsable in the [showroom gallery](docs/showroom-gallery.md).
 
 ## License
 

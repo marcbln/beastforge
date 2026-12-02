@@ -6,7 +6,8 @@ agent-first: every command has a stable `--json` surface and a documented exit
 code.
 
 **Use this skill when** you need to discover, render, remix, validate, or
-regression-check a procedural 3D creature.
+regression-check a procedural 3D creature, or design a humanoid fighter with
+semantic sliders.
 
 ## Discover
 
@@ -87,6 +88,42 @@ parts:
 - Every generated part must pass the closure gate: open, non-manifold, mis-wound,
   or degenerate geometry fails validation. Never disable culling or emit a
   two-sided material as a workaround.
+
+## Design a fighter with sliders
+
+A character is a small document plus a generated recipe. Prefer sliders over
+hand-editing bones; the compiler re-grounds the feet, scales limbs coherently,
+and keeps every part attached.
+
+```bash
+beastforge character bases --json
+beastforge character schema --base bare-knuckle-pilgrim --json
+beastforge character create rain-market-brawler --base bare-knuckle-pilgrim \
+  --set height=1.04 --set build=1.12 --set shoulders=1.08 \
+  --option hair_style=long --set hair_length=0.8 \
+  --palette skin=#8d5a3b --palette cloth=#2f3b46 --json
+beastforge character preview rain-market-brawler -o /tmp/fighters --json
+beastforge character update rain-market-brawler --set belly=1.15 --json
+beastforge character compile rain-market-brawler --json
+```
+
+- Every slider is a multiplier with a neutral value of `1.0`; only the values you
+  change appear in `sliders`. An empty document is an identity projection.
+- `options.hair_style` is `inherit|shaved|crop|mass|topknot|long`; `long` adds a
+  hair fall whose length is `hair_length`.
+- `palette` roles are `skin|face|hair|eye|lip|cloth|leather|horn`; ask
+  `character schema --base X` for the roles that base can recolour.
+- `character-palette-unsupported`, `character-slider-clamped`, and
+  `character-slider-unsupported` are warnings: the build succeeded, but the
+  slider had no effect or hit a hard limit.
+- The compiled recipe lives at `library/characters/<name>.yaml`; render it like
+  any other creature, or run `beastforge character export <name> -o <dir>`.
+
+For visual editing, `beastforge character studio` serves a loopback editor and a
+JSON API. For MCP clients, run `beastforge-mcp`; it exposes `character_schema`,
+`character_create`, `character_preview`, and the rest of the same surface. See
+[docs/character-studio.md](docs/character-studio.md) and the focused
+[character-studio skill](skills/character-studio/SKILL.md).
 
 ## Read the manifest
 

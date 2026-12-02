@@ -16,6 +16,8 @@
 | Accept new references | `beastforge showroom --accept` |
 | Contact sheet of the cast | `beastforge showroom --sheet docs/roster.png` |
 | Browse the library | `beastforge view` |
+| Design a fighter | `beastforge character create {{name}} --base {{base}}` |
+| Open the character editor | `beastforge character studio` |
 | Export the static site | `beastforge view --export {{dir}}` |
 | Print version | `beastforge version` |
 
@@ -112,6 +114,156 @@ beastforge showroom --sheet docs/roster.png   # labelled contact sheet` |
 | Export the static site | `beastforge view --export {{dir}}` |
 | Replace an earlier export | `beastforge view --export {{dir}} --force` |
 | Preview an export | `beastforge view --export {{dir}} --dry-run` |
+
+## character
+
+> Design humanoid fighters with semantic sliders, then compile or render them.
+> More information: `beastforge character --help`
+
+| Task | Command |
+|------|---------|
+| List base fighters | `beastforge character bases` |
+| Inspect the slider catalog | `beastforge character schema --json` |
+| Create a character | `beastforge character create {{name}} --base {{base}}` |
+| Update a character | `beastforge character update {{name}} --set {{slider}}={{value}}` |
+| Compile to a recipe | `beastforge character compile {{name}}` |
+| Render a preview | `beastforge character preview {{name}} -o {{dir}}` |
+| Open the editor | `beastforge character studio` |
+| List saved characters | `beastforge character list --json` |
+
+### bases
+
+> List the authored fighter recipes a character can derive from.
+> More information: `beastforge character bases --help`
+
+| Task | Command |
+|------|---------|
+| List base fighters | `beastforge character bases` |
+| Machine-readable list | `beastforge character bases --json` |
+
+### schema
+
+> Print the closed slider catalog, enum options, palette roles, and bases.
+> More information: `beastforge character schema --help`
+
+| Task | Command |
+|------|---------|
+| Print the catalog | `beastforge character schema` |
+| Inspect one base's palette | `beastforge character schema --base {{base}}` |
+| Machine-readable catalog | `beastforge character schema --json` |
+
+### create
+
+> Create a character document and compile its recipe.
+> More information: `beastforge character create --help`
+
+| Task | Command |
+|------|---------|
+| Create from a base | `beastforge character create {{name}} --base {{base}}` |
+| Set a slider | `beastforge character create {{name}} --base {{base}} --set height=1.05` |
+| Recolour a palette role | `beastforge character create {{name}} --base {{base}} --palette skin=#8d5a3b` |
+| Choose a hair style | `beastforge character create {{name}} --base {{base}} --option hair_style=long` |
+| Add a description | `beastforge character create {{name}} --base {{base}} --description "Lean southpaw"` |
+| Overwrite an existing character | `beastforge character create {{name}} --base {{base}} --force` |
+| Compile without writing | `beastforge character create {{name}} --base {{base}} --dry-run` |
+
+### update
+
+> Patch an existing character and recompile it.
+> More information: `beastforge character update --help`
+
+| Task | Command |
+|------|---------|
+| Change a slider | `beastforge character update {{name}} --set belly=1.15` |
+| Change a colour | `beastforge character update {{name}} --palette cloth=#2f3b46` |
+| Change the hair style | `beastforge character update {{name}} --option hair_style=topknot` |
+| Preview the patch | `beastforge character update {{name}} --set build=1.1 --dry-run` |
+
+### compile
+
+> Write the full beastforge recipe for a character.
+> More information: `beastforge character compile --help`
+
+| Task | Command |
+|------|---------|
+| Compile in place | `beastforge character compile {{name}}` |
+| Compile to a path | `beastforge character compile {{name}} -o {{path}}` |
+| Print the plan only | `beastforge character compile {{name}} --dry-run` |
+
+### preview
+
+> Compile and render a GLB plus manifest, reusing the studio cache.
+> More information: `beastforge character preview --help`
+
+| Task | Command |
+|------|---------|
+| Render a preview | `beastforge character preview {{name}}` |
+| Copy the package to a directory | `beastforge character preview {{name}} -o {{dir}}` |
+| Machine-readable stats | `beastforge character preview {{name}} --json` |
+
+### export
+
+> Render a character into a distribution directory.
+> More information: `beastforge character export --help`
+
+| Task | Command |
+|------|---------|
+| Export a package | `beastforge character export {{name}} -o {{dir}}` |
+| Overwrite an existing package | `beastforge character export {{name}} -o {{dir}} --force` |
+
+### list
+
+> List saved character documents.
+> More information: `beastforge character list --help`
+
+| Task | Command |
+|------|---------|
+| List characters | `beastforge character list` |
+| Machine-readable list | `beastforge character list --json` |
+
+### get
+
+> Print one character document and its effective values.
+> More information: `beastforge character get --help`
+
+| Task | Command |
+|------|---------|
+| Show a character | `beastforge character get {{name}}` |
+| Machine-readable document | `beastforge character get {{name}} --json` |
+
+### delete
+
+> Delete a character document and its compiled recipe.
+> More information: `beastforge character delete --help`
+
+| Task | Command |
+|------|---------|
+| Delete with confirmation | `beastforge character delete {{name}}` |
+| Delete without a prompt | `beastforge character delete {{name}} --force` |
+| Preview the deletion | `beastforge character delete {{name}} --dry-run` |
+
+### studio
+
+> Open the loopback visual editor and its JSON API.
+> More information: `beastforge character studio --help`
+
+| Task | Command |
+|------|---------|
+| Open the studio | `beastforge character studio` |
+| Serve without a browser | `beastforge character studio --no-browser` |
+| Serve on a fixed port | `beastforge character studio --port {{port}}` |
+| Use a custom cache | `beastforge character studio --cache-dir {{dir}}` |
+
+## beastforge-mcp
+
+> Run the MCP stdio server for the character studio.
+> More information: `beastforge-mcp --help`
+
+| Task | Command |
+|------|---------|
+| Print the version | `beastforge-mcp --version` |
+| Run the stdio server | `beastforge-mcp` |
+| Use another library | `beastforge-mcp --library {{path}}` |
 
 ## version
 
