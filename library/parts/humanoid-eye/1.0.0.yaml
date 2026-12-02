@@ -1,0 +1,28 @@
+name: humanoid-eye
+family: organic
+version: "1.0.0"
+description: "Closed eyeball on a forward-facing bone; the forward disc carries the iris."
+surface:
+  mode: sweep
+  kind: rigid-part
+  bones: ["@eye"]
+  rigid_bone: "@eye"
+  rings: 3
+  segments: 16
+  radius: {start: 0.023, end: 0.023}
+  modifiers:
+    squash: [1.0, 1.0, 1.0]
+  material: hide
+params:
+  - {name: radius-start, type: float, min: 0.004, max: 0.12, unit: m,
+     description: "Feature radius."}
+  - {name: rings, type: int, min: 2, max: 8, unit: count,
+     description: "Rings along the feature."}
+  - {name: segments, type: int, min: 6, max: 24, unit: count,
+     description: "Radial segments around the feature."}
+  - {name: squash-x, type: float, min: 0.1, max: 3.0, unit: ratio,
+     description: "Left/right multiplier."}
+  - {name: squash-y, type: float, min: 0.1, max: 3.0, unit: ratio,
+     description: "Vertical multiplier."}
+  - {name: squash-z, type: float, min: 0.1, max: 3.0, unit: ratio,
+     description: "Front/back multiplier."}

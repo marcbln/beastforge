@@ -16,6 +16,7 @@ from beastforge.model.manifest import (
     ManifestControl,
     ManifestControlRange,
     ManifestCreature,
+    ManifestEnvironment,
     ManifestEvent,
     ManifestJoint,
     ManifestMaterial,
@@ -28,6 +29,7 @@ from beastforge.model.manifest import (
     ManifestVolume,
     Playback,
 )
+from beastforge.model.medium import profile_for
 from beastforge.model.parts import ResolvedPart
 from beastforge.model.recipe import Clip, Event, Recipe
 from beastforge.rig.skeleton import BuiltSkeleton
@@ -90,6 +92,7 @@ def build_manifest(
     parts: list[ResolvedPart] | None = None,
 ) -> Manifest:
     """Assemble the canonical manifest model for one built creature."""
+    profile = profile_for(recipe.meta.medium)
     recipe_by_clip = {clip.name: clip for clip in recipe.clips}
     ordered = [clip for clip in baked_clips if clip.name in recipe_by_clip]
     ordered += sorted(
@@ -173,12 +176,18 @@ def build_manifest(
         for part in parts or []
     ]
     return Manifest(
-        schemaVersion="1.1",
+        schemaVersion="1.2",
         toolVersion=tool_version,
         creature=ManifestCreature(
             name=recipe.meta.name,
             category=recipe.meta.category,
             description=recipe.meta.description,
+        ),
+        environment=ManifestEnvironment(
+            medium=profile.medium,
+            gravity=[float(value) for value in profile.gravity],
+            drag=float(profile.drag),
+            locomotion=profile.locomotion,
         ),
         provenance=ManifestProvenance(
             recipePath=recipe_path,

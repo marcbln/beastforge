@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from beastforge.anim.registry import check_clip_params
 from beastforge.model.findings import CORE_CLIPS, ValidationFinding
+from beastforge.model.medium import profile_for
 from beastforge.model.recipe import Clip, Recipe
 from beastforge.validation.common import check_identifier, duplicates, finding
 
@@ -55,6 +56,30 @@ def check_clips(
                 remedy="Rename one of the duplicate clips.",
             )
         )
+
+    locomotion = next((clip for clip in recipe.clips if clip.name == "locomotion"), None)
+    if locomotion is not None:
+        profile = profile_for(recipe.meta.medium)
+        mismatch = (
+            profile.locomotion == "gait" and locomotion.generator == "hover-bob"
+        ) or (profile.locomotion != "gait" and locomotion.generator == "gait")
+        if mismatch:
+            findings.append(
+                finding(
+                    "clip-medium-locomotion-mismatch",
+                    f"Medium {profile.medium!r} expects {profile.locomotion!r} locomotion "
+                    f"but the clip uses {locomotion.generator!r}.",
+                    recipe=recipe_label,
+                    path="clips[locomotion].generator",
+                    expected=f"{profile.locomotion} (or an authored pose-track)",
+                    actual=locomotion.generator,
+                    remedy=(
+                        "Use the generator named by the medium, or set meta.medium to the "
+                        "medium the motion actually belongs to."
+                    ),
+                    severity="warning",
+                )
+            )
 
     for clip in recipe.clips:
         path = f"clips[{clip.name}]"

@@ -44,6 +44,7 @@ meta:
   name: ridge-stalker
   description: "A low, ridge-backed quadruped predator with a chitin skull plate."
   category: quadruped          # boss | fighter | quadruped | swarm | other
+  medium: water                # optional; land (default) | water | air | space
   tags: [quadruped, predator]  # optional, lowercase, unique
   author: beastforge           # optional
   tested_with: "0.1.0"         # required; generator version verified against
@@ -51,6 +52,12 @@ meta:
   units: m                     # optional; only metres in v1
   orientation: {up: Y, forward: "-Z"}  # optional; this is the only accepted value
 ```
+
+`medium` is a closed enum with a default, so every existing recipe stays valid
+and means `land`. It drives the derived `environment` block in the manifest
+(`gravity`, `drag`, `locomotion`) and is checked against the locomotion clip: a
+`land` creature animated with `hover-bob`, or a `water`/`air`/`space` creature
+animated with `gait`, raises the `clip-medium-locomotion-mismatch` warning.
 
 ## 3. `params`
 

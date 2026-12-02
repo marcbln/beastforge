@@ -1,0 +1,28 @@
+name: humanoid-brow
+family: organic
+version: "1.0.0"
+description: "Brow ridge bar across one eye, dark and heavy."
+surface:
+  mode: sweep
+  kind: rigid-part
+  bones: ["@brow"]
+  rigid_bone: "@brow"
+  rings: 3
+  segments: 12
+  radius: {start: 0.03, end: 0.03}
+  modifiers:
+    squash: [1.0, 0.42, 0.62]
+  material: hide
+params:
+  - {name: radius-start, type: float, min: 0.004, max: 0.12, unit: m,
+     description: "Feature radius."}
+  - {name: rings, type: int, min: 2, max: 8, unit: count,
+     description: "Rings along the feature."}
+  - {name: segments, type: int, min: 6, max: 24, unit: count,
+     description: "Radial segments around the feature."}
+  - {name: squash-x, type: float, min: 0.1, max: 3.0, unit: ratio,
+     description: "Left/right multiplier."}
+  - {name: squash-y, type: float, min: 0.1, max: 3.0, unit: ratio,
+     description: "Vertical multiplier."}
+  - {name: squash-z, type: float, min: 0.1, max: 3.0, unit: ratio,
+     description: "Front/back multiplier."}

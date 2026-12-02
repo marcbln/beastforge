@@ -193,6 +193,29 @@ texture synthesis; the texforge adapter renders the PNG at generation time and
 embeds it in the `.glb`. A missing recipe or invalid parameter fails generation
 before anything is staged. v1 supports the `baseColor` slot only.
 
+## Medium
+
+`meta.medium` declares where the creature moves: `land` (default), `water`,
+`air`, or `space`. The manifest publishes the derived physics profile as
+`environment`, so a game runtime reads gravity instead of assuming it:
+
+```json
+"environment": {"medium": "water", "gravity": [0, -2.0, 0], "drag": 2.4,
+                "locomotion": "swim"}
+```
+
+| Medium | Gravity (m/s²) | Drag | Locomotion |
+|---|---|---|---|
+| `land` | −9.81 | 0 | `gait` |
+| `water` | −2.0 | 2.4 | `swim` |
+| `air` | −9.81 | 0.35 | `hover` |
+| `space` | 0 | 0 | `hover` |
+
+Pair the medium with the generator it implies. `land` + `hover-bob`, or
+`water` + `gait`, still generates but warns with
+`clip-medium-locomotion-mismatch`. `library/quadruped/reef-courser.yaml` is the
+worked `water` example.
+
 ## Clips and events
 
 ```yaml
@@ -217,7 +240,7 @@ clips:
 
 - Required core clips: `idle`, `locomotion`, `attack`, `hurt`, `death`. Extra
   clip names are allowed.
-- Closed generator registry: `breathe`, `gait`, `hover-bob`, `recoil`,
+- Closed generator registry: `breathe`, `gait`, `swim`, `hover-bob`, `recoil`,
   `telegraph-attack`, `strike`, `pose-track`, `death-collapse`.
 - Declare exactly one of `duration` (seconds) or `ticks` (integer at 60 Hz).
   `duration = ticks / 60` exactly.
@@ -271,6 +294,15 @@ A recipe must not reference files outside itself and the texforge library.
 | Dangling socket/event/volume/material | matching `*-missing` / `*-unresolved` | 3 |
 | Budget exceeded | `budget-exceeded` | 3 |
 
+### Faces
+
+A face is assembled from closed-solid presets, not painted onto the skull (the
+head's cylindrical UV seam runs down the front, so a face map cannot wrap it).
+`humanoid-eye` places an eyeball whose forward cap samples the texforge
+`eye-iris` texture; `humanoid-brow`, `-nose`, `-mouth`, and `-ear` add the
+remaining features on the facial bones. The mouth rides the `jaw` bone, so hit
+and death clips can drop it open. See `library/fighters/mountain-grappler.yaml`.
+
 ## Fighters and biped anatomy
 
 A `category: fighter` recipe is still an ordinary recipe: same sections, same
@@ -280,7 +312,8 @@ vocabulary** plus the two biped move generators that address it by name.
 | Slot | Bones |
 |------|-------|
 | spine | `hips`, `spine-01`, `spine-02`, `chest` |
-| head | `neck`, `head`, `crown` |
+| head | `neck`, `head`, `crown`, `jaw` |
+| face | `eye-l/r`, `brow-l/r`, `nose`, `mouth`, `ear-l/r` |
 | arm | `upper-arm-l/r`, `forearm-l/r`, `hand-l/r` |
 | leg | `thigh-l/r`, `shin-l/r`, `foot-l/r` |
 

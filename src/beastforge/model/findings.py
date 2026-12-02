@@ -119,6 +119,7 @@ FINDING_CODES: dict[str, tuple[str, ...]] = {
         "clip-event-negative-time",
         "clip-event-out-of-range",
         "clip-param-invalid",
+        "clip-medium-locomotion-mismatch",
     ),
     "hooks": (
         "volume-missing-hit",

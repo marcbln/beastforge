@@ -18,3 +18,5 @@ hard-to-reverse technical decisions, one file per decision named
 | [261116-8](ADR__261116-8__versioned-anatomy-neutral-presets.md) | Versioned, anatomy-neutral part presets | 2026-11-16 |
 | [261116-9](ADR__261116-9__control-contracts-and-baked-auto-motion.md) | Control contracts and baked automatic motion | 2026-11-16 |
 | [261130-10](ADR__261130-10__biped-anatomy-and-fighter-moves.md) | A biped anatomy and two data-first move generators | 2026-11-30 |
+| [261202-11](ADR__261202-11__creature-medium-and-derived-physics.md) | A creature declares its medium; the manifest derives physics | 2026-12-02 |
+| [261202-12](ADR__261202-12__faces-as-closed-solid-parts.md) | A face is closed-solid geometry, not a painted texture | 2026-12-02 |

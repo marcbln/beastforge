@@ -15,6 +15,7 @@ GeneratorName = Literal[
     "breathe",
     "gait",
     "hover-bob",
+    "swim",
     "recoil",
     "telegraph-attack",
     "strike",
@@ -65,6 +66,15 @@ class ManifestJoint(Strict):
 class ManifestSkeleton(Strict):
     root: str
     joints: list[ManifestJoint]
+
+
+class ManifestEnvironment(Strict):
+    """The locomotion medium and the physics profile a runtime should apply."""
+
+    medium: Literal["land", "water", "air", "space"]
+    gravity: list[float]
+    drag: float
+    locomotion: Literal["gait", "swim", "hover"]
 
 
 class ManifestClip(Strict):
@@ -163,6 +173,7 @@ class Manifest(Strict):
     units: Literal["m"] = "m"
     upAxis: Literal["Y"] = "Y"
     forwardAxis: Literal["-Z"] = "-Z"
+    environment: ManifestEnvironment
     bounds: Bounds
     suggestedScale: float
     skeleton: ManifestSkeleton

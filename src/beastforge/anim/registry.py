@@ -167,6 +167,72 @@ def _gait(
     return functions
 
 
+def _swim(
+    recipe: Recipe,
+    skeleton: BuiltSkeleton,
+    params: dict[str, Any],
+    duration: float,
+    loop: bool,
+) -> dict[str, Callable[[float], Delta]]:
+    """Buoyant travel: a wave down the spine and wide, slow limb sculls.
+
+    Land gaits plant feet; a swimmer never does. The body undulates around its
+    forward axis, limbs sweep on a quarter-cycle offset, and the root carries a
+    gentle buoyancy surge so the silhouette reads as suspended, not walking.
+    """
+    amplitude = float(params["amplitude"])
+    cycles = float(params["cycles"])
+    surge = float(params["surge"])
+    scull = float(params["scull"])
+    period = max(duration, 1e-9)
+
+    functions: dict[str, Callable[[float], Delta]] = {}
+    roll_axis = np.array([0.0, 0.0, 1.0])
+    pitch_axis = np.array([1.0, 0.0, 0.0])
+
+    for index, bone in enumerate(_spine_bones(skeleton)):
+        if bone not in skeleton.parents:
+            continue
+
+        def make_spine(phase: float) -> Callable[[float], Delta]:
+            def evaluate(t: float) -> Delta:
+                wave = math.sin(math.tau * cycles * t / period + phase)
+                return Delta(rotation=quat_from_axis_angle(roll_axis, amplitude * wave))
+
+            return evaluate
+
+        functions[bone] = make_spine(0.65 * index)
+
+    for chain_index, chain in enumerate(_locomotion_chains(recipe)):
+        phase = 0.5 * math.pi * (chain_index % 2) + 0.35 * chain_index
+        for depth, bone in enumerate(chain):
+            if bone not in skeleton.parents:
+                continue
+
+            def make_limb(bone_phase: float, joint_depth: int) -> Callable[[float], Delta]:
+                def evaluate(t: float) -> Delta:
+                    wave = math.sin(math.tau * cycles * t / period + bone_phase)
+                    angle = scull * wave * (0.6 if joint_depth == 0 else 1.0)
+                    return Delta(rotation=quat_from_axis_angle(pitch_axis, angle))
+
+                return evaluate
+
+            functions[bone] = make_limb(phase + 0.4 * depth, depth)
+
+    root = skeleton.node_order[0]
+
+    def root_surge(t: float) -> Delta:
+        offset = surge * math.sin(math.tau * cycles * t / period + 1.2)
+        tilt = 0.5 * amplitude * math.sin(math.tau * cycles * t / period)
+        return Delta(
+            translation=np.array([0.0, offset, 0.0]),
+            rotation=quat_from_axis_angle(pitch_axis, tilt),
+        )
+
+    functions[root] = root_surge
+    return functions
+
+
 def _hover_bob(
     recipe: Recipe,
     skeleton: BuiltSkeleton,
@@ -585,6 +651,17 @@ REGISTRY: dict[str, GeneratorSpec] = {
         defaults={"amplitude": 0.08, "cycles": 1.0},
         types={"amplitude": (int, float), "cycles": (int, float)},
         factory=_hover_bob,
+    ),
+    "swim": GeneratorSpec(
+        name="swim",
+        defaults={"amplitude": 0.16, "cycles": 1.0, "surge": 0.04, "scull": 0.22},
+        types={
+            "amplitude": (int, float),
+            "cycles": (int, float),
+            "surge": (int, float),
+            "scull": (int, float),
+        },
+        factory=_swim,
     ),
     "recoil": GeneratorSpec(
         name="recoil",

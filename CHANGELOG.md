@@ -5,7 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-02
+
+### Added
+- **`meta.medium`: land, water, air, space.** Every creature now declares the
+  environment it moves in. The manifest publishes a derived, closed-table
+  physics profile at `environment {medium, gravity, drag, locomotion}` so a
+  runtime never guesses whether gravity applies. Land is the default, so every
+  existing recipe keeps its behaviour with no edit.
+- **`swim` clip generator** for `medium: water`: a spine travel wave, wide
+  limb sculls and a buoyant root surge. Footfall gaits are no longer the only
+  way to move a body.
+- **`reef-courser`** (`library/quadruped/`, `medium: water`) as the worked
+  example, skinned with the new `water-caustic` texture.
+- **Faces on the biped.** Five new closed-solid part presets (`humanoid-eye`,
+  `-brow`, `-nose`, `-mouth`, `-ear`) and a `jaw` joint in the fighter
+  vocabulary. The three shipped fighters now have sculpted faces: eyeballs with
+  a texforge iris, brow ridges, nose, lips and ears, plus a jaw that can open on
+  hit and death clips.
+- Manifest `1.2` additive `environment` block; `clip-medium-locomotion-mismatch`
+  warning when a land-locked medium is paired with hover motion (or the
+  reverse).
+
+### Changed
+- Fighters are recipe `1.1.0` with `tested_with: 0.3.0`; their manifests carry
+  the new environment block and face parts.
+
+### Compatibility
+- Manifest `1.0`/`1.1` payloads remain valid: `environment` is optional in the
+  schema and absent means "land", the historic behaviour.
+
+## [0.2.0] - 2026-11-30
 
 ### Added
 - **Fighter roster: humans on the same rig grammar as beasts.** New
@@ -39,6 +69,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Golden `.glb` hashes refreshed after the cap-UV and texforge shading changes
   landed; no geometry changed in this change set.
+
+## [0.1.0] - 2026-11-14
 
 ### Added
 - `beastforge` CLI with `list`, `params`, `render`, `validate`, `showroom`,
@@ -89,6 +121,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   example assemblies, `iron-warden` and `hover-skiff`.
 - Pinned gameplay-facts snapshot and a no-double-sided contract test.
 
+- Initial project structure with README and CHANGELOG.
 ### Changed
 - Initial project README and changelog replaced with the feature documentation
   set (architecture, development, API, recipes, showroom, CLI cheat sheet,
@@ -118,8 +151,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   never reveals an open end or interior.
 - The viewer's manifest inspector preserves the event-play controls and now also
   renders a read-only Controls tab.
-
-## [0.1.0] - 2026-11-14
-
-### Added
-- Initial project structure with README and CHANGELOG.

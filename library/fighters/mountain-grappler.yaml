@@ -4,8 +4,8 @@ meta:
   category: fighter
   tags: [fighter, humanoid, grappler, heavy, unarmed]
   author: beastforge
-  tested_with: "0.2.0"
-  version: "1.0.0"
+  tested_with: "0.3.0"
+  version: "1.1.0"
 
 params:
   - {name: seed, type: int, default: 2202, min: 0, max: 1000000,
@@ -30,6 +30,24 @@ skeleton:
        rest: {translation: [0, 0.09, -0.005], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
     - {name: head, parent: neck,
        rest: {translation: [0, 0.13, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: eye-l, parent: head,
+       rest: {translation: [0.042, 0.015, -0.113], rotation: [-0.7071067811865476, 0, 0, 0.7071067811865476], scale: [1, 1, 1]}}
+    - {name: eye-r, parent: head,
+       rest: {translation: [-0.042, 0.015, -0.113], rotation: [-0.7071067811865476, 0, 0, 0.7071067811865476], scale: [1, 1, 1]}}
+    - {name: brow-l, parent: head,
+       rest: {translation: [0.043, 0.035, -0.112], rotation: [0, 0, -0.7071067811865476, 0.7071067811865476], scale: [1, 1, 1]}}
+    - {name: brow-r, parent: head,
+       rest: {translation: [-0.043, 0.035, -0.112], rotation: [0, 0, -0.7071067811865476, 0.7071067811865476], scale: [1, 1, 1]}}
+    - {name: nose, parent: head,
+       rest: {translation: [0.0, 0.005, -0.112], rotation: [-0.7071067811865476, 0, 0, 0.7071067811865476], scale: [1, 1, 1]}}
+    - {name: jaw, parent: head,
+       rest: {translation: [0.0, -0.025, 0.020], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: mouth, parent: jaw,
+       rest: {translation: [0.0, 0.002, -0.12], rotation: [-0.7071067811865476, 0, 0, 0.7071067811865476], scale: [1, 1, 1]}}
+    - {name: ear-l, parent: head,
+       rest: {translation: [0.123, 0.004, 0.0], rotation: [0, 0, -0.7071067811865476, 0.7071067811865476], scale: [1, 1, 1]}}
+    - {name: ear-r, parent: head,
+       rest: {translation: [-0.123, 0.004, 0.0], rotation: [0, 0, -0.7071067811865476, 0.7071067811865476], scale: [1, 1, 1]}}
     - {name: crown, parent: head,
        rest: {translation: [0, 0.0728, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
     - {name: hair, parent: head,
@@ -100,7 +118,7 @@ parts:
     preset_version: "1.0.0"
     bind: {skull: head, crown: crown}
     overrides: {"radius-start": 0.06, "radius-end": 0.092, "scale-x": 1.1, "scale-z": 1.06}
-    material: skin
+    material: face
   - name: hair
     preset: humanoid-hair
     preset_version: "1.0.0"
@@ -160,8 +178,61 @@ parts:
     overrides: {"radius-start": 0.125, "squash-y": 0.42}
     material: boot
 
+  - name: eye-l
+    preset: humanoid-eye
+    preset_version: "1.0.0"
+    bind: {eye: eye-l}
+    overrides: {"radius-start": 0.023, "squash-x": 1.15}
+    material: eye
+  - name: eye-r
+    preset: humanoid-eye
+    preset_version: "1.0.0"
+    bind: {eye: eye-r}
+    overrides: {"radius-start": 0.023, "squash-x": 1.15}
+    material: eye
+  - name: brow-l
+    preset: humanoid-brow
+    preset_version: "1.0.0"
+    bind: {brow: brow-l}
+    overrides: {"radius-start": 0.034}
+    material: brow
+  - name: brow-r
+    preset: humanoid-brow
+    preset_version: "1.0.0"
+    bind: {brow: brow-r}
+    overrides: {"radius-start": 0.034}
+    material: brow
+  - name: nose
+    preset: humanoid-nose
+    preset_version: "1.0.0"
+    bind: {nose: nose}
+    overrides: {"radius-start": 0.033}
+    material: face
+  - name: mouth
+    preset: humanoid-mouth
+    preset_version: "1.0.0"
+    bind: {mouth: mouth}
+    overrides: {"radius-start": 0.033}
+    material: lip
+  - name: ear-l
+    preset: humanoid-ear
+    preset_version: "1.0.0"
+    bind: {ear: ear-l}
+    overrides: {"radius-start": 0.022}
+    material: face
+  - name: ear-r
+    preset: humanoid-ear
+    preset_version: "1.0.0"
+    bind: {ear: ear-r}
+    overrides: {"radius-start": 0.022}
+    material: face
+
 materials:
   - {name: skin, texture: clouds, params: {"density": 18, "sky-color": "#744a30", "cloud-color": "#a5704a", "shadow-color": "#885537", "seed": 6}, size: 256x256, metallic: 0.0, roughness: 0.88}
+  - {name: face, texture: skin-face, params: {"skin-color": "#a5704a", "shadow-color": "#744a30", "pore-scale": 130, "pore-depth": 0.34, "seed": 6}, size: 256x256, metallic: 0.0, roughness: 0.86}
+  - {name: eye, texture: eye-iris, params: {"sclera-color": "#ddd5c6", "iris-color": "#4a6b52", "pupil-color": "#0a0908", "catchlight-color": "#fbf7ef", "iris-radius": 0.088, "pupil-radius": 0.036}, size: 64x64, metallic: 0.0, roughness: 0.22}
+  - {name: lip, texture: skin-face, params: {"skin-color": "#6d3a31", "shadow-color": "#48241d", "pore-scale": 160, "pore-depth": 0.18, "seed": 9}, size: 128x128, metallic: 0.0, roughness: 0.72}
+  - {name: brow, texture: hair, params: {"root-color": "#1a110b", "tip-color": "#4d3324", "strands": 70, "stretch": 22, "seed": 11}, size: 64x64, metallic: 0.0, roughness: 0.95}
   - {name: cloth, texture: denim, params: {"indigo": "#40291f", "highlight": "#472f23", "weave": 64, "seed": 21}, size: 256x256, metallic: 0.0, roughness: 0.94}
   - {name: boot, texture: leather, params: {"base-color": "#3f2b1e", "crease-color": "#22160f", "grain-cells": 56, "seed": 18}, size: 256x256, metallic: 0.0, roughness: 0.9}
   - {name: hair, texture: hair, params: {"root-color": "#1a110b", "tip-color": "#4d3324", "strands": 110, "stretch": 44, "seed": 3}, size: 256x256, metallic: 0.0, roughness: 0.95}
@@ -178,6 +249,20 @@ clips:
     params: {"side": "right", "kind": "punch", "windup": 0.22, "strike": 0.11, "recovery": 0.3, "reach": 1.3, "twist": 0.42}
     events:
       - {name: impact, time: 0.275}
+  - name: kick
+    generator: strike
+    duration: 0.55
+    loop: false
+    params: {"side": "left", "kind": "kick", "windup": 0.18, "strike": 0.09, "recovery": 0.28, "reach": 1.45, "twist": -0.38}
+    events:
+      - {name: impact, time: 0.235}
+  - name: heavy
+    generator: strike
+    duration: 0.72
+    loop: false
+    params: {"side": "right", "kind": "punch", "windup": 0.30, "strike": 0.12, "recovery": 0.30, "reach": 1.20, "twist": 0.55}
+    events:
+      - {name: impact, time: 0.365}
   - {name: hurt, generator: recoil, duration: 0.5, loop: false,
      params: {amplitude: 0.20, decay: 8.0}}
   - {name: death, generator: death-collapse, duration: 1.5, loop: false,
