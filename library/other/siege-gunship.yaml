@@ -1,0 +1,192 @@
+meta:
+  name: siege-gunship
+  description: "A heavy ash-fleet gunship: a wedge hull with two armoured wings, twin engine bells and a chin turret tracking the lane."
+  category: other
+  medium: air
+  tags: [gunship, vehicle, heavy, machine, ash-fleet]
+  author: canyon-strike
+  tested_with: "0.5.0"
+  version: "1.0.0"
+
+params:
+  - {name: hull-scale, type: float, default: 1.0, min: 0.7, max: 1.5, unit: ratio,
+     description: "Uniform hull scale."}
+  - {name: seed, type: int, default: 6451, min: 0, max: 1000000,
+     description: "Deterministic noise seed."}
+
+budgets: {vertices: 20000, bones: 32, triangles: 50000, max_clip_ticks: 600}
+
+skeleton:
+  root: root
+  bones:
+    - {name: root, parent: null,
+       rest: {translation: [0, 0.9, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: hull, parent: root,
+       rest: {translation: [0, 0.02, 0.08], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: nose, parent: hull,
+       rest: {translation: [0, -0.02, -0.52], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: wing-l-root, parent: hull,
+       rest: {translation: [0.3, 0.06, 0.08], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: wing-l-tip, parent: wing-l-root,
+       rest: {translation: [0.62, -0.04, 0.22], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: wing-r-root, parent: hull,
+       rest: {translation: [-0.3, 0.06, 0.08], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: wing-r-tip, parent: wing-r-root,
+       rest: {translation: [-0.62, -0.04, 0.22], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: engine-l-a, parent: hull,
+       rest: {translation: [0.3, -0.04, 0.3], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: engine-l-b, parent: engine-l-a,
+       rest: {translation: [0, 0, 0.28], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: engine-r-a, parent: hull,
+       rest: {translation: [-0.3, -0.04, 0.3], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: engine-r-b, parent: engine-r-a,
+       rest: {translation: [0, 0, 0.28], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: turret, parent: hull,
+       rest: {translation: [0, 0.2, -0.28], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: barrel, parent: turret,
+       rest: {translation: [0, 0.02, -0.38], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: sensor, parent: nose,
+       rest: {translation: [0, 0.1, -0.16], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+  chains:
+    - {name: hull-chain, bones: [hull, nose]}
+    - {name: left-wing, bones: [wing-l-root, wing-l-tip]}
+    - {name: right-wing, bones: [wing-r-root, wing-r-tip]}
+    - {name: left-engine, bones: [engine-l-a, engine-l-b]}
+    - {name: right-engine, bones: [engine-r-a, engine-r-b]}
+    - {name: chin-turret, bones: [turret, barrel]}
+
+surfaces:
+  - name: hull
+    mode: sweep
+    kind: torso-shell
+    bones: [hull, nose]
+    rings: 12
+    segments: 16
+    radius: [0.55, 0.36]
+    modifiers:
+      squash: [1.0, 0.58, 1.18]
+      taper: {start: 1.0, end: 0.72}
+    material: armor
+  - name: left-wing
+    mode: sweep
+    kind: limb-tube
+    bones: [wing-l-root, wing-l-tip]
+    rings: 8
+    segments: 8
+    radius: {start: 0.4, end: 0.12}
+    modifiers:
+      squash: [1.0, 0.22, 1.0]
+    material: armor
+  - name: right-wing
+    mode: sweep
+    kind: limb-tube
+    bones: [wing-r-root, wing-r-tip]
+    rings: 8
+    segments: 8
+    radius: {start: 0.4, end: 0.12}
+    modifiers:
+      squash: [1.0, 0.22, 1.0]
+    material: armor
+  - name: left-wing-pod
+    mode: sweep
+    kind: rigid-part
+    bones: [wing-l-tip]
+    rigid_bone: wing-l-tip
+    rings: 4
+    segments: 8
+    radius: {start: 0.15, end: 0.15}
+    modifiers:
+      squash: [0.55, 0.55, 1.35]
+    material: trim
+  - name: right-wing-pod
+    mode: sweep
+    kind: rigid-part
+    bones: [wing-r-tip]
+    rigid_bone: wing-r-tip
+    rings: 4
+    segments: 8
+    radius: {start: 0.15, end: 0.15}
+    modifiers:
+      squash: [0.55, 0.55, 1.35]
+    material: trim
+  - name: left-engine
+    mode: sweep
+    kind: limb-tube
+    bones: [engine-l-a, engine-l-b]
+    rings: 8
+    segments: 10
+    radius: {start: 0.15, end: 0.21}
+    material: trim
+  - name: right-engine
+    mode: sweep
+    kind: limb-tube
+    bones: [engine-r-a, engine-r-b]
+    rings: 8
+    segments: 10
+    radius: {start: 0.15, end: 0.21}
+    material: trim
+  - name: chin-barrel
+    mode: sweep
+    kind: limb-tube
+    bones: [turret, barrel]
+    rings: 8
+    segments: 8
+    radius: {start: 0.11, end: 0.08}
+    material: trim
+  - name: chin-shroud
+    mode: sweep
+    kind: rigid-part
+    bones: [turret]
+    rigid_bone: turret
+    rings: 4
+    segments: 10
+    radius: {start: 0.18, end: 0.18}
+    modifiers:
+      squash: [1.0, 0.72, 1.0]
+    material: trim
+  - name: sensor-lens
+    mode: sweep
+    kind: rigid-part
+    bones: [sensor]
+    rigid_bone: sensor
+    rings: 4
+    segments: 8
+    radius: {start: 0.1, end: 0.1}
+    modifiers:
+      squash: [1.0, 0.8, 1.0]
+    material: lens
+
+materials:
+  - {name: armor, texture: scratched-paint, params: {seed: 33, scratch-density: 20, paint-color: "#6a4a26", bare-color: "#c8b890"}, size: 512x512,
+     metallic: 0.5, roughness: 0.48}
+  - {name: trim, texture: brushed-steel, params: {seed: 12, grain: 18}, size: 256x256,
+     metallic: 0.82, roughness: 0.3}
+  - {name: lens, texture: eye-iris, params: {sclera-color: "#1a1208", iris-color: "#ffb347", pupil-color: "#0a0602", catchlight-color: "#fff0c8", iris-radius: 0.15, pupil-radius: 0.06}, size: 128x128,
+     metallic: 0.0, roughness: 0.14}
+
+clips:
+  - {name: idle, generator: breathe, duration: 1.6, loop: true,
+     params: {amplitude: 0.025, cycles: 1}}
+  - {name: locomotion, generator: hover-bob, duration: 1.4, loop: true,
+     params: {amplitude: 0.05, cycles: 1}}
+  - name: attack
+    generator: telegraph-attack
+    ticks: 40
+    loop: false
+    params: {windup: 0.28, strike: 0.1, recovery: 0.24, reach: 0.6}
+    events:
+      - {name: impact, ticks: 28}
+  - {name: hurt, generator: recoil, duration: 0.4, loop: false,
+     params: {amplitude: 0.14, decay: 9.0}}
+  - {name: death, generator: death-collapse, duration: 1.1, loop: false,
+     params: {collapse: 0.92}}
+
+sockets:
+  - {name: muzzle, bone: barrel, offset: [0, 0, -0.05]}
+  - {name: engine-left, bone: engine-l-b, offset: [0, 0, 0.04]}
+  - {name: engine-right, bone: engine-r-b, offset: [0, 0, 0.04]}
+
+volumes:
+  - {name: hull-hit, role: hit, center: [0, 0.92, 0.04], extents: [0.72, 0.34, 0.82]}
+  - {name: turret-weak, role: weak-point, center: [0, 1.08, -0.62],
+     extents: [0.18, 0.14, 0.2], bone: turret}

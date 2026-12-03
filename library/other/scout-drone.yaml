@@ -1,0 +1,132 @@
+meta:
+  name: scout-drone
+  description: "A small automated picket drone: a tapered hull, two knife wings, a chin cannon and a single amber sensor lens."
+  category: other
+  medium: air
+  tags: [drone, scout, vehicle, machine, picket, ash-fleet]
+  author: canyon-strike
+  tested_with: "0.5.0"
+  version: "1.0.0"
+
+params:
+  - {name: hull-scale, type: float, default: 1.0, min: 0.6, max: 1.6, unit: ratio,
+     description: "Uniform hull scale."}
+  - {name: seed, type: int, default: 4111, min: 0, max: 1000000,
+     description: "Deterministic noise seed."}
+
+budgets: {vertices: 14000, bones: 32, triangles: 35000, max_clip_ticks: 600}
+
+skeleton:
+  root: root
+  bones:
+    - {name: root, parent: null,
+       rest: {translation: [0, 0.5, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: hull, parent: root,
+       rest: {translation: [0, 0.02, 0.06], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: nose, parent: hull,
+       rest: {translation: [0, -0.01, -0.42], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: wing-l-root, parent: hull,
+       rest: {translation: [0.26, 0.08, 0.12], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: wing-l-tip, parent: wing-l-root,
+       rest: {translation: [0.5, -0.02, 0.16], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: wing-r-root, parent: hull,
+       rest: {translation: [-0.26, 0.08, 0.12], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: wing-r-tip, parent: wing-r-root,
+       rest: {translation: [-0.5, -0.02, 0.16], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: gun-mount, parent: hull,
+       rest: {translation: [0, -0.16, -0.24], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: gun-tip, parent: gun-mount,
+       rest: {translation: [0, -0.02, -0.4], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: eye, parent: nose,
+       rest: {translation: [0, 0.06, -0.12], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+  chains:
+    - {name: hull-chain, bones: [hull, nose]}
+    - {name: left-wing, bones: [wing-l-root, wing-l-tip]}
+    - {name: right-wing, bones: [wing-r-root, wing-r-tip]}
+    - {name: chin-gun, bones: [gun-mount, gun-tip]}
+
+surfaces:
+  - name: hull
+    mode: sweep
+    kind: torso-shell
+    bones: [hull, nose]
+    rings: 10
+    segments: 14
+    radius: [0.34, 0.24]
+    modifiers:
+      squash: [1.0, 0.6, 1.25]
+      taper: {start: 1.0, end: 0.7}
+    material: chassis
+  - name: left-wing
+    mode: sweep
+    kind: limb-tube
+    bones: [wing-l-root, wing-l-tip]
+    rings: 8
+    segments: 8
+    radius: {start: 0.22, end: 0.06}
+    modifiers:
+      squash: [1.0, 0.26, 1.0]
+    material: chassis
+  - name: right-wing
+    mode: sweep
+    kind: limb-tube
+    bones: [wing-r-root, wing-r-tip]
+    rings: 8
+    segments: 8
+    radius: {start: 0.22, end: 0.06}
+    modifiers:
+      squash: [1.0, 0.26, 1.0]
+    material: chassis
+  - name: chin-gun
+    mode: sweep
+    kind: limb-tube
+    bones: [gun-mount, gun-tip]
+    rings: 8
+    segments: 8
+    radius: {start: 0.07, end: 0.05}
+    material: gunmetal
+  - name: sensor-lens
+    mode: sweep
+    kind: rigid-part
+    bones: [eye]
+    rigid_bone: eye
+    rings: 4
+    segments: 8
+    radius: {start: 0.09, end: 0.09}
+    modifiers:
+      squash: [1.0, 0.75, 1.0]
+    material: lens
+
+materials:
+  - {name: chassis, texture: hull-panels, params: {seed: 41, cols: 3, rows: 3, base-color: "#26382a"}, size: 256x256,
+     metallic: 0.55, roughness: 0.42}
+  - {name: gunmetal, texture: brushed-steel, params: {seed: 7, grain: 20}, size: 128x128,
+     metallic: 0.8, roughness: 0.3}
+  - {name: lens, texture: eye-iris, params: {sclera-color: "#101a10", iris-color: "#ffd24a", pupil-color: "#0a0602", catchlight-color: "#fff6c8", iris-radius: 0.14, pupil-radius: 0.05}, size: 128x128,
+     metallic: 0.0, roughness: 0.15}
+
+clips:
+  - {name: idle, generator: breathe, duration: 1.4, loop: true,
+     params: {amplitude: 0.03, cycles: 1}}
+  - {name: locomotion, generator: hover-bob, duration: 1.2, loop: true,
+     params: {amplitude: 0.07, cycles: 1}}
+  - name: attack
+    generator: telegraph-attack
+    ticks: 26
+    loop: false
+    params: {windup: 0.16, strike: 0.08, recovery: 0.16, reach: 0.4}
+    events:
+      - {name: impact, ticks: 16}
+  - {name: hurt, generator: recoil, duration: 0.3, loop: false,
+     params: {amplitude: 0.12, decay: 12.0}}
+  - {name: death, generator: death-collapse, duration: 0.8, loop: false,
+     params: {collapse: 0.9}}
+
+sockets:
+  - {name: muzzle, bone: gun-tip, offset: [0, 0, -0.04]}
+  - {name: lens, bone: eye, offset: [0, 0, -0.08]}
+
+volumes:
+  - {name: hull-hit, role: hit, center: [0, 0.5, 0], extents: [0.45, 0.24, 0.55]}
+  - {name: lens-weak, role: weak-point, center: [0, 0.56, -0.55],
+     extents: [0.09, 0.08, 0.09], bone: eye}

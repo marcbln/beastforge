@@ -1,0 +1,220 @@
+meta:
+  name: dive-beetle
+  description: "A broad carrion beetle with a plated abdomen, buzzing membrane wings and hooked mandibles; it locks on and folds into a dive."
+  category: swarm
+  medium: air
+  tags: [swarm, beetle, bug, dive, chitin, ash-fleet]
+  author: canyon-strike
+  tested_with: "0.5.0"
+  version: "1.0.0"
+
+params:
+  - {name: body-scale, type: float, default: 1.0, min: 0.7, max: 1.5, unit: ratio,
+     description: "Uniform body scale."}
+  - {name: seed, type: int, default: 3377, min: 0, max: 1000000,
+     description: "Deterministic noise seed."}
+
+budgets: {vertices: 16000, bones: 32, triangles: 40000, max_clip_ticks: 600}
+
+skeleton:
+  root: root
+  bones:
+    - {name: root, parent: null,
+       rest: {translation: [0, 0.5, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: abdomen, parent: root,
+       rest: {translation: [0, 0, 0.16], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: thorax, parent: abdomen,
+       rest: {translation: [0, 0.06, -0.32], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: head, parent: thorax,
+       rest: {translation: [0, 0.02, -0.22], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: eye-l, parent: head,
+       rest: {translation: [0.15, 0.06, -0.12], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: eye-r, parent: head,
+       rest: {translation: [-0.15, 0.06, -0.12], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: mandible-l, parent: head,
+       rest: {translation: [0.1, -0.02, -0.14], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: mandible-l-tip, parent: mandible-l,
+       rest: {translation: [0.02, -0.01, -0.2], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: mandible-r, parent: head,
+       rest: {translation: [-0.1, -0.02, -0.14], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: mandible-r-tip, parent: mandible-r,
+       rest: {translation: [-0.02, -0.01, -0.2], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: wing-l-root, parent: thorax,
+       rest: {translation: [0.22, 0.14, 0.02], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: wing-l-tip, parent: wing-l-root,
+       rest: {translation: [0.5, 0.02, 0.26], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: wing-r-root, parent: thorax,
+       rest: {translation: [-0.22, 0.14, 0.02], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: wing-r-tip, parent: wing-r-root,
+       rest: {translation: [-0.5, 0.02, 0.26], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: leg-l1, parent: abdomen,
+       rest: {translation: [0.2, -0.16, -0.06], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: leg-l1-tip, parent: leg-l1,
+       rest: {translation: [0.14, -0.18, -0.04], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: leg-r1, parent: abdomen,
+       rest: {translation: [-0.2, -0.16, -0.06], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: leg-r1-tip, parent: leg-r1,
+       rest: {translation: [-0.14, -0.18, -0.04], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: leg-l2, parent: abdomen,
+       rest: {translation: [0.18, -0.16, 0.16], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: leg-l2-tip, parent: leg-l2,
+       rest: {translation: [0.12, -0.16, 0.06], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: leg-r2, parent: abdomen,
+       rest: {translation: [-0.18, -0.16, 0.16], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: leg-r2-tip, parent: leg-r2,
+       rest: {translation: [-0.12, -0.16, 0.06], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+  chains:
+    - {name: body, bones: [abdomen, thorax, head]}
+    - {name: left-mandible, bones: [mandible-l, mandible-l-tip]}
+    - {name: right-mandible, bones: [mandible-r, mandible-r-tip]}
+    - {name: left-wing, bones: [wing-l-root, wing-l-tip]}
+    - {name: right-wing, bones: [wing-r-root, wing-r-tip]}
+    - {name: left-leg-1, bones: [leg-l1, leg-l1-tip]}
+    - {name: right-leg-1, bones: [leg-r1, leg-r1-tip]}
+    - {name: left-leg-2, bones: [leg-l2, leg-l2-tip]}
+    - {name: right-leg-2, bones: [leg-r2, leg-r2-tip]}
+
+surfaces:
+  - name: abdomen
+    mode: sweep
+    kind: torso-shell
+    bones: [abdomen, thorax]
+    rings: 12
+    segments: 14
+    radius: [0.36, 0.28]
+    modifiers:
+      squash: [1.0, 0.85, 1.2]
+      radial_noise: {amplitude: 0.02, frequency: 4.0, seed: 13}
+    material: carapace
+  - name: head
+    mode: sweep
+    kind: rigid-part
+    bones: [head]
+    rigid_bone: head
+    rings: 5
+    segments: 10
+    radius: {start: 0.22, end: 0.22}
+    modifiers:
+      squash: [1.0, 0.8, 1.0]
+    material: carapace
+  - name: left-mandible
+    mode: sweep
+    kind: limb-tube
+    bones: [mandible-l, mandible-l-tip]
+    rings: 7
+    segments: 7
+    radius: {start: 0.075, end: 0.02}
+    material: chitin
+  - name: right-mandible
+    mode: sweep
+    kind: limb-tube
+    bones: [mandible-r, mandible-r-tip]
+    rings: 7
+    segments: 7
+    radius: {start: 0.075, end: 0.02}
+    material: chitin
+  - name: left-wing
+    mode: sweep
+    kind: limb-tube
+    bones: [wing-l-root, wing-l-tip]
+    rings: 8
+    segments: 8
+    radius: {start: 0.3, end: 0.09}
+    modifiers:
+      squash: [1.0, 0.12, 1.0]
+    material: membrane
+  - name: right-wing
+    mode: sweep
+    kind: limb-tube
+    bones: [wing-r-root, wing-r-tip]
+    rings: 8
+    segments: 8
+    radius: {start: 0.3, end: 0.09}
+    modifiers:
+      squash: [1.0, 0.12, 1.0]
+    material: membrane
+  - name: left-leg-1
+    mode: sweep
+    kind: limb-tube
+    bones: [leg-l1, leg-l1-tip]
+    rings: 6
+    segments: 6
+    radius: {start: 0.05, end: 0.015}
+    material: chitin
+  - name: right-leg-1
+    mode: sweep
+    kind: limb-tube
+    bones: [leg-r1, leg-r1-tip]
+    rings: 6
+    segments: 6
+    radius: {start: 0.05, end: 0.015}
+    material: chitin
+  - name: left-leg-2
+    mode: sweep
+    kind: limb-tube
+    bones: [leg-l2, leg-l2-tip]
+    rings: 6
+    segments: 6
+    radius: {start: 0.05, end: 0.015}
+    material: chitin
+  - name: right-leg-2
+    mode: sweep
+    kind: limb-tube
+    bones: [leg-r2, leg-r2-tip]
+    rings: 6
+    segments: 6
+    radius: {start: 0.05, end: 0.015}
+    material: chitin
+  - name: left-eye
+    mode: sweep
+    kind: rigid-part
+    bones: [eye-l]
+    rigid_bone: eye-l
+    rings: 4
+    segments: 8
+    radius: {start: 0.075, end: 0.075}
+    material: eye
+  - name: right-eye
+    mode: sweep
+    kind: rigid-part
+    bones: [eye-r]
+    rigid_bone: eye-r
+    rings: 4
+    segments: 8
+    radius: {start: 0.075, end: 0.075}
+    material: eye
+
+materials:
+  - {name: carapace, texture: dragon-scales, params: {seed: 71, scales: 9, rim-color: "#c48cff", scale-light: "#5a2a8a", scale-dark: "#1a0828"}, size: 256x256,
+     metallic: 0.15, roughness: 0.4}
+  - {name: chitin, texture: brushed-steel, params: {seed: 4, grain: 24}, size: 128x128,
+     metallic: 0.5, roughness: 0.3}
+  - {name: membrane, texture: leather, params: {seed: 19, grain-cells: 28, base-color: "#4a1a5a", crease-color: "#160820"}, size: 128x128,
+     metallic: 0.0, roughness: 0.6}
+  - {name: eye, texture: eye-iris, params: {sclera-color: "#160a1a", iris-color: "#ff4dff", pupil-color: "#0a0208", catchlight-color: "#ffd8ff", iris-radius: 0.14, pupil-radius: 0.05}, size: 128x128,
+     metallic: 0.0, roughness: 0.15}
+
+clips:
+  - {name: idle, generator: breathe, duration: 1.4, loop: true,
+     params: {amplitude: 0.03, cycles: 1}}
+  - {name: locomotion, generator: hover-bob, duration: 0.9, loop: true,
+     params: {amplitude: 0.09, cycles: 2}}
+  - name: attack
+    generator: telegraph-attack
+    ticks: 30
+    loop: false
+    params: {windup: 0.2, strike: 0.1, recovery: 0.2, reach: 0.5}
+    events:
+      - {name: impact, ticks: 18}
+  - {name: hurt, generator: recoil, duration: 0.3, loop: false,
+     params: {amplitude: 0.14, decay: 12.0}}
+  - {name: death, generator: death-collapse, duration: 0.8, loop: false,
+     params: {collapse: 0.9}}
+
+sockets:
+  - {name: maw, bone: head, offset: [0, -0.04, -0.2]}
+
+volumes:
+  - {name: body-hull, role: hit, center: [0, 0.5, 0.02], extents: [0.38, 0.3, 0.55]}
+  - {name: head-weak, role: weak-point, center: [0, 0.52, -0.5],
+     extents: [0.18, 0.14, 0.16], bone: head}

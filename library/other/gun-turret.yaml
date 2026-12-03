@@ -1,0 +1,137 @@
+meta:
+  name: gun-turret
+  description: "A squat emplacement turret: armoured skirt, rotating dome, twin cannons and a single red targeting lens."
+  category: other
+  medium: land
+  tags: [turret, emplacement, machine, gun, defence]
+  author: canyon-strike
+  tested_with: "0.5.0"
+  version: "1.0.0"
+
+params:
+  - {name: mount-scale, type: float, default: 1.0, min: 0.7, max: 1.4, unit: ratio,
+     description: "Uniform emplacement scale."}
+  - {name: seed, type: int, default: 5122, min: 0, max: 1000000,
+     description: "Deterministic noise seed."}
+
+budgets: {vertices: 12000, bones: 24, triangles: 30000, max_clip_ticks: 600}
+
+skeleton:
+  root: root
+  bones:
+    - {name: root, parent: null,
+       rest: {translation: [0, 0, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: base, parent: root,
+       rest: {translation: [0, 0.12, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: mount, parent: base,
+       rest: {translation: [0, 0.38, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: barrel-l-a, parent: mount,
+       rest: {translation: [0.1, 0.12, -0.32], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: barrel-l-b, parent: barrel-l-a,
+       rest: {translation: [0, 0, -0.62], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: barrel-r-a, parent: mount,
+       rest: {translation: [-0.1, 0.12, -0.32], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: barrel-r-b, parent: barrel-r-a,
+       rest: {translation: [0, 0, -0.62], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: mantlet, parent: mount,
+       rest: {translation: [0, 0.12, -0.22], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: eye, parent: mount,
+       rest: {translation: [0, 0.16, -0.28], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+  chains:
+    - {name: emplacement, bones: [base, mount]}
+    - {name: left-cannon, bones: [barrel-l-a, barrel-l-b]}
+    - {name: right-cannon, bones: [barrel-r-a, barrel-r-b]}
+
+surfaces:
+  - name: base-skirt
+    mode: sweep
+    kind: torso-shell
+    bones: [base, mount]
+    rings: 10
+    segments: 16
+    radius: [0.55, 0.38]
+    modifiers:
+      squash: [1.0, 0.85, 1.0]
+      radial_noise: {amplitude: 0.015, frequency: 5.0, seed: 8}
+    material: armor
+  - name: dome
+    mode: sweep
+    kind: rigid-part
+    bones: [mount]
+    rigid_bone: mount
+    rings: 5
+    segments: 12
+    radius: {start: 0.37, end: 0.37}
+    modifiers:
+      squash: [1.0, 0.58, 1.0]
+    material: armor
+  - name: mantlet
+    mode: sweep
+    kind: rigid-part
+    bones: [mantlet]
+    rigid_bone: mantlet
+    rings: 5
+    segments: 12
+    radius: {start: 0.3, end: 0.3}
+    modifiers:
+      squash: [1.08, 0.52, 0.62]
+    material: armor
+  - name: left-cannon
+    mode: sweep
+    kind: limb-tube
+    bones: [barrel-l-a, barrel-l-b]
+    rings: 8
+    segments: 8
+    radius: {start: 0.12, end: 0.09}
+    material: gunmetal
+  - name: right-cannon
+    mode: sweep
+    kind: limb-tube
+    bones: [barrel-r-a, barrel-r-b]
+    rings: 8
+    segments: 8
+    radius: {start: 0.12, end: 0.09}
+    material: gunmetal
+  - name: targeting-lens
+    mode: sweep
+    kind: rigid-part
+    bones: [eye]
+    rigid_bone: eye
+    rings: 4
+    segments: 8
+    radius: {start: 0.1, end: 0.1}
+    modifiers:
+      squash: [1.0, 0.8, 1.0]
+    material: lens
+
+materials:
+  - {name: armor, texture: scratched-paint, params: {seed: 22, scratch-density: 26, paint-color: "#5a4a22", bare-color: "#c8b890"}, size: 256x256,
+     metallic: 0.45, roughness: 0.5}
+  - {name: gunmetal, texture: brushed-steel, params: {seed: 11, grain: 22}, size: 128x128,
+     metallic: 0.85, roughness: 0.28}
+  - {name: lens, texture: eye-iris, params: {sclera-color: "#1a0a08", iris-color: "#ff5a3c", pupil-color: "#0a0202", catchlight-color: "#ffd8c8", iris-radius: 0.15, pupil-radius: 0.06}, size: 128x128,
+     metallic: 0.0, roughness: 0.14}
+
+clips:
+  - {name: idle, generator: breathe, duration: 1.8, loop: true,
+     params: {amplitude: 0.02, cycles: 1}}
+  - name: attack
+    generator: telegraph-attack
+    ticks: 40
+    loop: false
+    params: {windup: 0.3, strike: 0.1, recovery: 0.2, reach: 0.5}
+    events:
+      - {name: impact, ticks: 26}
+  - {name: hurt, generator: recoil, duration: 0.35, loop: false,
+     params: {amplitude: 0.1, decay: 10.0}}
+  - {name: death, generator: death-collapse, duration: 0.9, loop: false,
+     params: {collapse: 0.85}}
+
+sockets:
+  - {name: muzzle-l, bone: barrel-l-b, offset: [0, 0, -0.05]}
+  - {name: muzzle-r, bone: barrel-r-b, offset: [0, 0, -0.05]}
+
+volumes:
+  - {name: turret-hull, role: hit, center: [0, 0.42, 0], extents: [0.55, 0.48, 0.55]}
+  - {name: lens-weak, role: weak-point, center: [0, 0.58, -0.38],
+     extents: [0.1, 0.09, 0.1], bone: eye}

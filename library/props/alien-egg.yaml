@@ -1,0 +1,142 @@
+meta:
+  name: alien-egg
+  description: "A veined brood pod rooted to the cave floor by short tendrils, with a dark embryotic eye under a translucent-looking crown."
+  category: other
+  medium: water
+  tags: [prop, egg, brood, alien, organic, underwater, nursery]
+  author: canyon-strike
+  tested_with: "0.5.0"
+  version: "1.0.0"
+
+params:
+  - {name: pod-height, type: float, default: 1.0, min: 0.6, max: 1.6, unit: ratio,
+     description: "Scale of the pod silhouette."}
+  - {name: seed, type: int, default: 7331, min: 0, max: 1000000,
+     description: "Deterministic noise seed."}
+
+budgets: {vertices: 12000, bones: 32, triangles: 30000, max_clip_ticks: 600}
+
+skeleton:
+  root: root
+  bones:
+    - {name: root, parent: null,
+       rest: {translation: [0, 0, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: pod-base, parent: root,
+       rest: {translation: [0, 0.12, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: pod-belly, parent: pod-base,
+       rest: {translation: [0, 0.3, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: pod-shoulder, parent: pod-belly,
+       rest: {translation: [0, 0.32, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: pod-crown, parent: pod-shoulder,
+       rest: {translation: [0, 0.26, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: eye, parent: pod-shoulder,
+       rest: {translation: [0, 0.06, -0.5], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: tendril-a, parent: root,
+       rest: {translation: [0.1, 0.04, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: tendril-a-tip, parent: tendril-a,
+       rest: {translation: [0.3, 0.02, -0.18], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: tendril-b, parent: root,
+       rest: {translation: [-0.1, 0.04, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: tendril-b-tip, parent: tendril-b,
+       rest: {translation: [-0.3, 0.02, -0.16], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: tendril-c, parent: root,
+       rest: {translation: [0, 0.05, 0.08], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: tendril-c-tip, parent: tendril-c,
+       rest: {translation: [0.14, 0.02, 0.3], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+  chains:
+    - {name: pod, bones: [pod-base, pod-belly, pod-shoulder, pod-crown]}
+    - {name: root-tendril-a, bones: [tendril-a, tendril-a-tip]}
+    - {name: root-tendril-b, bones: [tendril-b, tendril-b-tip]}
+    - {name: root-tendril-c, bones: [tendril-c, tendril-c-tip]}
+
+surfaces:
+  - name: pod-membrane
+    mode: sweep
+    kind: torso-shell
+    bones: [pod-base, pod-belly, pod-shoulder, pod-crown]
+    rings: 14
+    segments: 18
+    radius: [0.24, 0.46, 0.5, 0.18]
+    blend: 0.3
+    modifiers:
+      taper: {start: 1.0, end: 0.92}
+      squash: [1.0, 1.12, 1.0]
+      radial_noise: {amplitude: 0.035, frequency: 4.0, seed: 12}
+    material: membrane
+  - name: crown-plate
+    mode: sweep
+    kind: rigid-part
+    bones: [pod-crown]
+    rigid_bone: pod-crown
+    rings: 4
+    segments: 8
+    radius: {start: 0.15, end: 0.15}
+    modifiers:
+      squash: [1.15, 0.55, 1.15]
+    material: crown
+  - name: embryo-eye
+    mode: sweep
+    kind: rigid-part
+    bones: [eye]
+    rigid_bone: eye
+    rings: 4
+    segments: 8
+    radius: {start: 0.085, end: 0.085}
+    modifiers:
+      squash: [1.0, 0.35, 1.0]
+    material: eye
+  - name: eye-lid
+    mode: sweep
+    kind: rigid-part
+    bones: [eye]
+    rigid_bone: eye
+    rings: 4
+    segments: 8
+    radius: {start: 0.115, end: 0.115}
+    modifiers:
+      squash: [1.0, 0.6, 1.0]
+    material: membrane
+  - name: root-tendril-a
+    mode: sweep
+    kind: limb-tube
+    bones: [tendril-a, tendril-a-tip]
+    rings: 7
+    segments: 7
+    radius: {start: 0.075, end: 0.014}
+    material: membrane
+  - name: root-tendril-b
+    mode: sweep
+    kind: limb-tube
+    bones: [tendril-b, tendril-b-tip]
+    rings: 7
+    segments: 7
+    radius: {start: 0.075, end: 0.014}
+    material: membrane
+  - name: root-tendril-c
+    mode: sweep
+    kind: limb-tube
+    bones: [tendril-c, tendril-c-tip]
+    rings: 7
+    segments: 7
+    radius: {start: 0.075, end: 0.014}
+    material: membrane
+
+materials:
+  - {name: membrane, texture: leather, params: {seed: 41, grain-cells: 18, base-color: "#4a2055", crease-color: "#160a1d"}, size: 256x256,
+     metallic: 0.05, roughness: 0.62}
+  - {name: crown, texture: dragon-scales, params: {seed: 9, scales: 7, rim-color: "#ff9ad6", scale-light: "#8a3a8a", scale-dark: "#2a0e30"}, size: 256x256,
+     metallic: 0.1, roughness: 0.4}
+  - {name: eye, texture: eye-iris, params: {sclera-color: "#2a0e30", iris-color: "#ff5ab0", pupil-color: "#12040f", catchlight-color: "#ffd9ef", iris-radius: 0.12, pupil-radius: 0.05}, size: 128x128,
+     metallic: 0.0, roughness: 0.18}
+
+clips:
+  - {name: idle, generator: breathe, duration: 2.6, loop: true,
+     params: {amplitude: 0.03, cycles: 1}}
+
+sockets:
+  - {name: hatch, bone: pod-crown, offset: [0, 0.1, 0]}
+
+volumes:
+  - {name: egg-hull, role: hit, center: [0, 0.6, 0], extents: [0.36, 0.62, 0.36]}
+  - {name: embryo-eye-weak, role: weak-point, center: [0, 0.62, -0.55],
+     extents: [0.1, 0.08, 0.1], bone: eye}

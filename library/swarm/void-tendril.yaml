@@ -1,0 +1,237 @@
+meta:
+  name: void-tendril
+  description: "A small deep-water broodling: a soft bioluminescent bell trailing six hooked tendrils, with a ring of dark eyes above a lamprey maw."
+  category: swarm
+  medium: water
+  tags: [swarm, alien, tentacle, brood, aquatic, underwater, nursery]
+  author: canyon-strike
+  tested_with: "0.5.0"
+  version: "1.0.0"
+
+params:
+  - {name: bell-size, type: float, default: 1.0, min: 0.6, max: 1.8, unit: ratio,
+     description: "Uniform bell and tendril scale."}
+  - {name: seed, type: int, default: 8081, min: 0, max: 1000000,
+     description: "Deterministic noise seed."}
+
+budgets: {vertices: 18000, bones: 48, triangles: 45000, max_clip_ticks: 600}
+
+skeleton:
+  root: root
+  bones:
+    - {name: root, parent: null,
+       rest: {translation: [0, 0.55, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: bell-base, parent: root,
+       rest: {translation: [0, 0.06, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: bell-mid, parent: bell-base,
+       rest: {translation: [0, 0.18, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: bell-crown, parent: bell-mid,
+       rest: {translation: [0, 0.16, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: maw, parent: bell-base,
+       rest: {translation: [0, -0.04, -0.2], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: eye-l, parent: bell-crown,
+       rest: {translation: [0.13, 0.04, -0.22], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: eye-r, parent: bell-crown,
+       rest: {translation: [-0.13, 0.04, -0.22], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    # right/front tentacles (the creature faces -Z, +X is its left)
+    - {name: t1-base, parent: bell-base,
+       rest: {translation: [0.2, -0.02, -0.12], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t1-mid, parent: t1-base,
+       rest: {translation: [0.12, -0.2, -0.08], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t1-tip, parent: t1-mid,
+       rest: {translation: [0.04, -0.24, -0.12], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t2-base, parent: bell-base,
+       rest: {translation: [0.26, -0.02, 0.02], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t2-mid, parent: t2-base,
+       rest: {translation: [0.14, -0.22, 0.02], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t2-tip, parent: t2-mid,
+       rest: {translation: [0.03, -0.26, -0.02], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t3-base, parent: bell-base,
+       rest: {translation: [0.16, -0.02, 0.16], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t3-mid, parent: t3-base,
+       rest: {translation: [0.1, -0.2, 0.1], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t3-tip, parent: t3-mid,
+       rest: {translation: [0.02, -0.22, 0.06], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t4-base, parent: bell-base,
+       rest: {translation: [-0.2, -0.02, -0.12], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t4-mid, parent: t4-base,
+       rest: {translation: [-0.12, -0.2, -0.08], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t4-tip, parent: t4-mid,
+       rest: {translation: [-0.04, -0.24, -0.12], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t5-base, parent: bell-base,
+       rest: {translation: [-0.26, -0.02, 0.02], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t5-mid, parent: t5-base,
+       rest: {translation: [-0.14, -0.22, 0.02], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t5-tip, parent: t5-mid,
+       rest: {translation: [-0.03, -0.26, -0.02], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t6-base, parent: bell-base,
+       rest: {translation: [-0.16, -0.02, 0.16], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t6-mid, parent: t6-base,
+       rest: {translation: [-0.1, -0.2, 0.1], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t6-tip, parent: t6-mid,
+       rest: {translation: [-0.02, -0.22, 0.06], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    # two long forward feelers that carry the maw
+    - {name: f1-base, parent: bell-base,
+       rest: {translation: [0.1, -0.02, -0.22], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: f1-mid, parent: f1-base,
+       rest: {translation: [0.02, -0.12, -0.22], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: f1-tip, parent: f1-mid,
+       rest: {translation: [-0.02, -0.2, -0.16], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: f2-base, parent: bell-base,
+       rest: {translation: [-0.1, -0.02, -0.22], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: f2-mid, parent: f2-base,
+       rest: {translation: [-0.02, -0.12, -0.22], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: f2-tip, parent: f2-mid,
+       rest: {translation: [0.02, -0.2, -0.16], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+  chains:
+    - {name: bell, bones: [bell-base, bell-mid, bell-crown]}
+    - {name: tentacle-1, bones: [t1-base, t1-mid, t1-tip]}
+    - {name: tentacle-2, bones: [t2-base, t2-mid, t2-tip]}
+    - {name: tentacle-3, bones: [t3-base, t3-mid, t3-tip]}
+    - {name: tentacle-4, bones: [t4-base, t4-mid, t4-tip]}
+    - {name: tentacle-5, bones: [t5-base, t5-mid, t5-tip]}
+    - {name: tentacle-6, bones: [t6-base, t6-mid, t6-tip]}
+    - {name: feeler-1, bones: [f1-base, f1-mid, f1-tip]}
+    - {name: feeler-2, bones: [f2-base, f2-mid, f2-tip]}
+
+surfaces:
+  - name: bell-dome
+    mode: sweep
+    kind: torso-shell
+    bones: [bell-base, bell-mid, bell-crown]
+    rings: 12
+    segments: 16
+    radius: [0.3, 0.36, 0.2]
+    blend: 0.3
+    modifiers:
+      taper: {start: 1.0, end: 0.88}
+      squash: [1.0, 0.95, 1.0]
+      radial_noise: {amplitude: 0.02, frequency: 5.0, seed: 21}
+    material: hide
+  - name: maw-ring
+    mode: sweep
+    kind: rigid-part
+    bones: [maw]
+    rigid_bone: maw
+    rings: 4
+    segments: 10
+    radius: {start: 0.12, end: 0.12}
+    modifiers:
+      squash: [1.0, 0.7, 1.0]
+    material: maw
+  - name: eye-left
+    mode: sweep
+    kind: rigid-part
+    bones: [eye-l]
+    rigid_bone: eye-l
+    rings: 4
+    segments: 8
+    radius: {start: 0.075, end: 0.075}
+    material: eye
+  - name: eye-right
+    mode: sweep
+    kind: rigid-part
+    bones: [eye-r]
+    rigid_bone: eye-r
+    rings: 4
+    segments: 8
+    radius: {start: 0.075, end: 0.075}
+    material: eye
+  - name: tentacle-1
+    mode: sweep
+    kind: limb-tube
+    bones: [t1-base, t1-mid, t1-tip]
+    rings: 9
+    segments: 7
+    radius: {start: 0.08, end: 0.012}
+    material: hide
+  - name: tentacle-2
+    mode: sweep
+    kind: limb-tube
+    bones: [t2-base, t2-mid, t2-tip]
+    rings: 9
+    segments: 7
+    radius: {start: 0.085, end: 0.012}
+    material: hide
+  - name: tentacle-3
+    mode: sweep
+    kind: limb-tube
+    bones: [t3-base, t3-mid, t3-tip]
+    rings: 9
+    segments: 7
+    radius: {start: 0.08, end: 0.012}
+    material: hide
+  - name: tentacle-4
+    mode: sweep
+    kind: limb-tube
+    bones: [t4-base, t4-mid, t4-tip]
+    rings: 9
+    segments: 7
+    radius: {start: 0.08, end: 0.012}
+    material: hide
+  - name: tentacle-5
+    mode: sweep
+    kind: limb-tube
+    bones: [t5-base, t5-mid, t5-tip]
+    rings: 9
+    segments: 7
+    radius: {start: 0.085, end: 0.012}
+    material: hide
+  - name: tentacle-6
+    mode: sweep
+    kind: limb-tube
+    bones: [t6-base, t6-mid, t6-tip]
+    rings: 9
+    segments: 7
+    radius: {start: 0.08, end: 0.012}
+    material: hide
+  - name: feeler-1
+    mode: sweep
+    kind: limb-tube
+    bones: [f1-base, f1-mid, f1-tip]
+    rings: 10
+    segments: 7
+    radius: {start: 0.05, end: 0.018}
+    material: maw
+  - name: feeler-2
+    mode: sweep
+    kind: limb-tube
+    bones: [f2-base, f2-mid, f2-tip]
+    rings: 10
+    segments: 7
+    radius: {start: 0.05, end: 0.018}
+    material: maw
+
+materials:
+  - {name: hide, texture: leather, params: {seed: 77, grain-cells: 22, base-color: "#2a6a58", crease-color: "#08201c"}, size: 256x256,
+     metallic: 0.0, roughness: 0.55}
+  - {name: maw, texture: dragon-scales, params: {seed: 15, scales: 10, rim-color: "#ff9ad0", scale-light: "#a03a7a", scale-dark: "#2a0620"}, size: 256x256,
+     metallic: 0.05, roughness: 0.4}
+  - {name: eye, texture: eye-iris, params: {sclera-color: "#081c18", iris-color: "#ffd24a", pupil-color: "#100604", catchlight-color: "#fff4c8", iris-radius: 0.13, pupil-radius: 0.05}, size: 128x128,
+     metallic: 0.0, roughness: 0.16}
+
+clips:
+  - {name: idle, generator: breathe, duration: 1.6, loop: true,
+     params: {amplitude: 0.035, cycles: 1}}
+  - {name: locomotion, generator: swim, duration: 1.4, loop: true,
+     params: {amplitude: 0.2, cycles: 1.0, surge: 0.06, scull: 0.4}}
+  - name: attack
+    generator: telegraph-attack
+    ticks: 34
+    loop: false
+    params: {windup: 0.22, strike: 0.1, recovery: 0.22, reach: 0.6}
+    events:
+      - {name: impact, ticks: 22}
+  - {name: hurt, generator: recoil, duration: 0.35, loop: false,
+     params: {amplitude: 0.14, decay: 11.0}}
+  - {name: death, generator: death-collapse, duration: 0.9, loop: false,
+     params: {collapse: 0.85}}
+
+sockets:
+  - {name: maw, bone: maw, offset: [0, 0, -0.1]}
+  - {name: ink, bone: bell-base, offset: [0, -0.05, 0.1]}
+
+volumes:
+  - {name: bell-hull, role: hit, center: [0, 0.62, 0], extents: [0.34, 0.3, 0.32]}
+  - {name: maw-weak, role: weak-point, center: [0, 0.45, -0.32],
+     extents: [0.12, 0.1, 0.12], bone: maw}

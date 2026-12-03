@@ -1,0 +1,343 @@
+meta:
+  name: brood-matron
+  description: "A vast brood matron: a pulsing violet mantle ringed by hooked tendrils, a layered lamprey maw, and a crown of brood spines. It drifts through the flooded nursery like a second ceiling."
+  category: boss
+  medium: water
+  tags: [boss, alien, tentacle, brood, matron, aquatic, underwater, nursery]
+  author: canyon-strike
+  tested_with: "0.5.0"
+  version: "1.0.0"
+
+params:
+  - {name: body-scale, type: float, default: 1.0, min: 0.7, max: 1.5, unit: ratio,
+     description: "Uniform mantle and tendril scale."}
+  - {name: seed, type: int, default: 6060, min: 0, max: 1000000,
+     description: "Deterministic noise seed."}
+
+budgets: {vertices: 32000, bones: 64, triangles: 90000, max_clip_ticks: 600}
+
+skeleton:
+  root: root
+  bones:
+    - {name: root, parent: null,
+       rest: {translation: [0, 1.9, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: mantle-base, parent: root,
+       rest: {translation: [0, 0.15, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: mantle-mid, parent: mantle-base,
+       rest: {translation: [0, 0.6, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: mantle-crown, parent: mantle-mid,
+       rest: {translation: [0, 0.55, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: maw, parent: mantle-base,
+       rest: {translation: [0, -0.35, -0.92], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: maw-inner, parent: maw,
+       rest: {translation: [0, -0.02, -0.2], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: eye-l, parent: mantle-crown,
+       rest: {translation: [0.3, 0.02, -0.62], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: eye-r, parent: mantle-crown,
+       rest: {translation: [-0.3, 0.02, -0.62], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: spine-crown, parent: mantle-crown,
+       rest: {translation: [0, 0.16, 0.02], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: spine-l, parent: mantle-crown,
+       rest: {translation: [0.34, 0.08, 0.08], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: spine-r, parent: mantle-crown,
+       rest: {translation: [-0.34, 0.08, 0.08], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    # eight hooked brood tendrils around the mantle rim
+    - {name: t1-a, parent: mantle-base,
+       rest: {translation: [0.62, -0.1, -0.4], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t1-b, parent: t1-a,
+       rest: {translation: [0.28, -0.62, -0.12], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t1-c, parent: t1-b,
+       rest: {translation: [0.12, -0.66, 0.08], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t1-d, parent: t1-c,
+       rest: {translation: [-0.08, -0.5, -0.18], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t2-a, parent: mantle-base,
+       rest: {translation: [0.86, -0.08, -0.02], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t2-b, parent: t2-a,
+       rest: {translation: [0.3, -0.66, 0.0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t2-c, parent: t2-b,
+       rest: {translation: [0.1, -0.7, 0.1], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t2-d, parent: t2-c,
+       rest: {translation: [-0.1, -0.54, -0.2], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t3-a, parent: mantle-base,
+       rest: {translation: [0.6, -0.1, 0.42], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t3-b, parent: t3-a,
+       rest: {translation: [0.24, -0.6, 0.16], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t3-c, parent: t3-b,
+       rest: {translation: [0.06, -0.68, 0.06], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t3-d, parent: t3-c,
+       rest: {translation: [-0.14, -0.52, -0.14], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t4-a, parent: mantle-base,
+       rest: {translation: [0.28, -0.12, 0.6], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t4-b, parent: t4-a,
+       rest: {translation: [0.1, -0.62, 0.22], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t4-c, parent: t4-b,
+       rest: {translation: [0.0, -0.7, 0.02], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t4-d, parent: t4-c,
+       rest: {translation: [-0.14, -0.5, -0.2], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t5-a, parent: mantle-base,
+       rest: {translation: [-0.62, -0.1, -0.4], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t5-b, parent: t5-a,
+       rest: {translation: [-0.28, -0.62, -0.12], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t5-c, parent: t5-b,
+       rest: {translation: [-0.12, -0.66, 0.08], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t5-d, parent: t5-c,
+       rest: {translation: [0.08, -0.5, -0.18], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t6-a, parent: mantle-base,
+       rest: {translation: [-0.86, -0.08, -0.02], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t6-b, parent: t6-a,
+       rest: {translation: [-0.3, -0.66, 0.0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t6-c, parent: t6-b,
+       rest: {translation: [-0.1, -0.7, 0.1], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t6-d, parent: t6-c,
+       rest: {translation: [0.1, -0.54, -0.2], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t7-a, parent: mantle-base,
+       rest: {translation: [-0.6, -0.1, 0.42], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t7-b, parent: t7-a,
+       rest: {translation: [-0.24, -0.6, 0.16], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t7-c, parent: t7-b,
+       rest: {translation: [-0.06, -0.68, 0.06], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t7-d, parent: t7-c,
+       rest: {translation: [0.14, -0.52, -0.14], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t8-a, parent: mantle-base,
+       rest: {translation: [-0.28, -0.12, 0.6], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t8-b, parent: t8-a,
+       rest: {translation: [-0.1, -0.62, 0.22], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t8-c, parent: t8-b,
+       rest: {translation: [0.0, -0.7, 0.02], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: t8-d, parent: t8-c,
+       rest: {translation: [0.14, -0.5, -0.2], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    # two forward feelers framing the maw
+    - {name: f1-a, parent: mantle-base,
+       rest: {translation: [0.3, -0.18, -0.55], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: f1-b, parent: f1-a,
+       rest: {translation: [0.02, -0.34, -0.3], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: f1-c, parent: f1-b,
+       rest: {translation: [-0.12, -0.4, -0.22], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: f2-a, parent: mantle-base,
+       rest: {translation: [-0.3, -0.18, -0.55], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: f2-b, parent: f2-a,
+       rest: {translation: [-0.02, -0.34, -0.3], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: f2-c, parent: f2-b,
+       rest: {translation: [0.12, -0.4, -0.22], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+  chains:
+    - {name: mantle, bones: [mantle-base, mantle-mid, mantle-crown]}
+    - {name: tendril-1, bones: [t1-a, t1-b, t1-c, t1-d]}
+    - {name: tendril-2, bones: [t2-a, t2-b, t2-c, t2-d]}
+    - {name: tendril-3, bones: [t3-a, t3-b, t3-c, t3-d]}
+    - {name: tendril-4, bones: [t4-a, t4-b, t4-c, t4-d]}
+    - {name: tendril-5, bones: [t5-a, t5-b, t5-c, t5-d]}
+    - {name: tendril-6, bones: [t6-a, t6-b, t6-c, t6-d]}
+    - {name: tendril-7, bones: [t7-a, t7-b, t7-c, t7-d]}
+    - {name: tendril-8, bones: [t8-a, t8-b, t8-c, t8-d]}
+    - {name: feeler-1, bones: [f1-a, f1-b, f1-c]}
+    - {name: feeler-2, bones: [f2-a, f2-b, f2-c]}
+
+surfaces:
+  - name: mantle
+    mode: sweep
+    kind: torso-shell
+    bones: [mantle-base, mantle-mid, mantle-crown]
+    rings: 16
+    segments: 20
+    radius: [0.9, 0.72, 0.4]
+    blend: 0.28
+    modifiers:
+      taper: {start: 1.0, end: 0.9}
+      squash: [1.0, 1.08, 1.0]
+      radial_noise: {amplitude: 0.03, frequency: 3.5, seed: 31}
+    material: hide
+  - name: maw-ring
+    mode: sweep
+    kind: rigid-part
+    bones: [maw]
+    rigid_bone: maw
+    rings: 5
+    segments: 12
+    radius: {start: 0.34, end: 0.34}
+    modifiers:
+      squash: [1.0, 0.75, 1.0]
+    material: maw
+  - name: maw-inner
+    mode: sweep
+    kind: rigid-part
+    bones: [maw-inner]
+    rigid_bone: maw-inner
+    rings: 4
+    segments: 10
+    radius: {start: 0.2, end: 0.2}
+    material: maw
+  - name: eye-left
+    mode: sweep
+    kind: rigid-part
+    bones: [eye-l]
+    rigid_bone: eye-l
+    rings: 4
+    segments: 8
+    radius: {start: 0.12, end: 0.12}
+    material: eye
+  - name: eye-right
+    mode: sweep
+    kind: rigid-part
+    bones: [eye-r]
+    rigid_bone: eye-r
+    rings: 4
+    segments: 8
+    radius: {start: 0.12, end: 0.12}
+    material: eye
+  - name: spine-crown
+    mode: sweep
+    kind: rigid-part
+    bones: [spine-crown]
+    rigid_bone: spine-crown
+    rings: 4
+    segments: 6
+    radius: {start: 0.14, end: 0.14}
+    modifiers:
+      squash: [0.7, 1.8, 0.7]
+    material: crown
+  - name: spine-left
+    mode: sweep
+    kind: rigid-part
+    bones: [spine-l]
+    rigid_bone: spine-l
+    rings: 4
+    segments: 6
+    radius: {start: 0.11, end: 0.11}
+    modifiers:
+      squash: [0.7, 1.5, 0.7]
+    material: crown
+  - name: spine-right
+    mode: sweep
+    kind: rigid-part
+    bones: [spine-r]
+    rigid_bone: spine-r
+    rings: 4
+    segments: 6
+    radius: {start: 0.11, end: 0.11}
+    modifiers:
+      squash: [0.7, 1.5, 0.7]
+    material: crown
+  - name: tendril-1
+    mode: sweep
+    kind: limb-tube
+    bones: [t1-a, t1-b, t1-c, t1-d]
+    rings: 12
+    segments: 8
+    radius: [0.24, 0.17, 0.1, 0.03]
+    material: hide
+  - name: tendril-2
+    mode: sweep
+    kind: limb-tube
+    bones: [t2-a, t2-b, t2-c, t2-d]
+    rings: 12
+    segments: 8
+    radius: [0.24, 0.17, 0.1, 0.03]
+    material: hide
+  - name: tendril-3
+    mode: sweep
+    kind: limb-tube
+    bones: [t3-a, t3-b, t3-c, t3-d]
+    rings: 12
+    segments: 8
+    radius: [0.24, 0.17, 0.1, 0.03]
+    material: hide
+  - name: tendril-4
+    mode: sweep
+    kind: limb-tube
+    bones: [t4-a, t4-b, t4-c, t4-d]
+    rings: 12
+    segments: 8
+    radius: [0.24, 0.17, 0.1, 0.03]
+    material: hide
+  - name: tendril-5
+    mode: sweep
+    kind: limb-tube
+    bones: [t5-a, t5-b, t5-c, t5-d]
+    rings: 12
+    segments: 8
+    radius: [0.24, 0.17, 0.1, 0.03]
+    material: hide
+  - name: tendril-6
+    mode: sweep
+    kind: limb-tube
+    bones: [t6-a, t6-b, t6-c, t6-d]
+    rings: 12
+    segments: 8
+    radius: [0.24, 0.17, 0.1, 0.03]
+    material: hide
+  - name: tendril-7
+    mode: sweep
+    kind: limb-tube
+    bones: [t7-a, t7-b, t7-c, t7-d]
+    rings: 12
+    segments: 8
+    radius: [0.24, 0.17, 0.1, 0.03]
+    material: hide
+  - name: tendril-8
+    mode: sweep
+    kind: limb-tube
+    bones: [t8-a, t8-b, t8-c, t8-d]
+    rings: 12
+    segments: 8
+    radius: [0.24, 0.17, 0.1, 0.03]
+    material: hide
+  - name: feeler-1
+    mode: sweep
+    kind: limb-tube
+    bones: [f1-a, f1-b, f1-c]
+    rings: 10
+    segments: 8
+    radius: {start: 0.13, end: 0.03}
+    material: maw
+  - name: feeler-2
+    mode: sweep
+    kind: limb-tube
+    bones: [f2-a, f2-b, f2-c]
+    rings: 10
+    segments: 8
+    radius: {start: 0.13, end: 0.03}
+    material: maw
+
+materials:
+  - {name: hide, texture: leather, params: {seed: 61, grain-cells: 26, base-color: "#43205f", crease-color: "#140822"}, size: 512x512,
+     metallic: 0.0, roughness: 0.58}
+  - {name: maw, texture: dragon-scales, params: {seed: 23, scales: 9, rim-color: "#ff8ac8", scale-light: "#a83a82", scale-dark: "#2a0622"}, size: 512x512,
+     metallic: 0.08, roughness: 0.42}
+  - {name: eye, texture: eye-iris, params: {sclera-color: "#1a0620", iris-color: "#ff4fa8", pupil-color: "#0c0208", catchlight-color: "#ffe0f2", iris-radius: 0.14, pupil-radius: 0.06}, size: 256x256,
+     metallic: 0.0, roughness: 0.15}
+  - {name: crown, texture: dragon-scales, params: {seed: 35, scales: 6, rim-color: "#ffd27d", scale-light: "#8a5a2a", scale-dark: "#1e1206"}, size: 256x256,
+     metallic: 0.2, roughness: 0.35}
+
+clips:
+  - {name: idle, generator: breathe, duration: 2.4, loop: true,
+     params: {amplitude: 0.05, cycles: 1}}
+  - {name: locomotion, generator: swim, duration: 2.0, loop: true,
+     params: {amplitude: 0.14, cycles: 1.0, surge: 0.04, scull: 0.26}}
+  - name: attack
+    generator: telegraph-attack
+    ticks: 70
+    loop: false
+    params: {windup: 0.5, strike: 0.16, recovery: 0.5, reach: 1.7}
+    events:
+      - {name: impact, ticks: 44}
+  - {name: hurt, generator: recoil, duration: 0.5, loop: false,
+     params: {amplitude: 0.16, decay: 9.0}}
+  - {name: death, generator: death-collapse, duration: 1.8, loop: false,
+     params: {collapse: 0.95}}
+
+sockets:
+  - {name: maw, bone: maw, offset: [0, 0, -0.28]}
+  - {name: brood, bone: mantle-base, offset: [0, -0.3, 0.1]}
+  - {name: eye-l, bone: eye-l, offset: [0, 0, -0.1]}
+  - {name: eye-r, bone: eye-r, offset: [0, 0, -0.1]}
+
+volumes:
+  - {name: mantle-hull, role: hit, center: [0, 1.95, 0.05], extents: [0.85, 0.7, 0.75]}
+  - {name: maw-weak, role: weak-point, center: [0, 1.55, -1.12],
+     extents: [0.32, 0.26, 0.3], bone: maw}
+  - {name: crown-weak, role: weak-point, center: [0, 2.85, 0.05],
+     extents: [0.4, 0.22, 0.34], bone: mantle-crown}
+
+phases:
+  - {name: enraged, threshold: 0.66}
+  - {name: desperate, threshold: 0.33}
