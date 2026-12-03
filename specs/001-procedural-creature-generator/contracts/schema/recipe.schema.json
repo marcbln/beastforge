@@ -44,6 +44,12 @@
         "$ref": "#/$defs/partInstance"
       }
     },
+    "boxes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/box"
+      }
+    },
     "materials": {
       "type": "array",
       "items": {
@@ -52,7 +58,7 @@
     },
     "clips": {
       "type": "array",
-      "minItems": 5,
+      "minItems": 0,
       "items": {
         "$ref": "#/$defs/clip"
       }
@@ -123,6 +129,7 @@
             "fighter",
             "quadruped",
             "swarm",
+            "prop",
             "other"
           ]
         },
@@ -427,6 +434,47 @@
         },
         "modifiers": {
           "$ref": "#/$defs/modifiers"
+        },
+        "material": {
+          "$ref": "#/$defs/identifier"
+        }
+      }
+    },
+    "box": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "bone",
+        "size"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "bone": {
+          "$ref": "#/$defs/identifier"
+        },
+        "center": {
+          "$ref": "#/$defs/vec3"
+        },
+        "size": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "rotation": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number"
+          },
+          "description": "Degrees applied X, then Y, then Z."
         },
         "material": {
           "$ref": "#/$defs/identifier"

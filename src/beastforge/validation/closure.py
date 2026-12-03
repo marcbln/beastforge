@@ -8,7 +8,9 @@ from beastforge.model.findings import ValidationFinding
 from beastforge.validation.common import finding
 
 
-def _path(name: str, part_names: set[str]) -> str:
+def _path(name: str, part_names: set[str], box_names: set[str]) -> str:
+    if name in box_names:
+        return f"boxes[{name}]"
     return f"parts[{name}]" if name in part_names else f"surfaces[{name}]"
 
 
@@ -17,9 +19,11 @@ def check_closure(
     *,
     recipe_label: str,
     part_names: set[str] | None = None,
+    box_names: set[str] | None = None,
 ) -> list[ValidationFinding]:
     """Run the closure analyzer over every ``SurfaceRange`` in mesh order."""
     part_names = part_names or set()
+    box_names = box_names or set()
     findings: list[ValidationFinding] = []
     for surface_range in mesh.surfaces:
         start = surface_range.vertex_offset
@@ -28,7 +32,13 @@ def check_closure(
         local_positions = mesh.positions[start:end]
         local_indices = mesh.indices[surface_range.index_offset : index_end] - start
         report = analyze_part(local_positions, local_indices, surface_range.name)
-        findings.extend(_findings(report, recipe_label, _path(surface_range.name, part_names)))
+        findings.extend(
+            _findings(
+                report,
+                recipe_label,
+                _path(surface_range.name, part_names, box_names),
+            )
+        )
     return findings
 
 

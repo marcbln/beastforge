@@ -6,8 +6,8 @@ agent-first: every command has a stable `--json` surface and a documented exit
 code.
 
 **Use this skill when** you need to discover, render, remix, validate, or
-regression-check a procedural 3D creature, or design a humanoid fighter with
-semantic sliders.
+regression-check a procedural 3D creature, design a humanoid fighter with
+semantic sliders, or build a static prop from closed box primitives.
 
 ## Discover
 
@@ -23,6 +23,12 @@ beastforge parts organic-leg --version 1.0.0 --json
 `beastforge parts` is the read-only discovery surface for the immutable preset
 library (`library/parts/<name>/<version>.yaml`). It lists parameters, controls,
 and automatic behaviours; it never generates geometry.
+
+`beastforge list --category prop` finds static props. Props use a one-bone
+skeleton and a `boxes[]` list of closed boxes, not swept anatomy:
+`library/props/wooden-crate.yaml` (25 boards) and `library/props/riot-rod.yaml`
+are the shipped examples. Every box is its own glTF primitive, so a runtime can
+detach a crate's boards as debris; keep box order stable.
 
 `--json` writes only the machine document to stdout. Progress, warnings, and
 errors go to stderr. Exit codes: `0` success, `1` IO, `2` usage, `3` invalid
@@ -166,6 +172,8 @@ fix the exact path. Common fixes:
 | `volume-missing-hit` | Add a `role: hit` volume |
 | `material-unresolved` | Reference a texforge recipe by name |
 | `surface-unsupported-mode` | Use `mode: sweep` |
+| `box-bone-missing` / `box-size-invalid` | Fix the box's bone or positive size |
+| `box-material-unresolved` | Declare the box material in `materials[]` |
 | `budget-exceeded` | Reduce geometry or raise a budget deliberately |
 
 Validation is a gate: `render` runs the same gate before it commits. A package

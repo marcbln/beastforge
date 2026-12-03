@@ -57,16 +57,22 @@ def project_relative(path: Path, *, cwd: Path | None = None) -> str:
         return str(path.resolve())
 
 
-def load_entry(path: Path, *, cwd: Path | None = None) -> LibraryEntry:
+def load_entry(
+    path: Path, *, cwd: Path | None = None, registry: PresetRegistry | None = None
+) -> LibraryEntry:
     """Load one catalog entry from a recipe file's ``meta`` and ``params``."""
-    entry, _document, _digest = load_entry_with_document(path, cwd=cwd)
+    entry, _document, _digest = load_entry_with_document(path, cwd=cwd, registry=registry)
     return entry
 
 
 def load_entry_with_document(
-    path: Path, *, cwd: Path | None = None
+    path: Path, *, cwd: Path | None = None, registry: PresetRegistry | None = None
 ) -> tuple[LibraryEntry, dict[str, object], str]:
     """Load an entry plus its parsed YAML document and canonical recipe digest.
+
+    ``registry`` may be shared across a whole scan; otherwise one is built for
+    this recipe. Rebuilding it per recipe re-parses every part preset, which is
+    the single largest cost in a catalog scan.
 
     The document and digest are deliberately not part of :meth:`LibraryEntry.to_json`,
     so the published ``library.list`` shape stays unchanged.
@@ -77,7 +83,7 @@ def load_entry_with_document(
     meta: Meta = recipe.meta
     if recipe.parts:
         root = path.resolve().parent.parent
-        registry = PresetRegistry.from_library_root(root, cwd=cwd)
+        registry = registry or PresetRegistry.from_library_root(root, cwd=cwd)
         resolution = resolve_parts(recipe, registry, recipe_label=label)
         if resolution.findings:
             raise RecipeParseError(resolution.findings)
@@ -117,10 +123,11 @@ def load_entry_with_document(
 def scan(settings: Settings, *, cwd: Path | None = None) -> list[LibraryEntry]:
     """Scan the library on demand, sorted by path; broken recipes are skipped."""
     root = find_library_root(settings, cwd=cwd)
+    registry = PresetRegistry.from_library_root(root, cwd=cwd)
     entries: list[LibraryEntry] = []
     for path in library_paths(root):
         try:
-            entries.append(load_entry(path, cwd=cwd))
+            entries.append(load_entry(path, cwd=cwd, registry=registry))
         except RecipeParseError:
             continue
     return entries
@@ -131,11 +138,12 @@ def scan_with_warnings(
 ) -> tuple[list[LibraryEntry], list[str]]:
     """Scan the library and return both entries and per-file parse warnings."""
     root = find_library_root(settings, cwd=cwd)
+    registry = PresetRegistry.from_library_root(root, cwd=cwd)
     entries: list[LibraryEntry] = []
     warnings: list[str] = []
     for path in library_paths(root):
         try:
-            entries.append(load_entry(path, cwd=cwd))
+            entries.append(load_entry(path, cwd=cwd, registry=registry))
         except RecipeParseError as exc:
             warnings.append(f"{project_relative(path, cwd=cwd)}: {exc.message}")
     return entries, warnings

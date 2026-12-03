@@ -262,6 +262,13 @@ clips:
     params: {"side": "right", "kind": "punch", "windup": 0.30, "strike": 0.12, "recovery": 0.30, "reach": 1.20, "twist": 0.55}
     events:
       - {name: impact, time: 0.365}
+  - name: rod
+    generator: strike
+    duration: 0.45
+    loop: false
+    params: {"side": "right", "kind": "punch", "windup": 0.10, "strike": 0.07, "recovery": 0.22, "reach": 1.05, "twist": 0.38}
+    events:
+      - {name: impact, time: 0.17}
   - {name: hurt, generator: recoil, duration: 0.5, loop: false,
      params: {amplitude: 0.20, decay: 8.0}}
   - {name: death, generator: death-collapse, duration: 1.5, loop: false,

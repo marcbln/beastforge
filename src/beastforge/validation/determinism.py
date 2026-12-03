@@ -17,9 +17,9 @@ AXIS_TOLERANCE = 1e-6
 
 def _requires_core(recipe: Recipe | None, manifest: Manifest) -> bool:
     if recipe is not None:
-        return recipe.meta.category != "other" and len(recipe.clips) > 0
+        return recipe.meta.category not in {"other", "prop"} and len(recipe.clips) > 0
     authored = any(clip.source != "automatic" for clip in manifest.clips)
-    return manifest.creature.category != "other" and authored
+    return manifest.creature.category not in {"other", "prop"} and authored
 
 
 def _axis_valid(axis: list[float]) -> bool:
@@ -267,6 +267,7 @@ def check_manifest(
     if recipe is not None:
         material_names = {material.name for material in manifest.materials}
         referenced = {surface.material for surface in recipe.surfaces if surface.material}
+        referenced.update(box.material for box in recipe.boxes if box.material)
         for resolved in parts or []:
             if resolved.surface.material:
                 referenced.add(resolved.surface.material)

@@ -5,6 +5,47 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-03
+
+### Added
+- **Prop assets.** `meta.category: prop` describes a static, gameplay-relevant
+  object that is not a creature. Props use the same recipe, skeleton, material,
+  closure, and manifest pipeline as every other asset; like `other`, they do not
+  require the five core creature clips.
+- **Closed box primitives.** A recipe may declare `boxes[]` entries with a bone,
+  centre, size, Euler rotation, and material. Every box is watertight and bound
+  to one bone at weight 1.0, and every entry becomes its own glTF primitive, so a
+  runtime can use the boards as debris.
+- **`wooden-crate`** — 25 boards: four posts, twelve side planks, a three-plank
+  lid, two skids, and four diagonal braces. Built for Belt Riot's destruction
+  pass but usable by any consumer.
+- **`riot-rod`** — a box-built rebar rod with a leather grip, bands, collar, and
+  striking head.
+- **`rod` strike clip** on the three shipped fighters: a fast right-hand punch
+  used as the riot rod's thrust, with its own manifest `impact` event.
+- Box and prop validation (`box-*` findings), closure and rigid-weight checks,
+  and contract tests that gate every recipe in `library/props/`.
+- `--category prop` is discoverable through `list`, the viewer catalog, and the
+  published schemas.
+
+### Changed
+- The recipe `clips` schema now permits an empty list; the gate still requires
+  the core clips for creature categories that author clips.
+- The manifest and catalog category enums include `prop`.
+- `library/characters/rain-market-brawler.yaml` was recompiled from its character
+  document so the derived recipe inherits the new `rod` clip.
+- Catalog and library scans share one resolved preset registry, and recipe YAML
+  uses libyaml's `CSafeLoader` when available. A cold catalog build dropped from
+  ~8 s to under 1 s, which also keeps the viewer's loopback HTTP requests well
+  inside their timeout.
+
+### Compatibility
+- Existing creature geometry is unchanged. The three shipped fighters gained a
+  `rod` clip (and the derived `rain-market-brawler` was recompiled), so those
+  packages, their showroom structural data, and the versioned goldens changed.
+  Other recipes differ only by the new `toolVersion` string.
+- Manifests remain schema `1.2`; the category enum is additive.
+
 ## [0.4.0] - 2026-12-02
 
 ### Added

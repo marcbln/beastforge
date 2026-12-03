@@ -40,7 +40,7 @@ class Vec3(Strict):
 
 class ManifestCreature(Strict):
     name: str
-    category: Literal["boss", "fighter", "quadruped", "swarm", "other"]
+    category: Literal["boss", "fighter", "quadruped", "swarm", "prop", "other"]
     description: str
 
 

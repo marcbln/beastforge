@@ -18,6 +18,7 @@ from beastforge.pipeline import build_mesh, preset_documents
 from beastforge.rig.skeleton import BuiltSkeleton, build_skeleton
 from beastforge.rng import build_digest, run_seed
 from beastforge.texture.texforge_adapter import TexforgeLibrary, check_materials
+from beastforge.validation.boxes import check_boxes
 from beastforge.validation.budgets import check_budgets
 from beastforge.validation.clips import check_clips
 from beastforge.validation.closure import check_closure
@@ -227,6 +228,7 @@ def run_gate(
 
     surface_findings = check_surfaces(recipe, recipe_label=recipe_label, parts=resolved_parts)
     findings.extend(surface_findings)
+    findings.extend(check_boxes(recipe, recipe_label=recipe_label))
 
     payload = document if document is not None else recipe.model_dump(mode="json")
     if mesh is None and skeleton is not None:
@@ -274,6 +276,7 @@ def run_gate(
                 mesh,
                 recipe_label=recipe_label,
                 part_names={part.name for part in resolved_parts or []},
+                box_names={box.name for box in recipe.boxes},
             )
         )
 

@@ -13,7 +13,8 @@ The primary contract is in [specs/001-procedural-creature-generator/](specs/001-
 one standard asset, one manifest, byte-identical output for the same recipe,
 parameters, and tool version.
 
-The library ships two leagues on one rig grammar: **beasts** and **fighters**. A
+The library ships two creature leagues on one rig grammar: **beasts** and
+**fighters**, plus a small **prop** league for static objects. A
 fighter is a biped recipe (`category: fighter`) that uses the shared joint
 vocabulary, so the closed move generators (`strike`, `pose-track`) address its
 limbs by name and any fighter can share another's poses. Three base fighters ship
@@ -21,6 +22,12 @@ as a vertical slice of that space: a lean bare-chested striker, a heavy singlet
 wrestler, and a horned, hooved brute built from beast parts. A fourth recipe,
 `rain-market-brawler`, is a worked example of the character studio deriving a
 fighter from a base.
+
+**Props** are a third kind of asset: a `category: prop` recipe with a one-bone
+skeleton and a `boxes[]` list of closed box primitives. `wooden-crate` (25
+separate boards) and `riot-rod` (a gaffed rebar rod) ship as working examples.
+Each box is its own glTF primitive, so a game can break a crate into the actual
+planks instead of faking debris.
 
 Every generated part is a **closed solid** (watertight, manifold, outward-wound,
 no degenerate faces). Backface culling stays on; no two-sided material is ever
@@ -71,6 +78,10 @@ uv run beastforge parts organic-leg --json
 # Generate one creature package
 uv run beastforge render ridge-stalker -o /tmp/creatures
 
+# Generate the destructible crate and the riot rod props
+uv run beastforge render wooden-crate -o /tmp/props
+uv run beastforge render riot-rod -o /tmp/props
+
 # Validate the whole shipped library
 uv run beastforge validate
 
@@ -82,6 +93,9 @@ uv run beastforge showroom --sheet docs/roster.png
 
 # Browse the library in the browser (assets generated on demand)
 uv run beastforge view
+
+# List only props
+uv run beastforge list --category prop
 
 # Design a fighter with sliders, then compile or render it
 uv run beastforge character create my-brawler --base bare-knuckle-pilgrim \

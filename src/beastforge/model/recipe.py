@@ -103,6 +103,22 @@ class Surface(StrictModel):
     material: str | None = None
 
 
+class Box(StrictModel):
+    """A closed box primitive for static props and simple hard-surface parts.
+
+    ``center`` and ``size`` are metres in the bound bone's local space;
+    ``rotation`` is degrees applied X, then Y, then Z. Boxes carry one joint
+    influence at weight 1.0, so they follow a bone but never deform.
+    """
+
+    name: str
+    bone: str
+    center: Vec3 = Field(default_factory=lambda: [0.0, 0.0, 0.0])
+    size: Vec3
+    rotation: Vec3 = Field(default_factory=lambda: [0.0, 0.0, 0.0])
+    material: str | None = None
+
+
 class Material(StrictModel):
     """A reference to a texforge texture recipe (never a path)."""
 
@@ -172,7 +188,7 @@ class Meta(StrictModel):
 
     name: str
     description: str
-    category: Literal["boss", "fighter", "quadruped", "swarm", "other"]
+    category: Literal["boss", "fighter", "quadruped", "swarm", "prop", "other"]
     medium: Literal["land", "water", "air", "space"] = "land"
     tags: list[str] = Field(default_factory=list)
     author: str | None = None
@@ -208,8 +224,9 @@ class Recipe(StrictModel):
     """The complete declarative description of one creature or prop.
 
     ``surfaces`` and ``clips`` may be empty: an asset can be assembled entirely
-    from part presets, and an anatomy-neutral asset may have no authored clips.
-    At least one of ``surfaces`` / ``parts`` is required, enforced by the gate.
+    from part presets or box primitives, and an anatomy-neutral asset may have
+    no authored clips. At least one of ``surfaces`` / ``parts`` / ``boxes`` is
+    required, enforced by the gate.
     """
 
     meta: Meta
@@ -218,6 +235,7 @@ class Recipe(StrictModel):
     skeleton: Skeleton
     surfaces: list[Surface] = Field(default_factory=list)
     parts: list[PartInstance] = Field(default_factory=list)
+    boxes: list[Box] = Field(default_factory=list)
     materials: list[Material] = Field(default_factory=list)
     clips: list[Clip] = Field(default_factory=list)
     sockets: list[Socket] = Field(default_factory=list)

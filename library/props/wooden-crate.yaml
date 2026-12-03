@@ -1,0 +1,68 @@
+meta:
+  name: wooden-crate
+  description: "A slatted street crate with four posts, cross braces, and loose-looking planks; the boards are separate closed boxes so a game can break it apart."
+  category: prop
+  tags: [prop, crate, wood, destructible, street]
+  author: beastforge
+  tested_with: "0.5.0"
+  version: "1.0.0"
+
+params: []
+
+budgets: {vertices: 4000, bones: 8, triangles: 8000, max_clip_ticks: 600}
+
+skeleton:
+  root: root
+  bones:
+    - {name: root, parent: null,
+       rest: {translation: [0, 0, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+  chains: []
+
+surfaces: []
+
+# A 0.92 m cube: four corner posts, three horizontal planks per side, a
+# three-plank lid, two skids, and a diagonal brace on the front and back. Each
+# entry is a separate primitive, which is what lets a runtime detach the boards.
+boxes:
+  - {name: post-front-left,  bone: root, center: [ 0.435, 0.455, -0.435], size: [0.05, 0.89, 0.05], material: wood}
+  - {name: post-front-right, bone: root, center: [-0.435, 0.455, -0.435], size: [0.05, 0.89, 0.05], material: wood}
+  - {name: post-back-left,   bone: root, center: [ 0.435, 0.455,  0.435], size: [0.05, 0.89, 0.05], material: wood}
+  - {name: post-back-right,  bone: root, center: [-0.435, 0.455,  0.435], size: [0.05, 0.89, 0.05], material: wood}
+
+  - {name: front-low,  bone: root, center: [0, 0.185, -0.455], size: [0.80, 0.245, 0.035], material: wood}
+  - {name: front-mid,  bone: root, center: [0, 0.455, -0.455], size: [0.80, 0.245, 0.035], material: wood}
+  - {name: front-high, bone: root, center: [0, 0.725, -0.455], size: [0.80, 0.245, 0.035], material: wood}
+  - {name: back-low,   bone: root, center: [0, 0.185,  0.455], size: [0.80, 0.245, 0.035], material: wood}
+  - {name: back-mid,   bone: root, center: [0, 0.455,  0.455], size: [0.80, 0.245, 0.035], material: wood}
+  - {name: back-high,  bone: root, center: [0, 0.725,  0.455], size: [0.80, 0.245, 0.035], material: wood}
+
+  - {name: left-low,   bone: root, center: [-0.455, 0.185, 0], size: [0.035, 0.245, 0.80], material: wood}
+  - {name: left-mid,   bone: root, center: [-0.455, 0.455, 0], size: [0.035, 0.245, 0.80], material: wood}
+  - {name: left-high,  bone: root, center: [-0.455, 0.725, 0], size: [0.035, 0.245, 0.80], material: wood}
+  - {name: right-low,  bone: root, center: [ 0.455, 0.185, 0], size: [0.035, 0.245, 0.80], material: wood}
+  - {name: right-mid,  bone: root, center: [ 0.455, 0.455, 0], size: [0.035, 0.245, 0.80], material: wood}
+  - {name: right-high, bone: root, center: [ 0.455, 0.725, 0], size: [0.035, 0.245, 0.80], material: wood}
+
+  - {name: lid-left,  bone: root, center: [0, 0.895, -0.29], size: [0.86, 0.035, 0.25], material: wood}
+  - {name: lid-mid,   bone: root, center: [0, 0.895,  0.00], size: [0.86, 0.035, 0.25], material: wood}
+  - {name: lid-right, bone: root, center: [0, 0.895,  0.29], size: [0.86, 0.035, 0.25], material: wood}
+
+  - {name: skid-left,  bone: root, center: [0, 0.03, -0.27], size: [0.88, 0.06, 0.12], material: wood}
+  - {name: skid-right, bone: root, center: [0, 0.03,  0.27], size: [0.88, 0.06, 0.12], material: wood}
+
+  - {name: brace-front, bone: root, center: [0, 0.455, -0.474], size: [1.04, 0.085, 0.028], rotation: [0, 0, 45], material: wood}
+  - {name: brace-back,  bone: root, center: [0, 0.455,  0.474], size: [1.04, 0.085, 0.028], rotation: [0, 0, -45], material: wood}
+  - {name: brace-left,  bone: root, center: [-0.474, 0.455, 0], size: [0.028, 0.085, 1.04], rotation: [45, 0, 0], material: wood}
+  - {name: brace-right, bone: root, center: [ 0.474, 0.455, 0], size: [0.028, 0.085, 1.04], rotation: [-45, 0, 0], material: wood}
+
+materials:
+  - {name: wood, texture: weathered-wood, params: {seed: 31, grain: 11, warp: 0.14}, size: 256x256, metallic: 0.0, roughness: 0.88}
+
+clips: []
+
+sockets: []
+
+volumes:
+  - {name: crate-hull, role: hit, center: [0, 0.46, 0], extents: [0.47, 0.46, 0.47]}
+
+phases: []

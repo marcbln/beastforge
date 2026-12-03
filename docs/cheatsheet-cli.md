@@ -31,6 +31,7 @@
 | List all creatures | `beastforge list` |
 | Machine-readable catalog | `beastforge list --json` |
 | Filter by category | `beastforge list --category {{category}}` |
+| List props | `beastforge list --category prop` |
 | Filter by tag | `beastforge list --tag {{tag}}` |
 | Combine tags (AND) | `beastforge list --tag {{tag}} --tag {{tag2}}` |
 | Use another library | `beastforge list --library {{path}}` |
@@ -68,6 +69,7 @@
 | Task | Command |
 |------|---------|
 | Generate a library creature | `beastforge render {{name}}` |
+| Generate the crate prop | `beastforge render wooden-crate` |
 | Choose the output directory | `beastforge render {{name}} -o {{dir}}` |
 | Override a parameter | `beastforge render {{name}} --set {{key}}={{value}}` |
 | Overwrite existing outputs | `beastforge render {{name}} --force` |

@@ -41,3 +41,4 @@ spec. Link related ADRs and backlog notes instead of copying them.
 | [002](002-webgl-library-viewer/spec.md) | WebGL Library Viewer | Implemented |
 | [003](003-closed-part-library/spec.md) | Closed Part Library | Implemented |
 | [004](004-character-studio/spec.md) | Character Studio | Implemented |
+| [005](005-prop-boxes/spec.md) | Prop boxes and static props | Implemented |

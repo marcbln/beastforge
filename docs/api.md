@@ -229,9 +229,9 @@ The sidecar `<name>.manifest.json` is the gameplay contract. Its
 2. **Events are authoritative.** Read `events[]` for impact, fire, footstep,
    and death timing. Baked keyframes are never inspected for gameplay timing.
 3. **Reserved names are public.** `idle`, `locomotion`, `attack`, `hurt`, and
-   `death` are required for non-`other` assets that author clips. A
-   `category: other` asset, or an asset with no authored clips, may publish any
-   clip set or none.
+   `death` are required for creature categories that author clips. A
+   `category: other` or `category: prop` asset, or an asset with no authored
+   clips, may publish any clip set or none.
 4. **Playback scaling.** `playback.eventTimeScaling` is `"proportional"` and
    `playback.warning` is non-empty: changing playback rate scales every event
    time by the same factor.

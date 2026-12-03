@@ -18,6 +18,7 @@ budgets:     # measured-value ceilings (required)
 skeleton:    # bones + chains — declared first (required)
 surfaces:    # hand-authored skinned regions (optional, may be [])
 parts:       # reusable preset instances (optional, may be [])
+boxes:       # closed box primitives for props (optional, may be [])
 materials:   # texforge texture references (required, may be [])
 clips:       # clip generators + events (optional, may be [])
 sockets:     # attachment points (optional)
@@ -25,7 +26,38 @@ volumes:     # hit / weak-point / collision proxies (required; >=1 hit)
 phases:      # boss phase thresholds (required for category boss)
 ```
 
-At least one of `surfaces` / `parts` must produce geometry.
+At least one of `surfaces` / `parts` / `boxes` must produce geometry.
+
+## Props and boxes
+
+A prop is a normal recipe with `meta.category: prop`. It uses one root bone,
+declares at least one hit volume, and usually has no clips. Boxes are the
+hard-surface primitive: a closed rectangular solid bound to exactly one bone.
+
+```yaml
+meta:
+  name: wooden-crate
+  category: prop
+  # ...
+skeleton:
+  root: root
+  bones:
+    - {name: root, parent: null, rest: {translation: [0, 0, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+boxes:
+  - {name: lid-left, bone: root, center: [0, 0.895, -0.29], size: [0.86, 0.035, 0.25], material: wood}
+  - {name: brace-front, bone: root, center: [0, 0.455, -0.474], size: [1.04, 0.085, 0.028], rotation: [0, 0, 45], material: wood}
+```
+
+- `center` and `size` are metres in the bound bone's local space; every value in
+  `size` must be positive.
+- `rotation` is degrees applied X, then Y, then Z.
+- Every box is watertight, gets one joint at weight 1.0, and emits planar UVs at
+  one texture tile per metre.
+- Boxes are appended after surfaces/parts and remain **separate glTF
+  primitives**. That is deliberate: a consumer can detach the boards of a crate
+  and throw them. Do not merge them into one mesh.
+- `prop` (like `other`) does not require the core creature clips. A prop may
+  still declare clips and sockets if it needs them.
 
 ## Identifiers
 
@@ -140,7 +172,7 @@ parts:
     material: hide
 ```
 
-- `name` is unique across surfaces and parts.
+- `name` is unique across surfaces, parts, and boxes.
 - `preset_version` is an exact pin, never a range. Missing names/versions fail
   with `part-preset-missing` / `part-preset-version-missing`.
 - `bind` maps every `@slot` used by the preset (surface, controls, auto) to an
@@ -151,7 +183,8 @@ parts:
   keep the preset value; nested objects are never replaced wholesale.
 - `material` overrides the preset surface material and must be declared in
   `materials[]`.
-- A recipe with neither `surfaces` nor `parts` fails with `recipe-empty-geometry`.
+- A recipe with neither `surfaces` nor `parts` nor `boxes` fails with
+  `recipe-empty-geometry`.
 
 ## Controls and automatic motion
 
@@ -239,7 +272,9 @@ clips:
 ```
 
 - Required core clips: `idle`, `locomotion`, `attack`, `hurt`, `death`. Extra
-  clip names are allowed.
+  clip names are allowed (the shipped fighters add `stance`, `kick`, `heavy`,
+  `rod`, and `taunt`). Categories `other` and `prop` do not require the core
+  clips.
 - Closed generator registry: `breathe`, `gait`, `swim`, `hover-bob`, `recoil`,
   `telegraph-attack`, `strike`, `pose-track`, `death-collapse`.
 - Declare exactly one of `duration` (seconds) or `ticks` (integer at 60 Hz).
@@ -403,8 +438,11 @@ so they cannot shorten a rigid part.
 | `bare-knuckle-pilgrim` | lean, bare-chested, wrapped fists | the baseline body |
 | `mountain-grappler` | short, wide, heavy singlet | proportion extremes on the same rig |
 | `horn-kin-brute` | horns, hooves, tail | beast parts on a biped skeleton |
+| `wooden-crate` | 25-board street crate | `prop`, `boxes[]`, primitives as debris |
+| `riot-rod` | taped rebar with a striking head | a carried, hand-attachable prop |
 
 ```bash
 uv run beastforge render horn-kin-brute -o dist/fighters
+uv run beastforge render wooden-crate -o dist/props
 uv run beastforge showroom --sheet docs/roster.png
 ```

@@ -29,7 +29,7 @@ def check_clips(
     """Check reserved clips, durations, generator parameters, and events."""
     findings: list[ValidationFinding] = []
     names = [clip.name for clip in recipe.clips]
-    requires_core = recipe.meta.category != "other" and len(recipe.clips) > 0
+    requires_core = recipe.meta.category not in {"other", "prop"} and len(recipe.clips) > 0
     if requires_core:
         for core in CORE_CLIPS:
             if core not in names:

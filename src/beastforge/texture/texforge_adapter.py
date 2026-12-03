@@ -307,6 +307,7 @@ def check_materials(
     findings: list[ValidationFinding] = []
     seen: set[str] = set()
     referenced = {surface.material for surface in recipe.surfaces if surface.material is not None}
+    referenced.update(box.material for box in recipe.boxes if box.material is not None)
     for part in parts or []:
         surface_material = part.surface.material
         if surface_material is not None:

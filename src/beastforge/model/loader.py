@@ -76,6 +76,12 @@ def _scan_executable(document: Any, prefix: str = "") -> list[str]:
     return hits
 
 
+# libyaml's CSafeLoader parses the same safe subset as SafeLoader but at C speed.
+# The library scan parses every recipe and every preset, so the pure-Python
+# loader dominates a catalog request. Fall back when libyaml is unavailable.
+_SAFE_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
 def load_yaml_document(path: Path, *, recipe_label: str | None = None) -> dict[str, Any]:
     """Load one YAML recipe as a mapping, rejecting executable content."""
     label = recipe_label or str(path)
@@ -90,7 +96,7 @@ def load_yaml_document(path: Path, *, recipe_label: str | None = None) -> dict[s
             exit_code=4,
         ) from exc
     try:
-        document = yaml.safe_load(text)
+        document = yaml.load(text, Loader=_SAFE_LOADER)
     except yaml.YAMLError as exc:
         code = "recipe-executable-content" if "python" in str(exc).lower() else "recipe-syntax"
         raise RecipeParseError(

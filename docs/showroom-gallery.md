@@ -1,6 +1,6 @@
 # Showroom gallery
 
-Every creature in the shipped library has an approved reference set under
+Every asset in the shipped library has an approved reference set under
 [`showroom/reference/`](../showroom/reference). The showroom renders the current
 build with fixed cameras and lighting and compares it against those references,
 so this gallery is exactly what visual regression is protecting.
@@ -10,10 +10,10 @@ For the comparison rules and the accept workflow, see
 
 ## How the frames are made
 
-Each creature is built through the normal pipeline and rasterized on the CPU by
+Each asset is built through the normal pipeline and rasterized on the CPU by
 `src/beastforge/showroom/raster.py`:
 
-- Five RGBA frames per creature at `512 × 512`.
+- Five RGBA frames per asset at `512 × 512`.
 - Four fixed orthographic cameras: front, three-quarter, side, rear.
 - One front frame is rerendered in an **extreme-bend** pose: a declared test
   joint is rotated 90° and the mesh is skinned, exposing shoulder/hip shearing.
@@ -32,7 +32,7 @@ References only change through an explicit accept:
 uv run beastforge showroom --accept
 ```
 
-That rewrites `showroom/reference/<creature>/` with the newly rendered frames.
+That rewrites `showroom/reference/<asset>/` with the newly rendered frames.
 Commit the updated references and refresh the image links below in the same
 change.
 
@@ -207,3 +207,29 @@ Recipe: [`library/other/hover-skiff.yaml`](../library/other/hover-skiff.yaml)
 | Front, extreme bend (90°) |
 |:---:|
 | ![Front view with the test joint bent 90 degrees](../showroom/reference/hover-skiff/frames/front__extreme-bend.png) |
+
+## Props
+
+Props use the same reference workflow as creatures. Their extreme-bend frame is
+less meaningful (one root bone, no deforming skin) but it still proves the
+primitive geometry and material survive the skinning path.
+
+### wooden-crate
+
+Recipe: [`library/props/wooden-crate.yaml`](../library/props/wooden-crate.yaml)
+
+**Turntable, rest pose**
+
+| Front | Three-quarter | Side | Rear |
+|:---:|:---:|:---:|:---:|
+| ![Front view, rest pose](../showroom/reference/wooden-crate/frames/front__rest.png) | ![Three-quarter view, rest pose](../showroom/reference/wooden-crate/frames/three-quarter__rest.png) | ![Side view, rest pose](../showroom/reference/wooden-crate/frames/side__rest.png) | ![Rear view, rest pose](../showroom/reference/wooden-crate/frames/rear__rest.png) |
+
+### riot-rod
+
+Recipe: [`library/props/riot-rod.yaml`](../library/props/riot-rod.yaml)
+
+**Turntable, rest pose**
+
+| Front | Three-quarter | Side | Rear |
+|:---:|:---:|:---:|:---:|
+| ![Front view, rest pose](../showroom/reference/riot-rod/frames/front__rest.png) | ![Three-quarter view, rest pose](../showroom/reference/riot-rod/frames/three-quarter__rest.png) | ![Side view, rest pose](../showroom/reference/riot-rod/frames/side__rest.png) | ![Rear view, rest pose](../showroom/reference/riot-rod/frames/rear__rest.png) |

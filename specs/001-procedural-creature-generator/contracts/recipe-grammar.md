@@ -43,7 +43,7 @@ phases:      # boss phase thresholds (required for category boss)
 meta:
   name: ridge-stalker
   description: "A low, ridge-backed quadruped predator with a chitin skull plate."
-  category: quadruped          # boss | fighter | quadruped | swarm | other
+  category: quadruped          # boss | fighter | quadruped | swarm | prop | other
   medium: water                # optional; land (default) | water | air | space
   tags: [quadruped, predator]  # optional, lowercase, unique
   author: beastforge           # optional
@@ -188,6 +188,28 @@ surfaces:
   seeded and deterministic (FR-019).
 - Any `mode` other than `sweep` is rejected with `surface-unsupported-mode`
   (FR-020) — no silent substitution.
+
+## 6a. `boxes` (optional, props)
+
+```yaml
+boxes:
+  - name: lid-left
+    bone: root
+    center: [0, 0.895, -0.29]   # bone-local metres
+    size: [0.86, 0.035, 0.25]   # positive metres
+    rotation: [0, 0, 45]        # degrees, X then Y then Z
+    material: wood
+```
+
+A box is a closed, outward-wound rectangular solid bound to exactly one bone at
+weight 1.0. Each entry is appended after surfaces/parts as its own
+`SurfaceRange`, and therefore its own glTF primitive. That identity is a public
+contract for consumers that detach boards as debris: keep box order and names
+stable. At least one of `surfaces`, `parts`, or `boxes` must produce geometry.
+
+`meta.category: prop` marks a static object. Props still need a skeleton (one
+root bone is enough) and at least one `hit` volume; they do not require the core
+creature clips.
 
 ## 7. `materials`
 

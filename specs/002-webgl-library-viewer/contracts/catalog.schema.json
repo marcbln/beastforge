@@ -39,7 +39,7 @@
   },
   "$defs": {
     "category": {
-      "enum": ["boss", "fighter", "quadruped", "swarm", "other"]
+      "enum": ["boss", "fighter", "quadruped", "swarm", "prop", "other"]
     },
     "entry": {
       "type": "object",

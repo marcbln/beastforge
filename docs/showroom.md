@@ -5,7 +5,7 @@ intended creature and that deformation has not sheared.
 
 ## Frames
 
-For every creature the showroom renders five RGBA frames at **512 × 512**:
+For every asset the showroom renders five RGBA frames at **512 × 512**:
 
 | View | Pose |
 |------|------|
@@ -51,7 +51,7 @@ A structural difference is reported as the pseudo-frame `structural`.
 
 ## References
 
-Approved references live under `showroom/reference/<creature>/`:
+Approved references live under `showroom/reference/<asset>/`:
 
 ```text
 frames/<view>__<pose>.png

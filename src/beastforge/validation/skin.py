@@ -118,6 +118,32 @@ def check_skin(
                 )
             )
 
+    # Box primitives bind to exactly one bone with weight 1.0.
+    box_start = len(recipe.surfaces) + len(parts or [])
+    for box, surface_range in zip(recipe.boxes, mesh.surfaces[box_start:], strict=False):
+        start = surface_range.vertex_offset
+        end = start + surface_range.vertex_count
+        block_weights = mesh.weights[start:end]
+        block_joints = mesh.joints[start:end]
+        expected_joint = skeleton.index(box.bone)
+        counts = (block_weights > 0.0).sum(axis=1)
+        if (
+            not np.all(counts == 1)
+            or not np.allclose(block_weights[:, 0], 1.0, atol=WEIGHT_TOLERANCE)
+            or not np.all(block_joints[:, 0] == expected_joint)
+        ):
+            findings.append(
+                finding(
+                    "skin-rigid-multi-influence",
+                    f"Box {box.name!r} is not bound with weight 1.0 to one bone.",
+                    recipe=recipe_label,
+                    path=f"boxes[{box.name}]",
+                    expected=f"joint {expected_joint} with weight 1.0",
+                    actual="multiple influences",
+                    remedy="Bind box primitives to exactly one bone.",
+                )
+            )
+
     # Bind pose equals rest pose: inverse-bind * rest-world is the identity.
     identity = np.eye(4, dtype=np.float64)
     for name in skeleton.names:

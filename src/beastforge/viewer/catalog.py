@@ -20,12 +20,13 @@ from beastforge.library import (
     project_relative,
 )
 from beastforge.model.loader import RecipeParseError
+from beastforge.parts.registry import PresetRegistry
 from beastforge.utils.canonical import canonical_json
 
 SCHEMA_VERSION = "1.0"
 SCHEMA_MAJOR = "1"
 GENERATOR = "beastforge"
-CATEGORY_ORDER: tuple[str, ...] = ("boss", "fighter", "quadruped", "swarm", "other")
+CATEGORY_ORDER: tuple[str, ...] = ("boss", "fighter", "quadruped", "swarm", "prop", "other")
 
 
 class CatalogVersionError(ValueError):
@@ -112,6 +113,7 @@ def manifest_path(name: str, sha: str) -> str:
 def build_catalog(settings: Settings, *, cwd: Path | None = None) -> CatalogDocument:
     """Scan the library and project every loadable recipe into a catalog."""
     root = find_library_root(settings, cwd=cwd)
+    registry = PresetRegistry.from_library_root(root, cwd=cwd)
     entries: list[CatalogEntry] = []
     warnings: list[CatalogWarning] = []
     seen: set[str] = set()
@@ -119,7 +121,9 @@ def build_catalog(settings: Settings, *, cwd: Path | None = None) -> CatalogDocu
     for path in library_paths(root):
         relative = project_relative(path, cwd=cwd)
         try:
-            loaded, _document, digest = load_entry_with_document(path, cwd=cwd)
+            loaded, _document, digest = load_entry_with_document(
+                path, cwd=cwd, registry=registry
+            )
         except RecipeParseError as exc:
             warnings.append(CatalogWarning(path=relative, message=exc.message))
             continue

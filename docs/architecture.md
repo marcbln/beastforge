@@ -65,7 +65,7 @@ flowchart LR
 | `params.py` | declared knobs, coercion, ranges, suggestions | no |
 | `rng.py` | SHA-256-derived seed streams | no |
 | `rig/` | world rest transforms, inverse binds, joint-band weights | no |
-| `geometry/` | swept tubes, torso shells, rigid parts, normals | no |
+| `geometry/` | swept tubes, torso shells, rigid parts, closed boxes, normals | no |
 | `anim/` | closed generator registry, 60 Hz sampling, baked tracks | no |
 | `export/` | deterministic GLB writer and manifest assembly | no |
 | `validation/` | one ordered gate over skeleton, surfaces, skin, clips, hooks, materials, budgets, determinism | reads texforge recipe metadata only |
@@ -97,8 +97,9 @@ flowchart LR
 Every generated part is a **closed solid**: every undirected edge is shared by
 exactly two faces, the two incident faces traverse it in opposite directions,
 the signed volume is positive, and no triangle is degenerate. Swept solids and
-shells call `sweep_surface(..., caps=True)`; rigid parts were already capped.
-`geometry/closure.py` analyzes each `SurfaceRange` independently, so parts may
+shells call `sweep_surface(..., caps=True)`; rigid parts were already capped, and
+box primitives are closed by construction. `geometry/closure.py` analyzes each
+`SurfaceRange` independently, so parts may
 overlap at a joint without the assembled asset needing to be one manifold.
 `validation/closure.py` turns a failed report into `surface-open`,
 `surface-non-manifold`, `surface-winding-invalid`, or `surface-degenerate`.

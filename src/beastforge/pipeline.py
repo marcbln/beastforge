@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from beastforge.anim.bake import BakedClip, bake_clips
+from beastforge.geometry.box import build_box
 from beastforge.geometry.mesh import Mesh, append_surface
 from beastforge.geometry.rigid import build_rigid_part
 from beastforge.geometry.shell import build_torso_shell
@@ -57,6 +58,20 @@ def _append(mesh: Mesh, surface, skeleton: BuiltSkeleton, seed: str) -> None:
     )
 
 
+def _append_box(mesh: Mesh, box, skeleton: BuiltSkeleton) -> None:
+    geometry = build_box(box, skeleton)
+    append_surface(
+        mesh,
+        name=box.name,
+        positions=geometry.positions,
+        uv=geometry.uv,
+        joints=geometry.joints,
+        weights=geometry.weights,
+        indices=geometry.indices,
+        material=box.material,
+    )
+
+
 def build_mesh(
     recipe: Recipe,
     skeleton: BuiltSkeleton,
@@ -77,6 +92,8 @@ def build_mesh(
         _append(mesh, surface, skeleton, seed)
     for part in resolved_parts or []:
         _append(mesh, part.surface, skeleton, seed)
+    for box in recipe.boxes:
+        _append_box(mesh, box, skeleton)
     return mesh
 
 

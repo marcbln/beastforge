@@ -55,9 +55,13 @@ def test_every_fighter_is_a_full_moveset(repo_root) -> None:
     for path in _fighter_paths(repo_root):
         recipe, _document = load_recipe(path, recipe_label=path.stem)
         names = {clip.name for clip in recipe.clips}
-        assert names >= {"idle", "locomotion", "attack", "hurt", "death", "stance"}
+        assert names >= {"idle", "locomotion", "attack", "hurt", "death", "stance", "rod"}
         attack = next(clip for clip in recipe.clips if clip.name == "attack")
         assert "impact" in {event.name for event in attack.events}
+        rod = next(clip for clip in recipe.clips if clip.name == "rod")
+        assert rod.generator == "strike"
+        assert rod.params.get("side") == "right"
+        assert "impact" in {event.name for event in rod.events}
         assert attack.generator in GENERATOR_NAMES
         stance = next(clip for clip in recipe.clips if clip.name == "stance")
         assert stance.generator == "pose-track"
