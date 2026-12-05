@@ -41,14 +41,18 @@ const els = {
   stageView: document.getElementById("stage-view"),
   stageTitle: document.getElementById("stage-title"),
   stageCategory: document.getElementById("stage-category"),
+  stageHost: document.getElementById("stage-canvas-host"),
   stageCanvas: document.getElementById("stage-canvas"),
   stageLoading: document.getElementById("stage-loading"),
   webglBanner: document.getElementById("webgl-banner"),
+  playerControls: document.getElementById("player-controls"),
+  stageToggle: document.getElementById("stage-toggle"),
   back: document.getElementById("back-to-gallery"),
   playPause: document.getElementById("play-pause"),
   timeline: document.getElementById("timeline"),
   marks: document.getElementById("event-marks"),
   clipTime: document.getElementById("clip-time"),
+  clipDuration: document.getElementById("clip-duration"),
   clipList: document.getElementById("clip-list"),
   inspector: document.getElementById("inspector"),
   toasts: document.getElementById("toast-region"),
@@ -70,7 +74,11 @@ const state = {
   manifest: null,
   clip: null,
   marks: [],
+  controlsTimer: 0,
+  lastPlaying: null,
 };
+
+const CONTROLS_IDLE_MS = 2600;
 
 function toast(message, { error = false } = {}) {
   const node = document.createElement("div");
@@ -259,15 +267,82 @@ function wireControls() {
   els.back.addEventListener("click", () => {
     if (!leaveStage()) route(readState());
   });
-  els.playPause.addEventListener("click", () => {
-    if (!state.player) return;
-    state.player.toggle();
-    updatePlayPause();
-  });
+  els.playPause.addEventListener("click", togglePlayback);
+  els.stageToggle.addEventListener("click", togglePlayback);
   els.timeline.addEventListener("input", () => {
     if (!state.player) return;
     state.player.seek((Number(els.timeline.value) / 1000) * state.player.duration);
   });
+
+  // YouTube-style chrome: reveal on activity, fade out while playing.
+  for (const type of ["pointermove", "pointerdown", "pointerenter", "focusin"]) {
+    els.stageHost.addEventListener(type, () => {
+      if (!els.stageView.hidden) showControls();
+    });
+  }
+  els.stageHost.addEventListener("pointerleave", () => {
+    if (els.playerControls.contains(document.activeElement)) return;
+    if (state.player && state.player.playing) hideControls();
+  });
+
+  // A click (not an orbit drag) on the model toggles playback.
+  let press = null;
+  els.stageCanvas.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    press = { x: event.clientX, y: event.clientY, at: performance.now(), id: event.pointerId };
+  });
+  els.stageCanvas.addEventListener("pointerup", (event) => {
+    if (!press || press.id !== event.pointerId) return;
+    const moved = Math.hypot(event.clientX - press.x, event.clientY - press.y);
+    const elapsed = performance.now() - press.at;
+    press = null;
+    if (moved > 6 || elapsed > 400) return;
+    togglePlayback();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (els.stageView.hidden || event.defaultPrevented) return;
+    const target = event.target instanceof Element ? event.target : null;
+    const tag = target ? target.tagName : "";
+    if (["INPUT", "SELECT", "TEXTAREA"].includes(tag)) return;
+    if (target instanceof HTMLElement && target.isContentEditable) return;
+    // A focused button already handles Space natively; never double-toggle it.
+    const onButton = tag === "BUTTON" || tag === "A";
+    const isToggleKey = event.key.toLowerCase() === "k" || (event.key === " " && !onButton);
+    if (!isToggleKey) return;
+    event.preventDefault();
+    togglePlayback();
+  });
+}
+
+function togglePlayback() {
+  if (!state.player) return;
+  state.player.toggle();
+  updatePlayPause();
+  showControls();
+}
+
+function showControls() {
+  els.stageHost.dataset.controls = "visible";
+  scheduleControlsHide();
+}
+
+function scheduleControlsHide() {
+  window.clearTimeout(state.controlsTimer);
+  state.controlsTimer = 0;
+  if (!state.player || !state.player.playing) return;
+  state.controlsTimer = window.setTimeout(() => {
+    state.controlsTimer = 0;
+    if (!state.player || !state.player.playing) return;
+    if (els.playerControls.contains(document.activeElement)) return;
+    els.stageHost.dataset.controls = "hidden";
+  }, CONTROLS_IDLE_MS);
+}
+
+function hideControls() {
+  window.clearTimeout(state.controlsTimer);
+  state.controlsTimer = 0;
+  els.stageHost.dataset.controls = "hidden";
 }
 
 function filteredEntries() {
@@ -360,10 +435,15 @@ async function openStage(current) {
   // Single-beast mode: gallery-only controls would be misleading here.
   els.filters.hidden = true;
   els.matchCount.hidden = true;
+  els.stageHost.dataset.controls = "visible";
   els.stageTitle.textContent = entry.name;
   els.stageCategory.textContent = entry.category;
   renderInspector(els.inspector, { manifest, raw: manifest, onPlayEvent: playEvent });
   renderClipList(manifest, null);
+  els.playPause.disabled = true;
+  els.stageToggle.disabled = true;
+  state.lastPlaying = null;
+  updatePlayPause();
 
   if (state.entry && state.entry.name === entry.name && state.gltf) {
     state.manifest = manifest;
@@ -446,6 +526,7 @@ function activateClip(name, { replace = true, announce = true } = {}) {
   if (announce && !clip) toast(`Clip ${name} is not declared.`);
   if (!state.player || !clip || !clip.available) {
     els.playPause.disabled = true;
+    els.stageToggle.disabled = true;
     updateClipButtons(name);
     return;
   }
@@ -456,6 +537,8 @@ function activateClip(name, { replace = true, announce = true } = {}) {
     return;
   }
   els.playPause.disabled = false;
+  els.stageToggle.disabled = false;
+  state.lastPlaying = null;
   updatePlayPause();
   updateClipButtons(name);
   updateTime(0, state.player.duration);
@@ -490,8 +573,16 @@ function updateClipButtons(active) {
 }
 
 function updatePlayPause() {
-  const playing = state.player && state.player.playing;
-  els.playPause.textContent = playing ? "Pause" : "Play";
+  const playing = Boolean(state.player && state.player.playing);
+  if (playing === state.lastPlaying) return;
+  state.lastPlaying = playing;
+  for (const button of [els.playPause, els.stageToggle]) {
+    button.dataset.state = playing ? "playing" : "paused";
+    button.setAttribute("aria-label", playing ? "Pause" : "Play");
+    button.title = playing ? "Pause" : "Play";
+  }
+  if (playing) scheduleControlsHide();
+  else showControls();
 }
 
 function renderMarks(manifest, clip) {
@@ -519,11 +610,18 @@ function renderMarks(manifest, clip) {
   updateTime(state.player ? state.player.time : 0, state.player ? state.player.duration : duration);
 }
 
+function formatSeconds(value) {
+  const seconds = Number(value);
+  return `${(Number.isFinite(seconds) && seconds > 0 ? seconds : 0).toFixed(2)} s`;
+}
+
 function updateTime(time, duration) {
   const safeDuration = duration > 0 ? duration : 0;
   const ratio = safeDuration > 0 ? Math.min(Math.max(time / safeDuration, 0), 1) : 0;
   els.timeline.value = String(Math.round(ratio * 1000));
-  els.clipTime.textContent = `${Number(time).toFixed(2)} s`;
+  els.timeline.style.setProperty("--progress", `${(ratio * 100).toFixed(2)}%`);
+  els.clipTime.textContent = formatSeconds(time);
+  els.clipDuration.textContent = formatSeconds(safeDuration);
   let nearest = null;
   let best = Infinity;
   for (const mark of state.marks) {
@@ -548,6 +646,9 @@ function closeStage() {
   els.galleryView.hidden = false;
   els.filters.hidden = false;
   els.matchCount.hidden = false;
+  window.clearTimeout(state.controlsTimer);
+  state.controlsTimer = 0;
+  state.lastPlaying = null;
   disposeStage();
 }
 

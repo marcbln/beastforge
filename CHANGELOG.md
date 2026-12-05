@@ -25,6 +25,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Catalog `1.1` is additive; `1.0` consumers keep reading and `1.1` consumers can
   ignore the new field. Manifests are unchanged.
 
+### Changed
+- **Player chrome.** The stage now wears a video-player overlay: a large
+  play/pause control and a YouTube-style progress bar sit on top of the WebGL
+  canvas, with the clip chips and event marks in the bottom bar. The chrome fades
+  after ~2.6 s of pointer inactivity while a clip plays, returns on any pointer
+  or keyboard focus, stays put while paused, and the model itself is
+  click-to-play (`K` / `Space` also toggle). The whole viewer uses a dark,
+  YouTube-like palette with pill buttons and chips.
+
 ### Fixed
 - **`alien-egg` category.** The nursery pod is a swept organic asset without
   closed boxes, so it now lives in `library/other/` with `category: other`

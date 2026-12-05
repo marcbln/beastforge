@@ -71,41 +71,85 @@
     <main id="stage-view" hidden>
       <section class="stage-layout">
         <div class="stage-panel">
-          <div class="stage-toolbar">
-            <button id="back-to-gallery" type="button" class="button ghost">
-              &larr; Gallery
-            </button>
-            <div class="stage-heading">
-              <h1 id="stage-title"></h1>
-              <span id="stage-category" class="pill"></span>
-            </div>
-          </div>
-          <div id="stage-canvas-host" class="stage-canvas-host">
+          <div id="stage-canvas-host" class="stage-canvas-host" data-controls="visible">
             <canvas id="stage-canvas"></canvas>
             <p id="stage-loading" class="overlay">Loading creature…</p>
             <p id="webgl-banner" class="overlay error" hidden>
               3D unavailable in this browser. The catalog and inspector remain usable.
             </p>
-          </div>
-          <div class="timeline">
-            <button id="play-pause" type="button" class="button">
-              Pause
-            </button>
-            <div class="timeline-track">
-              <input
-                id="timeline"
-                type="range"
-                min="0"
-                max="1000"
-                value="0"
-                step="1"
-                aria-label="Clip timeline"
-              />
-              <div id="event-marks" class="event-marks"></div>
+            <div id="player-controls" class="player-controls">
+              <div class="player-chrome player-chrome-top">
+                <div class="stage-toolbar">
+                  <button id="back-to-gallery" type="button" class="player-back">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                      <path
+                        d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"
+                      />
+                    </svg>
+                    <span>Gallery</span>
+                  </button>
+                  <div class="stage-heading">
+                    <h1 id="stage-title"></h1>
+                    <span id="stage-category" class="pill"></span>
+                  </div>
+                </div>
+              </div>
+              <button
+                id="stage-toggle"
+                type="button"
+                class="stage-toggle"
+                data-state="paused"
+                aria-label="Play"
+                title="Play"
+              >
+                <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+                </svg>
+              </button>
+              <div class="player-chrome player-chrome-bottom">
+                <div class="timeline">
+                  <button
+                    id="play-pause"
+                    type="button"
+                    class="player-toggle"
+                    data-state="paused"
+                    aria-label="Play"
+                    title="Play"
+                  >
+                    <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                    <svg
+                      class="icon icon-pause"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+                    </svg>
+                  </button>
+                  <span id="clip-time" class="player-time" aria-live="off">0.00 s</span>
+                  <div class="timeline-track">
+                    <div id="event-marks" class="event-marks"></div>
+                    <input
+                      id="timeline"
+                      type="range"
+                      min="0"
+                      max="1000"
+                      value="0"
+                      step="1"
+                      aria-label="Clip timeline"
+                    />
+                  </div>
+                  <span id="clip-duration" class="player-time">0.00 s</span>
+                </div>
+                <ul id="clip-list" class="clip-list" aria-label="Clips"></ul>
+              </div>
             </div>
-            <span id="clip-time" class="clip-time" aria-live="off">0.00 s</span>
           </div>
-          <ul id="clip-list" class="clip-list" aria-label="Clips"></ul>
         </div>
         <aside id="inspector" class="inspector" aria-label="Manifest inspector"></aside>
       </section>

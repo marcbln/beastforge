@@ -74,6 +74,11 @@ def test_browser_smoke(env, tmp_path, settings) -> None:
             page.wait_for_selector("#stage-view:not([hidden])")
             page.wait_for_selector("#stage-canvas")
             page.wait_for_selector(".clip-button")
+
+            # Player chrome auto-hides while a clip plays; any pointer movement
+            # over the stage brings it back (the model itself is click-to-play).
+            page.locator("#stage-canvas-host").hover()
+            page.wait_for_timeout(300)
             buttons = page.locator(".clip-button")
             assert buttons.count() == len(manifest["clips"])
 
@@ -84,7 +89,7 @@ def test_browser_smoke(env, tmp_path, settings) -> None:
             expected = len([event for event in events if event["clip"] == target])
             page.wait_for_function(
                 "expected => document.querySelectorAll('.event-mark').length === expected",
-                expected,
+                arg=expected,
             )
             assert page.locator(".event-mark").count() == expected
 
