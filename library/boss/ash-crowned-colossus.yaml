@@ -1,0 +1,239 @@
+meta:
+  name: ash-crowned-colossus
+  description: "A crown-forged siege mech: slab armour, shoulder missile pods, twin arm cannons, and a furnace lens where a face should be."
+  category: boss
+  medium: land
+  tags: [boss, mech, siege, titan, ash, armoured]
+  author: canyon-strike
+  tested_with: "0.5.0"
+  version: "1.0.0"
+
+params:
+  - {name: seed, type: int, default: 6407, min: 0, max: 1000000,
+     description: "Deterministic paint wear and scratch seed."}
+
+budgets: {vertices: 24000, bones: 48, triangles: 48000, max_clip_ticks: 600}
+
+skeleton:
+  root: root
+  bones:
+    - {name: root, parent: null,
+       rest: {translation: [0, 0, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: hips, parent: root,
+       rest: {translation: [0, 1.95, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: spine, parent: hips,
+       rest: {translation: [0, 0.28, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: chest, parent: spine,
+       rest: {translation: [0, 0.5, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: neck, parent: chest,
+       rest: {translation: [0, 0.62, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: head, parent: neck,
+       rest: {translation: [0, 0.24, -0.08], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: sensor, parent: head,
+       rest: {translation: [0, 0.12, -0.28],
+              rotation: [-0.7071067811865476, 0, 0, 0.7071067811865476],
+              scale: [1, 1, 1]}}
+    - {name: pod-l, parent: chest,
+       rest: {translation: [0.92, 0.82, 0.02], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: pod-r, parent: chest,
+       rest: {translation: [-0.92, 0.82, 0.02], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: shoulder-l, parent: chest,
+       rest: {translation: [1.12, 0.32, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: upper-arm-l, parent: shoulder-l,
+       rest: {translation: [0, -0.22, 0.04], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: forearm-l, parent: upper-arm-l,
+       rest: {translation: [0, -0.7, 0.02], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: hand-l, parent: forearm-l,
+       rest: {translation: [0, -0.55, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: shoulder-r, parent: chest,
+       rest: {translation: [-1.12, 0.32, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: upper-arm-r, parent: shoulder-r,
+       rest: {translation: [0, -0.22, 0.04], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: forearm-r, parent: upper-arm-r,
+       rest: {translation: [0, -0.7, 0.02], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: hand-r, parent: forearm-r,
+       rest: {translation: [0, -0.55, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: thigh-l, parent: hips,
+       rest: {translation: [0.62, -0.02, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: shin-l, parent: thigh-l,
+       rest: {translation: [0, -0.92, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: foot-l, parent: shin-l,
+       rest: {translation: [0, -0.9, -0.12], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: thigh-r, parent: hips,
+       rest: {translation: [-0.62, -0.02, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: shin-r, parent: thigh-r,
+       rest: {translation: [0, -0.92, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: foot-r, parent: shin-r,
+       rest: {translation: [0, -0.9, -0.12], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+  chains:
+    - {name: left-leg, bones: [thigh-l, shin-l, foot-l]}
+    - {name: right-leg, bones: [thigh-r, shin-r, foot-r]}
+    - {name: left-arm, bones: [upper-arm-l, forearm-l, hand-l]}
+    - {name: right-arm, bones: [upper-arm-r, forearm-r, hand-r]}
+    - {name: head-chain, bones: [neck, head]}
+    - {name: left-pod, bones: [pod-l]}
+    - {name: right-pod, bones: [pod-r]}
+
+surfaces:
+  - name: sensor-lens
+    mode: sweep
+    kind: rigid-part
+    bones: [sensor]
+    rigid_bone: sensor
+    rings: 4
+    segments: 20
+    radius: {start: 0.16, end: 0.16}
+    material: lens
+
+boxes:
+  # -- pelvis and waist
+  - {name: pelvis, bone: hips, center: [0, 0.06, 0], size: [0.96, 0.46, 0.72], material: armor}
+  - {name: pelvis-blue, bone: hips, center: [0, -0.02, -0.37], size: [0.46, 0.28, 0.04], material: paint}
+  - {name: hip-side-l, bone: hips, center: [0.54, 0.04, 0], size: [0.18, 0.3, 0.52], material: armor}
+  - {name: hip-side-r, bone: hips, center: [-0.54, 0.04, 0], size: [0.18, 0.3, 0.52], material: armor}
+  - {name: crotch, bone: hips, center: [0, -0.2, -0.18], size: [0.34, 0.28, 0.34], material: armor}
+  - {name: waist, bone: spine, center: [0, 0.08, 0], size: [0.68, 0.34, 0.56], material: armor}
+  - {name: waist-band-l, bone: spine, center: [0.36, 0.08, -0.28], size: [0.18, 0.2, 0.04], material: gold}
+  - {name: waist-band-r, bone: spine, center: [-0.36, 0.08, -0.28], size: [0.18, 0.2, 0.04], material: gold}
+
+  # -- chest, back and shoulders
+  - {name: chest-main, bone: chest, center: [0, 0.04, 0], size: [1.26, 0.82, 0.86], material: armor}
+  - {name: chest-top, bone: chest, center: [0, 0.48, -0.02], size: [0.92, 0.16, 0.62], material: armor}
+  - {name: chest-blue-l, bone: chest, center: [0.31, -0.03, -0.45], size: [0.43, 0.56, 0.06], material: paint}
+  - {name: chest-blue-r, bone: chest, center: [-0.31, -0.03, -0.45], size: [0.43, 0.56, 0.06], material: paint}
+  - {name: chest-vent, bone: chest, center: [0, -0.34, -0.45], size: [0.5, 0.1, 0.06], material: gunmetal}
+  - {name: chest-blue-top, bone: chest, center: [0, 0.3, -0.44], size: [0.28, 0.12, 0.04], material: paint}
+  - {name: back-plate, bone: chest, center: [0, 0.02, 0.46], size: [1.02, 0.62, 0.1], material: armor}
+  - {name: back-blue, bone: chest, center: [0, 0.02, 0.52], size: [0.56, 0.3, 0.04], material: paint}
+  - {name: shoulder-mount-l, bone: chest, center: [0.82, 0.3, 0], size: [0.36, 0.36, 0.44], material: armor}
+  - {name: shoulder-mount-r, bone: chest, center: [-0.82, 0.3, 0], size: [0.36, 0.36, 0.44], material: armor}
+
+  # -- head and furnace lens
+  - {name: neck-block, bone: neck, center: [0, 0.05, 0], size: [0.34, 0.2, 0.36], material: gunmetal}
+  - {name: head-main, bone: head, center: [0, 0.08, 0], size: [0.56, 0.34, 0.5], material: armor}
+  - {name: head-blue, bone: head, center: [0, 0.23, -0.04], size: [0.44, 0.08, 0.42], material: paint}
+  - {name: head-jaw, bone: head, center: [0, -0.08, -0.2], size: [0.36, 0.1, 0.18], material: gunmetal}
+  - {name: antenna, bone: head, center: [0.2, 0.38, 0.08], size: [0.025, 0.44, 0.025], material: gunmetal}
+  - {name: antenna-tip, bone: head, center: [0.2, 0.6, 0.08], size: [0.06, 0.05, 0.06], material: gold}
+
+  # -- shoulder missile pods
+  - {name: pod-l-shell, bone: pod-l, center: [0, 0.1, 0.02], size: [0.96, 0.62, 0.86], material: armor}
+  - {name: pod-l-top, bone: pod-l, center: [0, 0.44, 0.02], size: [0.78, 0.08, 0.68], material: paint}
+  - {name: pod-l-side, bone: pod-l, center: [0.49, 0.1, 0.02], size: [0.04, 0.3, 0.5], material: paint}
+  - {name: pod-l-tube-1, bone: pod-l, center: [0.22, 0.24, 0.49], size: [0.28, 0.24, 0.08], material: gunmetal}
+  - {name: pod-l-tube-2, bone: pod-l, center: [-0.22, 0.24, 0.49], size: [0.28, 0.24, 0.08], material: gunmetal}
+  - {name: pod-l-tube-3, bone: pod-l, center: [0.22, -0.04, 0.49], size: [0.28, 0.24, 0.08], material: gunmetal}
+  - {name: pod-l-tube-4, bone: pod-l, center: [-0.22, -0.04, 0.49], size: [0.28, 0.24, 0.08], material: gunmetal}
+  - {name: pod-l-warn, bone: pod-l, center: [0, -0.24, 0.49], size: [0.44, 0.06, 0.04], material: gold}
+  - {name: pod-r-shell, bone: pod-r, center: [0, 0.1, 0.02], size: [0.96, 0.62, 0.86], material: armor}
+  - {name: pod-r-top, bone: pod-r, center: [0, 0.44, 0.02], size: [0.78, 0.08, 0.68], material: paint}
+  - {name: pod-r-side, bone: pod-r, center: [-0.49, 0.1, 0.02], size: [0.04, 0.3, 0.5], material: paint}
+  - {name: pod-r-tube-1, bone: pod-r, center: [0.22, 0.24, 0.49], size: [0.28, 0.24, 0.08], material: gunmetal}
+  - {name: pod-r-tube-2, bone: pod-r, center: [-0.22, 0.24, 0.49], size: [0.28, 0.24, 0.08], material: gunmetal}
+  - {name: pod-r-tube-3, bone: pod-r, center: [0.22, -0.04, 0.49], size: [0.28, 0.24, 0.08], material: gunmetal}
+  - {name: pod-r-tube-4, bone: pod-r, center: [-0.22, -0.04, 0.49], size: [0.28, 0.24, 0.08], material: gunmetal}
+  - {name: pod-r-warn, bone: pod-r, center: [0, -0.24, 0.49], size: [0.44, 0.06, 0.04], material: gold}
+
+  # -- shoulder pauldrons and arms
+  - {name: pauldron-l, bone: shoulder-l, center: [0, 0.1, 0], size: [0.56, 0.3, 0.78], material: paint}
+  - {name: pauldron-l-under, bone: shoulder-l, center: [0, -0.1, 0], size: [0.46, 0.18, 0.66], material: armor}
+  - {name: pauldron-r, bone: shoulder-r, center: [0, 0.1, 0], size: [0.56, 0.3, 0.78], material: paint}
+  - {name: pauldron-r-under, bone: shoulder-r, center: [0, -0.1, 0], size: [0.46, 0.18, 0.66], material: armor}
+  - {name: upper-arm-l, bone: upper-arm-l, center: [0, -0.3, 0], size: [0.34, 0.66, 0.4], material: armor}
+  - {name: upper-arm-l-blue, bone: upper-arm-l, center: [0, -0.3, -0.22], size: [0.26, 0.26, 0.04], material: paint}
+  - {name: elbow-l, bone: upper-arm-l, center: [0, -0.7, 0], size: [0.3, 0.28, 0.32], material: gunmetal}
+  - {name: forearm-l, bone: forearm-l, center: [0, -0.25, 0], size: [0.42, 0.56, 0.5], material: armor}
+  - {name: forearm-l-blue, bone: forearm-l, center: [0, -0.2, -0.27], size: [0.34, 0.3, 0.04], material: paint}
+  - {name: cannon-l-housing, bone: forearm-l, center: [0, -0.48, -0.24], size: [0.32, 0.3, 0.5], material: gunmetal}
+  - {name: cannon-l-barrel, bone: forearm-l, center: [0, -0.48, -0.78], size: [0.16, 0.16, 0.7], material: gunmetal}
+  - {name: cannon-l-muzzle, bone: forearm-l, center: [0, -0.48, -1.1], size: [0.22, 0.22, 0.08], material: gold}
+  - {name: fist-l, bone: hand-l, center: [0, -0.1, -0.02], size: [0.28, 0.26, 0.3], material: gunmetal}
+  - {name: upper-arm-r, bone: upper-arm-r, center: [0, -0.3, 0], size: [0.34, 0.66, 0.4], material: armor}
+  - {name: upper-arm-r-blue, bone: upper-arm-r, center: [0, -0.3, -0.22], size: [0.26, 0.26, 0.04], material: paint}
+  - {name: elbow-r, bone: upper-arm-r, center: [0, -0.7, 0], size: [0.3, 0.28, 0.32], material: gunmetal}
+  - {name: forearm-r, bone: forearm-r, center: [0, -0.25, 0], size: [0.42, 0.56, 0.5], material: armor}
+  - {name: forearm-r-blue, bone: forearm-r, center: [0, -0.2, -0.27], size: [0.34, 0.3, 0.04], material: paint}
+  - {name: cannon-r-housing, bone: forearm-r, center: [0, -0.48, -0.24], size: [0.32, 0.3, 0.5], material: gunmetal}
+  - {name: cannon-r-barrel, bone: forearm-r, center: [0, -0.48, -0.78], size: [0.16, 0.16, 0.7], material: gunmetal}
+  - {name: cannon-r-muzzle, bone: forearm-r, center: [0, -0.48, -1.1], size: [0.22, 0.22, 0.08], material: gold}
+  - {name: fist-r, bone: hand-r, center: [0, -0.1, -0.02], size: [0.28, 0.26, 0.3], material: gunmetal}
+
+  # -- legs and feet
+  - {name: thigh-l, bone: thigh-l, center: [0, -0.42, 0], size: [0.4, 0.8, 0.44], material: armor}
+  - {name: thigh-l-blue, bone: thigh-l, center: [0, -0.34, -0.24], size: [0.28, 0.32, 0.04], material: paint}
+  - {name: thigh-l-piston, bone: thigh-l, center: [0.23, -0.42, 0.2], size: [0.08, 0.52, 0.08], material: gunmetal}
+  - {name: knee-l, bone: thigh-l, center: [0, -0.84, -0.04], size: [0.38, 0.22, 0.4], material: armor}
+  - {name: shin-l, bone: shin-l, center: [0, -0.4, 0], size: [0.36, 0.78, 0.4], material: armor}
+  - {name: shin-l-blue, bone: shin-l, center: [0, -0.38, -0.23], size: [0.28, 0.4, 0.04], material: paint}
+  - {name: shin-l-band, bone: shin-l, center: [0, -0.66, -0.22], size: [0.32, 0.07, 0.05], material: gold}
+  - {name: calf-l, bone: shin-l, center: [0, -0.34, 0.24], size: [0.28, 0.44, 0.12], material: armor}
+  - {name: foot-l, bone: foot-l, center: [0, -0.05, -0.14], size: [0.58, 0.12, 0.82], material: armor}
+  - {name: heel-l, bone: foot-l, center: [0, -0.02, 0.27], size: [0.42, 0.16, 0.2], material: gunmetal}
+  - {name: toe-l-1, bone: foot-l, center: [0.18, -0.05, -0.56], size: [0.16, 0.1, 0.2], material: gunmetal}
+  - {name: toe-l-2, bone: foot-l, center: [0, -0.05, -0.58], size: [0.16, 0.1, 0.22], material: gunmetal}
+  - {name: toe-l-3, bone: foot-l, center: [-0.18, -0.05, -0.56], size: [0.16, 0.1, 0.2], material: gunmetal}
+  - {name: thigh-r, bone: thigh-r, center: [0, -0.42, 0], size: [0.4, 0.8, 0.44], material: armor}
+  - {name: thigh-r-blue, bone: thigh-r, center: [0, -0.34, -0.24], size: [0.28, 0.32, 0.04], material: paint}
+  - {name: thigh-r-piston, bone: thigh-r, center: [-0.23, -0.42, 0.2], size: [0.08, 0.52, 0.08], material: gunmetal}
+  - {name: knee-r, bone: thigh-r, center: [0, -0.84, -0.04], size: [0.38, 0.22, 0.4], material: armor}
+  - {name: shin-r, bone: shin-r, center: [0, -0.4, 0], size: [0.36, 0.78, 0.4], material: armor}
+  - {name: shin-r-blue, bone: shin-r, center: [0, -0.38, -0.23], size: [0.28, 0.4, 0.04], material: paint}
+  - {name: shin-r-band, bone: shin-r, center: [0, -0.66, -0.22], size: [0.32, 0.07, 0.05], material: gold}
+  - {name: calf-r, bone: shin-r, center: [0, -0.34, 0.24], size: [0.28, 0.44, 0.12], material: armor}
+  - {name: foot-r, bone: foot-r, center: [0, -0.05, -0.14], size: [0.58, 0.12, 0.82], material: armor}
+  - {name: heel-r, bone: foot-r, center: [0, -0.02, 0.27], size: [0.42, 0.16, 0.2], material: gunmetal}
+  - {name: toe-r-1, bone: foot-r, center: [0.18, -0.05, -0.56], size: [0.16, 0.1, 0.2], material: gunmetal}
+  - {name: toe-r-2, bone: foot-r, center: [0, -0.05, -0.58], size: [0.16, 0.1, 0.22], material: gunmetal}
+  - {name: toe-r-3, bone: foot-r, center: [-0.18, -0.05, -0.56], size: [0.16, 0.1, 0.2], material: gunmetal}
+
+materials:
+  - {name: armor, texture: scratched-paint,
+     params: {seed: 41, scratch-density: 16, paint-color: "#2b3644", bare-color: "#66717f"},
+     size: 256x256, metallic: 0.55, roughness: 0.52}
+  - {name: paint, texture: scratched-paint,
+     params: {seed: 42, scratch-density: 12, paint-color: "#1f46e0", bare-color: "#55627a"},
+     size: 256x256, metallic: 0.45, roughness: 0.42}
+  - {name: gold, texture: scratched-paint,
+     params: {seed: 43, scratch-density: 10, paint-color: "#d99a12", bare-color: "#6d5518"},
+     size: 128x128, metallic: 0.5, roughness: 0.45}
+  - {name: gunmetal, texture: brushed-steel, params: {seed: 44, grain: 24},
+     size: 128x128, metallic: 0.9, roughness: 0.28}
+  - {name: lens, texture: eye-iris,
+     params: {sclera-color: "#2a1408", iris-color: "#ff9a2a", pupil-color: "#1a0a02",
+              catchlight-color: "#ffd8a0", iris-radius: 0.15, pupil-radius: 0.06},
+     size: 128x128, metallic: 0.0, roughness: 0.14}
+
+clips:
+  - {name: idle, generator: breathe, duration: 2.4, loop: true,
+     params: {amplitude: 0.015, cycles: 1}}
+  - {name: locomotion, generator: gait, duration: 1.6, loop: true,
+     params: {stride: 0.22, duty: 0.62, bob: 0.012}}
+  - name: attack
+    generator: telegraph-attack
+    ticks: 60
+    loop: false
+    params: {windup: 0.4, strike: 0.15, recovery: 0.35, reach: 1.4}
+    events:
+      - {name: impact, ticks: 36}
+  - {name: hurt, generator: recoil, duration: 0.5, loop: false,
+     params: {amplitude: 0.12, decay: 9.0}}
+  - {name: death, generator: death-collapse, duration: 1.8, loop: false,
+     params: {collapse: 0.9}}
+
+sockets:
+  - {name: muzzle-l, bone: forearm-l, offset: [0, -0.48, -1.14]}
+  - {name: muzzle-r, bone: forearm-r, offset: [0, -0.48, -1.14]}
+  - {name: missile-l, bone: pod-l, offset: [0, 0.1, -0.5]}
+  - {name: missile-r, bone: pod-r, offset: [0, 0.1, -0.5]}
+  - {name: core, bone: chest, offset: [0, 0.0, -0.48]}
+
+volumes:
+  - {name: body-hull, role: hit, center: [0, 2.55, 0], extents: [0.95, 0.9, 0.7]}
+  - {name: head-weak, role: weak-point, center: [0, 3.62, -0.36],
+     extents: [0.24, 0.2, 0.24], bone: head}
+  - {name: core-weak, role: weak-point, center: [0, 2.7, -0.5],
+     extents: [0.18, 0.18, 0.18], bone: chest}
+
+phases:
+  - {name: enraged, threshold: 0.66}
+  - {name: desperate, threshold: 0.33}

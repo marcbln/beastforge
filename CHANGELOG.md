@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **`ash-crowned-colossus`** — a crown-forged siege mech boss built from closed
+  boxes: slab armour, shoulder missile pods, twin arm cannons, hazard bands and
+  an orange furnace lens. `land` medium, two weak points, five clips.
+- **Gallery ground.** The WebGL viewer draws a dark navy, grid-lined floor under
+  every `land` creature in the stage and card thumbnails, with a soft directional
+  shadow. Water, air and space creatures keep the floating silhouette.
+- Catalog `1.1` adds the `medium` entry field so the gallery can choose the floor
+  before fetching a manifest.
+
+### Compatibility
+- Catalog `1.1` is additive; `1.0` consumers keep reading and `1.1` consumers can
+  ignore the new field. Manifests are unchanged.
+
 ## [0.5.0] - 2026-12-03
 
 ### Added

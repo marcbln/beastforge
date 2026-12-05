@@ -38,7 +38,7 @@ the frontend and by the export writer.
 
 | Field | Type | Required | Rules |
 |-------|------|----------|-------|
-| `schemaVersion` | string | yes | `"1.0"`; `MAJOR.MINOR`. Additive fields bump MINOR; breaking changes bump MAJOR. |
+| `schemaVersion` | string | yes | `"1.1"`; `MAJOR.MINOR`. Additive fields bump MINOR; breaking changes bump MAJOR. |
 | `toolVersion` | string | yes | `beastforge.__version__`; no timestamps/build metadata. |
 | `generatedBy` | string | yes | Constant `"beastforge"`. |
 | `categories` | array of `Category` | yes | Canonical order `["boss","fighter","quadruped","swarm","other"]`, filtered to categories present in `creatures`; unique. |
@@ -74,6 +74,7 @@ a stored duplicate.
 | `name` | string | yes | `recipe.meta.name`; matches `^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$`. |
 | `category` | enum | yes | `boss \| fighter \| quadruped \| swarm \| other` from `recipe.meta.category`. |
 | `description` | string | yes | Non-empty; `recipe.meta.description`. |
+| `medium` | enum | yes | `recipe.meta.medium` (`land \| water \| air \| space`, default `land`); the gallery draws a ground grid only for `land`. |
 | `tags` | array of string | yes | `recipe.meta.tags`, declaration order preserved (recipe-authored, deterministic). |
 | `recipeVersion` | string | yes | `recipe.meta.version`. |
 | `testedWith` | string | yes | `recipe.meta.tested_with`. |

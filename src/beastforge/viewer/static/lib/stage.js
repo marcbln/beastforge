@@ -7,6 +7,7 @@
 import * as THREE from "../three/three.module.js";
 import { OrbitControls } from "../three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "../three/addons/loaders/GLTFLoader.js";
+import { Ground, castShadows, fitShadowLight } from "./ground.js";
 
 const loader = new GLTFLoader();
 
@@ -41,6 +42,8 @@ export class Stage {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(42, 1, 0.01, 200);
     this.controls = new OrbitControls(this.camera, canvas);
@@ -51,13 +54,21 @@ export class Stage {
     this.controls.minPolarAngle = 0.15;
     this.controls.maxPolarAngle = Math.PI - 0.15;
 
-    this.scene.add(new THREE.HemisphereLight(0xf4f8ff, 0x1a1f24, 2.4));
-    const key = new THREE.DirectionalLight(0xffffff, 2.2);
-    key.position.set(4, 7, 5);
-    this.scene.add(key);
+    this.scene.add(new THREE.HemisphereLight(0xf4f8ff, 0x1a1f24, 2.2));
+    this.key = new THREE.DirectionalLight(0xffffff, 2.4);
+    this.key.position.set(4, 7, 5);
+    this.key.castShadow = true;
+    this.key.shadow.mapSize.set(2048, 2048);
+    this.key.shadow.bias = -0.0004;
+    this.key.shadow.normalBias = 0.02;
+    this.key.shadow.radius = 4;
+    this.scene.add(this.key);
+    this.scene.add(this.key.target);
     this.fill = new THREE.DirectionalLight(0x9fb4ff, 0.6);
     this.fill.position.set(-5, 3, -4);
     this.scene.add(this.fill);
+    this.ground = new Ground();
+    this.scene.add(this.ground.group);
 
     this.model = null;
     this.frame = null;
@@ -106,9 +117,20 @@ export class Stage {
     const radius = Math.max(sphere.radius, 0.01);
     const center = sphere.center;
 
+    castShadows(object);
+    const medium = (manifest && manifest.environment && manifest.environment.medium) || "land";
+    if (medium === "land") {
+      const appliedScale = Number.isFinite(scale) && scale > 0 ? scale : 1;
+      const groundY = min ? min[1] * appliedScale : box.min.y;
+      this.ground.place({ radius, y: groundY });
+    } else {
+      this.ground.hide();
+    }
+    fitShadowLight(this.key, radius, center);
+
     const fov = (this.camera.fov * Math.PI) / 180;
     const distance = (radius / Math.sin(fov / 2)) * 1.15;
-    const direction = new THREE.Vector3(1, 0.55, 1).normalize();
+    const direction = new THREE.Vector3(1, 0.55, -1).normalize();
     this.camera.position.copy(center).addScaledVector(direction, distance);
     this.camera.near = Math.max(radius * 0.01, 0.01);
     this.camera.far = radius * 50;
@@ -143,6 +165,7 @@ export class Stage {
   }
 
   clearModel() {
+    this.ground.hide();
     if (!this.model) return;
     this.scene.remove(this.model);
     disposeObject(this.model);
@@ -152,6 +175,7 @@ export class Stage {
   dispose() {
     this.stop();
     this.clearModel();
+    this.ground.dispose();
     this._resize.disconnect();
     this.controls.dispose();
     this.renderer.dispose();

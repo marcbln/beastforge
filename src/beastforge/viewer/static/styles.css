@@ -233,7 +233,7 @@ select {
   width: 100%;
   aspect-ratio: 1 / 1;
   border-radius: 8px;
-  background: radial-gradient(circle at 50% 40%, #26303a, #0e1216 70%);
+  background: radial-gradient(circle at 50% 38%, #1b2b42, #090f18 72%);
   display: block;
 }
 
@@ -353,7 +353,7 @@ select {
   position: relative;
   aspect-ratio: 16 / 10;
   min-height: 320px;
-  background: radial-gradient(circle at 50% 40%, #1d252d, #0b0e11 70%);
+  background: radial-gradient(circle at 50% 38%, #1b2b42, #090f18 72%);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   overflow: hidden;

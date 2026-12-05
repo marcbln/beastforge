@@ -23,7 +23,7 @@ from beastforge.model.loader import RecipeParseError
 from beastforge.parts.registry import PresetRegistry
 from beastforge.utils.canonical import canonical_json
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"
 SCHEMA_MAJOR = "1"
 GENERATOR = "beastforge"
 CATEGORY_ORDER: tuple[str, ...] = ("boss", "fighter", "quadruped", "swarm", "prop", "other")
@@ -51,6 +51,7 @@ class CatalogEntry:
     name: str
     category: str
     description: str
+    medium: str
     tags: list[str]
     recipe_version: str
     tested_with: str
@@ -63,6 +64,7 @@ class CatalogEntry:
             "name": self.name,
             "category": self.category,
             "description": self.description,
+            "medium": self.medium,
             "tags": list(self.tags),
             "recipeVersion": self.recipe_version,
             "testedWith": self.tested_with,
@@ -136,11 +138,14 @@ def build_catalog(settings: Settings, *, cwd: Path | None = None) -> CatalogDocu
             )
             continue
         seen.add(loaded.name)
+        meta = _document.get("meta") if isinstance(_document, dict) else None
+        medium = meta.get("medium", "land") if isinstance(meta, dict) else "land"
         entries.append(
             CatalogEntry(
                 name=loaded.name,
                 category=loaded.category,
                 description=loaded.description,
+                medium=str(medium),
                 tags=list(loaded.tags),
                 recipe_version=loaded.version,
                 tested_with=loaded.tested_with,

@@ -9,6 +9,7 @@
 
 import * as THREE from "../three/three.module.js";
 import { GLTFLoader } from "../three/addons/loaders/GLTFLoader.js";
+import { Ground, castShadows, fitShadowLight } from "./ground.js";
 
 const SIZE = 256;
 const MAX_IN_FLIGHT = 3;
@@ -42,11 +43,21 @@ export class ThumbnailManager {
     this.renderer.setPixelRatio(1);
     this.renderer.setSize(SIZE, SIZE, false);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.scene = new THREE.Scene();
     this.scene.add(new THREE.HemisphereLight(0xf4f8ff, 0x20262c, 2.2));
-    const key = new THREE.DirectionalLight(0xffffff, 2.0);
-    key.position.set(3, 5, 4);
-    this.scene.add(key);
+    this.key = new THREE.DirectionalLight(0xffffff, 2.2);
+    this.key.position.set(3, 5, 4);
+    this.key.castShadow = true;
+    this.key.shadow.mapSize.set(1024, 1024);
+    this.key.shadow.bias = -0.0005;
+    this.key.shadow.normalBias = 0.02;
+    this.key.shadow.radius = 3;
+    this.scene.add(this.key);
+    this.scene.add(this.key.target);
+    this.ground = new Ground();
+    this.scene.add(this.ground.group);
     this.camera = new THREE.PerspectiveCamera(38, 1, 0.01, 100);
     this.loader = new GLTFLoader();
     this.cache = new Map();
@@ -120,20 +131,46 @@ export class ThumbnailManager {
     }
   }
 
-  _prepare(gltf) {
+  _prepare(gltf, entry) {
     const object = gltf.scene;
+    // The same cached scene is framed again on hover; start from its authored
+    // origin so the bottom-aligned ground framing is idempotent.
+    object.position.set(0, 0, 0);
+    object.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(object);
     const size = new THREE.Vector3();
     const center = new THREE.Vector3();
     box.getSize(size);
     box.getCenter(center);
-    object.position.sub(center);
-    const radius = Math.max(size.length() * 0.5, 0.001);
-    this.camera.position.set(radius * 1.4, radius * 0.9, radius * 1.6);
+
+    const land = !entry || entry.medium === "land";
+    if (land) {
+      // Rest the lowest point on the floor so the shadow reads as contact.
+      object.position.set(-center.x, -box.min.y, -center.z);
+    } else {
+      object.position.set(-center.x, -center.y, -center.z);
+    }
+    object.updateMatrixWorld(true);
+
+    const framedBox = new THREE.Box3().setFromObject(object);
+    const framedCenter = framedBox.getCenter(new THREE.Vector3());
+    const framedSize = framedBox.getSize(new THREE.Vector3());
+    const radius = Math.max(framedSize.length() * 0.5, 0.001);
+    const focusY = framedCenter.y;
+
+    if (land) {
+      this.ground.place({ radius, y: framedBox.min.y });
+      fitShadowLight(this.key, radius, framedCenter);
+    } else {
+      this.ground.hide();
+    }
+
+    castShadows(object);
+    this.camera.position.set(radius * 1.35, focusY + radius * 0.7, -radius * 1.6);
     this.camera.near = radius * 0.01;
     this.camera.far = radius * 20;
     this.camera.updateProjectionMatrix();
-    this.camera.lookAt(0, 0, 0);
+    this.camera.lookAt(0, focusY, 0);
     this.scene.add(object);
     return object;
   }
@@ -141,7 +178,8 @@ export class ThumbnailManager {
   renderTo(key, canvas) {
     const gltf = this.cache.get(key);
     if (!gltf) return;
-    const object = this._prepare(gltf);
+    const item = this.cards.get(key);
+    const object = this._prepare(gltf, item && item.entry);
     this.renderer.render(this.scene, this.camera);
     const context = canvas.getContext("2d");
     if (context) {
@@ -165,7 +203,7 @@ export class ThumbnailManager {
       if (!clip) return;
       const mixer = new THREE.AnimationMixer(gltf.scene);
       mixer.clipAction(clip).play();
-      const object = this._prepare(gltf);
+      const object = this._prepare(gltf, item.entry);
       let last = 0;
       const interval = 1000 / HOVER_FPS;
       const tick = (now) => {
@@ -211,6 +249,7 @@ export class ThumbnailManager {
     for (const gltf of this.cache.values()) disposeObject(gltf.scene);
     this.cache.clear();
     this.queue.length = 0;
+    this.ground.dispose();
     this.renderer.dispose();
   }
 }

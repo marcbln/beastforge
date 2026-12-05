@@ -48,6 +48,7 @@
         "name",
         "category",
         "description",
+        "medium",
         "tags",
         "recipeVersion",
         "testedWith",
@@ -64,6 +65,10 @@
         "description": {
           "type": "string",
           "minLength": 1
+        },
+        "medium": {
+          "enum": ["land", "water", "air", "space"],
+          "description": "Recipe locomotion medium; the viewer draws a shadow-catching ground grid only for land creatures."
         },
         "tags": {
           "type": "array",

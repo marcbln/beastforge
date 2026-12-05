@@ -13,6 +13,7 @@ import pytest
 from beastforge.config import Settings
 from beastforge.model.errors import IOFailure
 from beastforge.viewer.cache import AssetCache
+from beastforge.viewer.catalog import SCHEMA_VERSION
 from beastforge.viewer.server import create_server
 
 
@@ -112,11 +113,12 @@ def test_catalog_route(viewer) -> None:
     assert headers["content-type"].startswith("application/json")
     assert headers["cache-control"] == "no-store"
     payload = json.loads(body)
-    assert payload["schemaVersion"] == "1.0"
+    assert payload["schemaVersion"] == SCHEMA_VERSION
     assert payload["creatures"]
     for entry in payload["creatures"]:
         assert entry["asset"].startswith("creatures/")
         assert not entry["asset"].startswith("/")
+        assert entry["medium"] in {"land", "water", "air", "space"}
 
 
 def test_health_head_methods_and_errors(viewer) -> None:

@@ -35,6 +35,7 @@ def test_catalog_order_and_shape(settings: Settings) -> None:
         assert entry.asset.startswith("creatures/")
         assert not entry.asset.startswith("/")
         assert "?" not in entry.asset and "#" not in entry.asset
+        assert entry.medium in {"land", "water", "air", "space"}
 
 
 def test_catalog_covers_every_loadable_recipe(settings: Settings) -> None:

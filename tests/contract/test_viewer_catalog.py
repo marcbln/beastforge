@@ -44,6 +44,7 @@ def test_catalog_entry_agrees_with_manifest(settings: Settings, rendered: Render
     assert entry.name == payload["creature"]["name"]
     assert entry.category == payload["creature"]["category"]
     assert entry.description == payload["creature"]["description"]
+    assert entry.medium == payload["environment"]["medium"]
     assert entry.recipe_sha256 == payload["provenance"]["recipeSha256"]
 
 

@@ -13,17 +13,19 @@ the gallery, plus relative URLs for the asset and the authoritative sidecar
 manifest.
 
 The catalog is a **projection**, never a second source of truth. It may surface
-`name`, `category`, `description`, `tags`, `recipeVersion`, `testedWith`, and
-`recipeSha256`; every one of those is also present in the manifest (or derived
-from the same canonical recipe document). Bounds, clips, events, sockets,
-volumes, phases, materials, playback, and budgets stay in the manifest and are
-fetched by the viewer.
+`name`, `category`, `description`, `medium`, `tags`, `recipeVersion`,
+`testedWith`, and `recipeSha256`; every one of those is also present in the
+manifest (or derived from the same canonical recipe document). Bounds, clips,
+events, sockets, volumes, phases, materials, playback, and budgets stay in the
+manifest and are fetched by the viewer. `medium` is `meta.medium` (default
+`land`) and lets the gallery decide whether to draw a ground plane under a
+creature before its manifest is fetched.
 
 ## Shape
 
 ```json
 {
-  "schemaVersion": "1.0",
+  "schemaVersion": "1.1",
   "toolVersion": "0.1.0",
   "generatedBy": "beastforge",
   "categories": ["boss", "quadruped", "swarm"],
@@ -32,6 +34,7 @@ fetched by the viewer.
       "name": "ridge-stalker",
       "category": "quadruped",
       "description": "A low, ridge-backed quadruped predator with a chitin skull plate.",
+      "medium": "land",
       "tags": ["quadruped", "predator", "ridge"],
       "recipeVersion": "1.0.0",
       "testedWith": "0.1.0",
@@ -100,6 +103,8 @@ Two catalogs produced from the same recipes and `toolVersion` are byte-identical
 
 - **MINOR** — additive optional fields or new warning metadata; existing fields
   keep their meaning. Consumers read normally and ignore unknown fields.
+  `1.1` adds the required `medium` entry field (previously derivable from the
+  manifest); a `1.0` catalog remains readable by ignoring the missing field.
 - **MAJOR** — removed/renamed required fields, changed URL shape, changed value
   meaning, or changed ordering guarantees. Consumers must reject a different
   major with an explicit message rather than partially reading.
