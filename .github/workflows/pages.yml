@@ -60,6 +60,28 @@ jobs:
         working-directory: beastforge
         run: uv run beastforge view --export site --force --no-browser
 
+      # The export stays byte-deterministic, so build identity is added after
+      # it. The footer reads this file and hides itself when it is absent.
+      - name: Stamp the build with commit and time
+        working-directory: beastforge
+        env:
+          COMMIT_SHA: ${{ github.sha }}
+          COMMIT_REF: ${{ github.ref }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          jq -n \
+            --arg schemaVersion "1" \
+            --arg repository "$REPOSITORY" \
+            --arg commit "$COMMIT_SHA" \
+            --arg shortCommit "${COMMIT_SHA:0:7}" \
+            --arg ref "$COMMIT_REF" \
+            --arg builtAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg commitUrl "https://github.com/${REPOSITORY}/commit/${COMMIT_SHA}" \
+            '{schemaVersion: $schemaVersion, repository: $repository, commit: $commit,
+              shortCommit: $shortCommit, ref: $ref, builtAt: $builtAt,
+              commitUrl: $commitUrl}' \
+            > site/build.json
+
       - name: Upload the Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

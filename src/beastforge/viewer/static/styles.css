@@ -570,6 +570,39 @@ select {
   font-size: 0.72rem;
 }
 
+.site-footer {
+  margin-top: 2rem;
+  padding: 1rem 1.25rem 1.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.site-footer-line {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.site-footer-sep {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+.site-footer a {
+  color: var(--accent-2);
+  text-decoration: none;
+}
+
+.site-footer a:hover,
+.site-footer a:focus-visible {
+  text-decoration: underline;
+}
+
 .toasts {
   position: fixed;
   right: 1rem;

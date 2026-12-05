@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   shadow. Water, air and space creatures keep the floating silhouette.
 - Catalog `1.1` adds the `medium` entry field so the gallery can choose the floor
   before fetching a manifest.
+- **Build footer.** The published gallery footer shows when the page was
+  generated and the commit it was built from. The Pages workflow writes
+  `site/build.json` after the deterministic export; local runs have no metadata
+  and the footer stays hidden.
 
 ### Compatibility
 - Catalog `1.1` is additive; `1.0` consumers keep reading and `1.1` consumers can

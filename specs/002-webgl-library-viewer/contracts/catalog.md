@@ -130,6 +130,30 @@ The export also writes `bundle.json` (schema: `bundle.schema.json`):
 - No timestamps or hostnames.
 - Used by the export determinism check and CI; the viewer does not fetch it.
 
+## Deployment metadata (`build.json`)
+
+The Pages workflow writes `build.json` into the deployed site **after** the
+export, so the deterministic bundle stays byte-identical:
+
+```json
+{
+  "schemaVersion": "1",
+  "repository": "marcbln/beastforge",
+  "commit": "<full sha>",
+  "shortCommit": "<7 hex>",
+  "ref": "refs/heads/main",
+  "builtAt": "2026-12-05T14:22:11Z",
+  "commitUrl": "https://github.com/marcbln/beastforge/commit/<full sha>"
+}
+```
+
+- Deployment metadata only: `plan_export`/`write_export` never emit it and
+  `bundle.json` never lists it.
+- The gallery footer shows `builtAt` and the short commit; it links
+  `commitUrl` when present.
+- A local server or hand-run export has no `build.json`; the footer then stays
+  hidden. The viewer treats the file as optional and ignores unknown fields.
+
 ## Bundle layout
 
 ```text
@@ -138,6 +162,7 @@ The export also writes `bundle.json` (schema: `bundle.schema.json`):
 ├── assets/                       # frontend + assets/three/...
 ├── catalog.json
 ├── bundle.json
+├── build.json                    # Pages CI only; not written by the exporter
 └── creatures/
     └── <name>/<recipeSha256>/
         ├── <name>.glb

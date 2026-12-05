@@ -22,6 +22,7 @@ import {
 } from "./lib/router.js";
 import { ThumbnailManager } from "./lib/thumbnails.js";
 import { ClipPlayer, clipInventory, eventsForClip } from "./lib/clips.js";
+import { commitLabel, fetchBuildInfo, formatBuiltAt } from "./lib/build-info.js";
 import { renderInspector } from "./lib/inspector.js";
 import { Stage, loadModel } from "./lib/stage.js";
 
@@ -51,6 +52,10 @@ const els = {
   clipList: document.getElementById("clip-list"),
   inspector: document.getElementById("inspector"),
   toasts: document.getElementById("toast-region"),
+  footer: document.getElementById("site-footer"),
+  footerBuilt: document.getElementById("footer-built"),
+  footerCommitWrap: document.getElementById("footer-commit-wrap"),
+  footerCommit: document.getElementById("footer-commit"),
 };
 
 const state = {
@@ -98,7 +103,29 @@ function showBanner(node, message, details = []) {
   node.hidden = false;
 }
 
+function renderBuildInfo(info) {
+  if (!info || !els.footer) return;
+  const built = formatBuiltAt(info.builtAt);
+  const commit = commitLabel(info);
+  if (!built && !commit) return;
+  els.footerBuilt.textContent = built ? `Generated ${built}` : "";
+  if (commit) {
+    els.footerCommit.textContent = commit;
+    els.footerCommit.title = typeof info.commit === "string" ? info.commit : commit;
+    if (typeof info.commitUrl === "string" && info.commitUrl !== "") {
+      els.footerCommit.href = info.commitUrl;
+    }
+    els.footerCommitWrap.hidden = false;
+  }
+  els.footer.hidden = false;
+}
+
+async function loadBuildInfo() {
+  renderBuildInfo(await fetchBuildInfo());
+}
+
 async function boot() {
+  loadBuildInfo();
   let catalog;
   try {
     catalog = await fetchCatalog();
