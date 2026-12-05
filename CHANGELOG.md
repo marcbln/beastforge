@@ -25,6 +25,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Catalog `1.1` is additive; `1.0` consumers keep reading and `1.1` consumers can
   ignore the new field. Manifests are unchanged.
 
+### Fixed
+- **`alien-egg` category.** The nursery pod is a swept organic asset without
+  closed boxes, so it now lives in `library/other/` with `category: other`
+  instead of failing the closed-box prop contract in `library/props/`.
+- **Boss list test.** `list --category boss` now expects all three bosses
+  (`ash-crowned-colossus`, `ash-crowned-tyrant`, `brood-matron`).
+
 ## [0.5.0] - 2026-12-03
 
 ### Added

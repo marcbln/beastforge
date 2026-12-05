@@ -37,7 +37,11 @@ def test_list_filters(env) -> None:
     result = run_cli(["list", "--category", "boss", "--json"], env)
     assert result.returncode == 0
     payload = json.loads(result.stdout)
-    assert [entry["name"] for entry in payload["creatures"]] == ["ash-crowned-tyrant"]
+    assert [entry["name"] for entry in payload["creatures"]] == [
+        "ash-crowned-colossus",
+        "ash-crowned-tyrant",
+        "brood-matron",
+    ]
     result = run_cli(["list", "--tag", "quadruped", "--json"], env)
     payload = json.loads(result.stdout)
     assert [entry["name"] for entry in payload["creatures"]] == [
