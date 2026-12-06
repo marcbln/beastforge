@@ -26,6 +26,7 @@ object:
   - pommel
   - collar
   - striking-head
+
 skeleton:
   root: root
   bones:

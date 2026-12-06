@@ -99,6 +99,9 @@ export class Stage {
     this.scene.add(object);
     this.model = object;
 
+    // Composed GLBs carry one node subtree per spatial instance. The loaded
+    // scene already contains every subtree, so shadow casting and the fallback
+    // Box3 below frame the whole composition, not just the parent mesh.
     const fallback = new THREE.Vector3(1, 1, 1);
     const min = finiteVector(manifest && manifest.bounds && manifest.bounds.min, null);
     const max = finiteVector(manifest && manifest.bounds && manifest.bounds.max, null);

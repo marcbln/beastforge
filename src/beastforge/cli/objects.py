@@ -466,9 +466,15 @@ def objects_adopt_command(
             (index for index, line in enumerate(lines) if line.startswith("object:")), None
         )
         if start is not None:
+            if start > 0 and lines[start - 1].startswith("# drafted by beastforge objects adopt"):
+                start -= 1
             end = start + 1
-            while end < len(lines) and (lines[end].startswith((" ", "-", "#")) or not lines[end]):
-                end += 1
+            while end < len(lines):
+                line = lines[end]
+                if line.startswith((" ", "-", "#")) or not line or line.startswith("object:"):
+                    end += 1
+                    continue
+                break
             lines = lines[:start] + lines[end:]
             text = "\n".join(lines) + "\n"
     insertion = next(
