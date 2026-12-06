@@ -8,6 +8,8 @@ import click
 import typer
 
 from beastforge import __version__
+from beastforge.cli import catalog as catalog_cli
+from beastforge.cli import objects as objects_cli
 from beastforge.cli.character import character_app
 from beastforge.cli.common import GlobalState, emit_error
 from beastforge.cli.library import list_command
@@ -79,6 +81,8 @@ app.command("validate", context_settings=HELP_CONTEXT)(validate_command)
 app.command("showroom", context_settings=HELP_CONTEXT)(showroom_command)
 app.command("view", context_settings=HELP_CONTEXT)(view_command)
 app.add_typer(character_app, name="character")
+objects_cli.register(app)
+catalog_cli.register(app)
 app.command("version", context_settings=HELP_CONTEXT)(version_command)
 app.command("about", context_settings=HELP_CONTEXT)(about_command)
 
@@ -89,7 +93,9 @@ def main() -> None:
     json_mode = "--json" in argv
     debug = "--debug" in argv or "--trace" in argv
     try:
-        app(standalone_mode=False)
+        result = app(standalone_mode=False)
+        if isinstance(result, int) and result != 0:
+            raise SystemExit(result)
     except click.exceptions.Exit as exc:
         raise SystemExit(exc.exit_code) from None
     except click.exceptions.UsageError as exc:

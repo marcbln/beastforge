@@ -42,3 +42,4 @@ spec. Link related ADRs and backlog notes instead of copying them.
 | [003](003-closed-part-library/spec.md) | Closed Part Library | Implemented |
 | [004](004-character-studio/spec.md) | Character Studio | Implemented |
 | [005](005-prop-boxes/spec.md) | Prop boxes and static props | Implemented |
+| [006](006-composable-object-library/spec.md) | Composable Object Library | Implemented |

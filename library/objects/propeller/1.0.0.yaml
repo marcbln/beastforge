@@ -1,0 +1,49 @@
+meta:
+  name: propeller
+  description: "A three-bladed drone propeller with the origin at the hub; a parent declares spin about its local axis."
+  category: prop
+  tags: [prop, propeller, rotor, drone, component]
+  author: beastforge
+  tested_with: "0.6.0"
+  version: "1.0.0"
+
+object:
+  origin: [0.0, 0.0, 0.0]
+  bounds: auto
+  subobjects:
+    - hub
+    - blade-a
+    - blade-b
+    - blade-c
+
+params: []
+
+budgets: {vertices: 2000, bones: 8, triangles: 4000, max_clip_ticks: 600}
+
+skeleton:
+  root: root
+  bones:
+    - {name: root, parent: null,
+       rest: {translation: [0, 0, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+  chains: []
+
+surfaces: []
+
+boxes:
+  - {name: hub, bone: root, center: [0.0, 0.0, 0.0], size: [0.12, 0.06, 0.12], material: steel}
+  - {name: blade-a, bone: root, center: [0.22, 0.0, 0.0], size: [0.36, 0.02, 0.10], rotation: [0, 0, 0], material: steel}
+  - {name: blade-b, bone: root, center: [-0.11, 0.0, 0.190526], size: [0.36, 0.02, 0.10], rotation: [0, 120, 0], material: steel}
+  - {name: blade-c, bone: root, center: [-0.11, 0.0, -0.190526], size: [0.36, 0.02, 0.10], rotation: [0, 240, 0], material: steel}
+
+materials:
+  - {name: steel, texture: brushed-aluminum, params: {seed: 23, grain: 14}, size: 128x128, metallic: 0.9, roughness: 0.28}
+
+clips: []
+
+sockets:
+  - {name: hub, bone: root, offset: [0.0, 0.0, 0.0]}
+
+volumes:
+  - {name: propeller-hull, role: hit, center: [0.0, 0.0, 0.0], extents: [0.4, 0.03, 0.4]}
+
+phases: []

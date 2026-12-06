@@ -49,10 +49,10 @@ def _hover_manifest() -> dict:
     return manifest_json(manifest)
 
 
-def test_manifest_1_2_validates_and_publishes_parts() -> None:
+def test_manifest_1_3_validates_and_publishes_parts() -> None:
     payload = _hover_manifest()
     jsonschema.validate(payload, json.loads(SCHEMA.read_text(encoding="utf-8")))
-    assert payload["schemaVersion"] == "1.2"
+    assert payload["schemaVersion"] == "1.3"
     assert payload["parts"] and payload["parts"][0]["presetSha256"]
     baseline = [clip for clip in payload["clips"] if clip["name"] == "baseline"]
     assert baseline and baseline[0]["generator"] == "baseline"
@@ -78,18 +78,30 @@ def test_a_1_1_payload_remains_valid(rendered) -> None:
     assert rendered.manifest is not None
     payload = manifest_json(rendered.manifest)
     payload["schemaVersion"] = "1.1"
-    payload.pop("environment", None)
+    for key in ("environment", "object", "instances", "motionChannels"):
+        payload.pop(key, None)
     jsonschema.validate(payload, json.loads(SCHEMA.read_text(encoding="utf-8")))
     compatible = read_manifest_compatible(payload)
     assert compatible["schemaVersion"] == "1.1"
+
+
+def test_a_1_2_payload_remains_valid(rendered) -> None:
+    assert rendered.manifest is not None
+    payload = manifest_json(rendered.manifest)
+    payload["schemaVersion"] = "1.2"
+    for key in ("object", "instances", "motionChannels"):
+        payload.pop(key, None)
+    jsonschema.validate(payload, json.loads(SCHEMA.read_text(encoding="utf-8")))
+    compatible = read_manifest_compatible(payload)
+    assert compatible["schemaVersion"] == "1.2"
 
 
 def test_a_1_0_payload_remains_valid(rendered) -> None:
     assert rendered.manifest is not None
     payload = manifest_json(rendered.manifest)
     payload["schemaVersion"] = "1.0"
-    payload.pop("parts", None)
-    payload.pop("environment", None)
+    for key in ("parts", "environment", "object", "instances", "motionChannels"):
+        payload.pop(key, None)
     for clip in payload["clips"]:
         clip.pop("source", None)
     jsonschema.validate(payload, json.loads(SCHEMA.read_text(encoding="utf-8")))

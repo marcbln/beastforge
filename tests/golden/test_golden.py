@@ -10,6 +10,7 @@ from beastforge.render import render
 from tests.conftest import ROOT
 
 GOLDEN = ROOT / "tests/golden/library.sha256"
+CATALOG_GOLDEN = ROOT / "tests/golden/catalog.sha256"
 
 
 def _expected() -> dict[str, tuple[str, str]]:
@@ -36,3 +37,9 @@ def test_library_hashes_match_goldens(settings, tmp_path) -> None:
         assert outcome.manifest_text is not None
         assert hashlib.sha256(outcome.glb).hexdigest() == glb_hash, name
         assert hashlib.sha256(outcome.manifest_text.encode()).hexdigest() == manifest_hash, name
+
+
+def test_catalog_hash_matches_golden() -> None:
+    catalog = ROOT / "library/catalog.json"
+    expected = CATALOG_GOLDEN.read_text().strip()
+    assert hashlib.sha256(catalog.read_bytes()).hexdigest() == expected

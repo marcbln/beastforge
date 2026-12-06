@@ -20,22 +20,26 @@ def check_parts(
 
 
 def check_geometry_present(recipe: Recipe, *, recipe_label: str) -> list[ValidationFinding]:
-    """Require at least one authored surface, part instance, or box primitive."""
-    if recipe.surfaces or recipe.parts or recipe.boxes:
+    """Require at least one authored surface, part instance, box, or instance."""
+    if recipe.surfaces or recipe.parts or recipe.boxes or recipe.instances:
         return []
     return [
         finding(
             "recipe-empty-geometry",
-            "Recipe declares no surfaces, parts, or boxes.",
+            "Recipe declares no surfaces, parts, boxes, or instances.",
             recipe=recipe_label,
             path="surfaces",
-            expected="at least one surface, part instance, or box primitive",
+            expected="at least one surface, part instance, box, or spatial instance",
             actual={
                 "surfaces": len(recipe.surfaces),
                 "parts": len(recipe.parts),
                 "boxes": len(recipe.boxes),
+                "instances": len(recipe.instances),
             },
-            remedy="Add a surfaces[] entry, a parts[] entry, or a boxes[] entry.",
+            remedy=(
+                "Add a surfaces[] entry, a parts[] entry, a boxes[] entry, or an "
+                "instances[] entry."
+            ),
         )
     ]
 

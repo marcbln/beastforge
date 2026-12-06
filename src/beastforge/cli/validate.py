@@ -11,6 +11,9 @@ from beastforge.validation.runner import validate_library, validate_recipe
 def validate_command(
     ctx: typer.Context,
     recipe: str | None = typer.Argument(None, help="Library name or explicit recipe path."),
+    strict: bool = typer.Option(
+        False, "--strict", help="Promote object-interface-undeclared to an error."
+    ),
     json_output: bool = typer.Option(False, "--json", help="Machine-readable output."),
     quiet: bool = typer.Option(False, "-q", "--quiet", help="Suppress diagnostics."),
     verbose: bool = typer.Option(False, "-v", "--verbose", help="Extra diagnostics."),
@@ -42,7 +45,9 @@ def validate_command(
     )
     settings = settings_for(state)
     outcome = (
-        validate_recipe(recipe, settings) if recipe is not None else validate_library(settings)
+        validate_recipe(recipe, settings, strict=strict)
+        if recipe is not None
+        else validate_library(settings, strict=strict)
     )
     if state.json_output:
         emit_json(outcome.to_json())

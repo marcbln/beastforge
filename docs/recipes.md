@@ -407,6 +407,51 @@ phases:
 - Phases are required for `category: boss`; thresholds are strictly inside
   `(0, 1)`. Other categories may declare them.
 
+## Composable objects
+
+An optional `object:` block declares the object interface. `origin` is the pivot
+for placement and motion; `bounds` is `auto` or `{min, max}`; `subobjects[]` is
+the authored, ordered primitive list and must equal the built order
+(`surfaces[]`, then resolved `parts[]`, then `boxes[]`).
+
+```yaml
+object:
+  origin: [0.0, 0.25, 0.0]
+  bounds: auto
+  subobjects: [bed, side-left, side-right]
+```
+
+`instances[]` places whole referenced objects. A pin is exact
+(`name@MAJOR.MINOR.PATCH`); no ranges or `latest`.
+
+```yaml
+instances:
+  - name: wheel-front-left
+    object: "wheel@1.0.0"
+    attach: {mode: socket, socket: axle-front-left}
+    transform: {translation: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1]}
+    overrides: {tyre-radius: 0.34}
+    motion:
+      - {name: roll, mode: spin, axis: [1, 0, 0], default_rate: 180.0, phase: 0.0}
+```
+
+Attachment modes:
+
+| Mode | Meaning | Requires | Forbids |
+|------|---------|----------|---------|
+| `world` | fixed to the parent as a whole | — | `socket`, `bone` |
+| `socket` | follows a declared socket | `socket` | `bone` |
+| `bone` | rigidly follows a declared bone | `bone` | `socket` |
+
+Motion modes are `spin` (unbounded), `yaw` (bounded `[-180, 180]`) and
+`oscillate` (`amplitude` degrees, `default_rate` Hz). Evaluation is
+`angle(t)` on global time; the GLB has no track. Overrides may only reach
+declared child `params[]`; type and range are checked.
+
+A spatial child keeps its own root, skeleton, materials and sub-objects and is
+never merged into the parent mesh. Its clips and events are never contributed to
+the parent manifest.
+
 ## Determinism rules
 
 Only declared params, the recipe document, the tool version, and the texforge

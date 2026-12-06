@@ -5,7 +5,14 @@
   "description": "Canonical index of every loadable library recipe, consumed by the WebGL viewer in both local and static-export modes. Entries are sorted by name, categories are in canonical order, and all URLs are relative to this document. See contracts/catalog.md.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "toolVersion", "generatedBy", "categories", "creatures", "warnings"],
+  "required": [
+    "schemaVersion",
+    "toolVersion",
+    "generatedBy",
+    "categories",
+    "creatures",
+    "warnings"
+  ],
   "properties": {
     "schemaVersion": {
       "type": "string",
@@ -24,22 +31,35 @@
       "type": "array",
       "uniqueItems": true,
       "description": "Categories present in creatures, in the canonical order boss, quadruped, swarm, other.",
-      "items": { "$ref": "#/$defs/category" }
+      "items": {
+        "$ref": "#/$defs/category"
+      }
     },
     "creatures": {
       "type": "array",
       "description": "One entry per loadable recipe, sorted by name. Names are unique.",
-      "items": { "$ref": "#/$defs/entry" }
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
     },
     "warnings": {
       "type": "array",
       "description": "Non-fatal scan problems, sorted by path. May be empty.",
-      "items": { "$ref": "#/$defs/warning" }
+      "items": {
+        "$ref": "#/$defs/warning"
+      }
     }
   },
   "$defs": {
     "category": {
-      "enum": ["boss", "fighter", "quadruped", "swarm", "prop", "other"]
+      "enum": [
+        "boss",
+        "fighter",
+        "quadruped",
+        "swarm",
+        "prop",
+        "other"
+      ]
     },
     "entry": {
       "type": "object",
@@ -61,19 +81,29 @@
           "type": "string",
           "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$"
         },
-        "category": { "$ref": "#/$defs/category" },
+        "category": {
+          "$ref": "#/$defs/category"
+        },
         "description": {
           "type": "string",
           "minLength": 1
         },
         "medium": {
-          "enum": ["land", "water", "air", "space"],
+          "enum": [
+            "land",
+            "water",
+            "air",
+            "space"
+          ],
           "description": "Recipe locomotion medium; the viewer draws a shadow-catching ground grid only for land creatures."
         },
         "tags": {
           "type": "array",
           "description": "Recipe declaration order; duplicates are preserved if a recipe declares them.",
-          "items": { "type": "string", "minLength": 1 }
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
         "recipeVersion": {
           "type": "string",
@@ -97,13 +127,29 @@
           "type": "string",
           "pattern": "^creatures/[^/]+/[0-9a-f]{64}/[^/]+\\.manifest\\.json$",
           "description": "Catalog-relative path to the sidecar manifest."
+        },
+        "currentVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Highest recipe version for this name."
+        },
+        "versions": {
+          "type": "array",
+          "description": "Every recipe version for this name, ascending numeric semver.",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+          }
         }
       }
     },
     "warning": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["path", "message"],
+      "required": [
+        "path",
+        "message"
+      ],
       "properties": {
         "path": {
           "type": "string",

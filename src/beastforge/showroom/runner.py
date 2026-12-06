@@ -11,6 +11,7 @@ from typing import Any
 from beastforge import __version__
 from beastforge.config import Settings, find_library_root, find_texforge_library
 from beastforge.library import (
+    is_versioned_object,
     project_relative,
     resolve_recipe_path,
     scan_with_warnings,
@@ -24,6 +25,8 @@ from beastforge.model.manifest import (
     ShowroomReport,
     ShowroomTolerance,
 )
+from beastforge.objects.registry import ObjectRegistry
+from beastforge.objects.resolve import resolve_instances
 from beastforge.parts.registry import PresetRegistry
 from beastforge.parts.resolve import resolve_parts
 from beastforge.pipeline import prepare
@@ -36,6 +39,7 @@ from beastforge.showroom.raster import (
     FRAME_SIZE,
     VIEWS,
     RenderScene,
+    compose_preview_scene,
     encode_png,
     pose_extreme_bend,
     render_frame,
@@ -77,10 +81,11 @@ def _render_creature(
     path = resolve_recipe_path(source, settings, cwd=cwd)
     label = project_relative(path, cwd=cwd)
     recipe, document = load_recipe(path, recipe_label=label)
-    registry = PresetRegistry.from_library_root(
-        find_library_root(settings, cwd=cwd), cwd=cwd
-    )
+    library_root = find_library_root(settings, cwd=cwd)
+    registry = PresetRegistry.from_library_root(library_root, cwd=cwd)
     resolution = resolve_parts(recipe, registry, recipe_label=label)
+    object_registry = ObjectRegistry.from_library_root(library_root, cwd=cwd)
+    object_documents = object_registry.documents_for(recipe.instances)
     built = prepare(
         recipe,
         document=document,
@@ -88,19 +93,45 @@ def _render_creature(
         overrides={},
         tool_version=__version__,
         resolved_parts=resolution.parts,
+        object_documents=object_documents,
+    )
+    instance_resolution = resolve_instances(
+        recipe,
+        object_registry=object_registry,
+        preset_registry=registry,
+        parent_skeleton=built.skeleton,
+        recipe_label=label,
+        tool_version=__version__,
     )
     findings = list(resolution.findings)
+    findings.extend(instance_resolution.findings)
+    low = (
+        [float(value) for value in built.mesh.bounds_min]
+        if built.mesh.vertex_count
+        else [0.0, 0.0, 0.0]
+    )
+    high = (
+        [float(value) for value in built.mesh.bounds_max]
+        if built.mesh.vertex_count
+        else [0.0, 0.0, 0.0]
+    )
+    for node in instance_resolution.instances:
+        for index in range(3):
+            low[index] = min(low[index], node.bounds_min[index])
+            high[index] = max(high[index], node.bounds_max[index])
     findings.extend(
         run_gate(
             built.recipe,
             recipe_label=label,
-            file_stem=path.stem,
+            file_stem=None if is_versioned_object(path, library_root) else path.stem,
             document=document,
             settings=settings,
             skeleton=built.skeleton,
             mesh=built.mesh,
             texforge_root=texforge_root,
             resolved_parts=resolution.parts,
+            instance_findings=instance_resolution.findings,
+            world_bounds=(low, high),
         )
     )
     errors = error_findings(findings)
@@ -116,12 +147,26 @@ def _render_creature(
                 library.render_material(material, staging_dir=scratch)
                 for material in recipe.materials
             ]
+
+            def assign(nodes) -> None:
+                for node in nodes:
+                    node.textures = [
+                        library.render_material(material, staging_dir=scratch)
+                        for material in node.built.recipe.materials
+                    ]
+                    assign(node.children)
+
+            assign(instance_resolution.instances)
         finally:
             import shutil
 
             shutil.rmtree(scratch, ignore_errors=True)
+    built.textures = textures
 
-    scene = RenderScene.build(mesh=built.mesh, recipe=recipe, textures=textures)
+    preview_mesh, material_source, scene_textures = compose_preview_scene(
+        recipe, built, instance_resolution.instances, t=0.0
+    )
+    scene = RenderScene.build(mesh=preview_mesh, recipe=material_source, textures=scene_textures)
     frames: dict[str, tuple[str, str, bytes]] = {}
     frame_dir = current_dir / "frames"
     frame_dir.mkdir(parents=True, exist_ok=True)
@@ -131,17 +176,32 @@ def _render_creature(
         name = frame_filename(view.name, "rest")
         (frame_dir / name).write_bytes(payload)
         frames[name] = (view.name, "rest", payload)
-    extreme_positions = pose_extreme_bend(recipe, built.skeleton, built.mesh)
     front = VIEWS[0]
-    rgba = render_frame(
-        scene,
-        __import__("numpy").asarray(front.direction, dtype=float),
-        positions=extreme_positions,
-    )
-    payload = encode_png(rgba)
-    name = frame_filename(front.name, "extreme-bend")
-    (frame_dir / name).write_bytes(payload)
-    frames[name] = (front.name, "extreme-bend", payload)
+    if instance_resolution.instances:
+        motion_mesh, motion_source, motion_textures = compose_preview_scene(
+            recipe, built, instance_resolution.instances, t=1.0
+        )
+        motion_scene = RenderScene.build(
+            mesh=motion_mesh, recipe=motion_source, textures=motion_textures
+        )
+        rgba = render_frame(
+            motion_scene, __import__("numpy").asarray(front.direction, dtype=float)
+        )
+        payload = encode_png(rgba)
+        name = frame_filename(front.name, "motion")
+        (frame_dir / name).write_bytes(payload)
+        frames[name] = (front.name, "motion", payload)
+    else:
+        extreme_positions = pose_extreme_bend(recipe, built.skeleton, built.mesh)
+        rgba = render_frame(
+            scene,
+            __import__("numpy").asarray(front.direction, dtype=float),
+            positions=extreme_positions,
+        )
+        payload = encode_png(rgba)
+        name = frame_filename(front.name, "extreme-bend")
+        (frame_dir / name).write_bytes(payload)
+        frames[name] = (front.name, "extreme-bend", payload)
     structural = build_structural(recipe, built.skeleton, built.mesh, built.clips)
     return recipe.meta.name, frames, structural, recipe
 

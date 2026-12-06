@@ -8,6 +8,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Composable object library (006).** Objects can be composed from versioned
+  library objects. An optional `object:` block declares `origin`, `up`,
+  `forward`, `unit`, `bounds` and the ordered `subobjects[]` primitive list;
+  `instances[]` places whole objects with exact `name@MAJOR.MINOR.PATCH` pins,
+  `world`/`socket`/`bone` attachment, a rest transform, declared-param
+  overrides and motion channels. Spatial children keep their own root, skeleton,
+  mesh and materials, are emitted as namespaced GLB node subtrees, and never
+  contribute clips or events. Manifest 1.3 adds optional `object`, `instances`
+  and `motionChannels`; 1.0–1.2 payloads remain readable.
+- **Versioned objects and catalog.** `library/objects/<name>/<version>.yaml`
+  stores immutable versions. `beastforge objects list|show|package|adopt|withdraw`
+  and `beastforge catalog build|verify` manage discovery, packaging, migration
+  and retirement. `library/catalog.json` records each version's
+  `sha256(model.glb)` fingerprint, interface, supersession and release paths.
+  Legacy recipes warn (`object-interface-undeclared`) until adopted;
+  `validate --strict` promotes that warning to an error.
+- **Deterministic packages.** `objects package` writes `recipe.yaml`,
+  `model.glb`, `manifest.json`, `thumbnail.png`, `LICENCE` and
+  `provenance.json` plus a `ZIP_STORED` archive with sorted entries, fixed
+  `(1980, 1, 1, 0, 0, 0)` timestamps and mode `0644`. Two builds are byte
+  identical.
+- **Motion channels.** `instances[].motion[]` compiles to a global-time control
+  channel (`spin`, `yaw`, `oscillate`) in the manifest. The GLB carries no track;
+  the viewer and showroom animate at the default rate and a runtime can override
+  it without re-baking. `viewer/static/lib/motion.js` mirrors the Python
+  evaluator and is covered by shared vectors.
 - **Extruded solids.** A new `mode: extrude` / `kind: extruded-solid` surface
   builds a closed solid from a 2D outline and a depth. An outline is either
   `outline.points` (metres, closed implicitly, optional Catmull-Rom smoothing)
@@ -60,6 +86,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   YouTube-like palette with pill buttons and chips.
 
 ### Fixed
+- **Gallery hover previews.** Hovering a card no longer paints that animated
+  model into thumbnails that finish loading while the pointer is over the
+  gallery. Hover previews render in their own scene, camera, ground, and light,
+  so they can neither leak into one-shot card frames nor inherit another card's
+  framing.
 - **`alien-egg` category.** The nursery pod is a swept organic asset without
   closed boxes, so it now lives in `library/other/` with `category: other`
   instead of failing the closed-box prop contract in `library/props/`.

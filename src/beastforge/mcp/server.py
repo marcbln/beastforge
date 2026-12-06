@@ -29,6 +29,8 @@ from beastforge.config import (
     resolve_settings,
 )
 from beastforge.model.errors import BeastforgeError
+from beastforge.objects.catalog import load_catalog
+from beastforge.objects.registry import ObjectRegistry
 from beastforge.render import render
 
 PROTOCOL_VERSION = "2024-11-05"
@@ -179,6 +181,29 @@ TOOLS: dict[str, dict[str, Any]] = {
             "required": ["name"],
             "additionalProperties": False,
         },
+    },
+    "objects_list": {
+        "description": "List every versioned and legacy object in the library (read-only).",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    "objects_show": {
+        "description": (
+            "Return one object's declared interface, sockets, instances and versions "
+            "without building or writing anything."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"},
+                "version": {"type": "string"},
+            },
+            "required": ["name"],
+            "additionalProperties": False,
+        },
+    },
+    "catalog_list": {
+        "description": "Return the committed object catalog (read-only, no rebuild).",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
 }
 
@@ -347,6 +372,71 @@ def _delete(arguments: dict[str, Any]) -> dict[str, Any]:
     return {"deleted": [str(path) for path in removed]}
 
 
+def _objects_list(arguments: dict[str, Any]) -> dict[str, Any]:
+    registry = ObjectRegistry.from_library_root(_library_root())
+    return {
+        "objects": [document.to_json() for document in registry.all_objects()],
+        "warnings": [warning.to_json() for warning in registry.warnings],
+    }
+
+
+def _objects_show(arguments: dict[str, Any]) -> dict[str, Any]:
+    registry = ObjectRegistry.from_library_root(_library_root())
+    name = str(arguments["name"])
+    version = arguments.get("version")
+    if version is None:
+        versions = registry.versions(name)
+        if not versions:
+            raise BeastforgeError(
+                "object-not-found",
+                f"No object named {name!r} exists in the library.",
+                location={"path": f"objects/{name}"},
+                remedy="Run objects_list to see available objects.",
+                exit_code=4,
+            )
+        version = versions[-1]
+    document = registry.get(name, str(version))
+    if document is None:
+        raise BeastforgeError(
+            "object-version-not-found",
+            f"Object {name!r} has no version {version!r}.",
+            location={"path": f"objects/{name}/{version}.yaml"},
+            expected=registry.versions(name),
+            actual=version,
+            remedy="Pin an available version.",
+            exit_code=4,
+        )
+    interface = document.recipe.object
+    return {
+        "name": document.name,
+        "version": document.version,
+        "declared": document.declared,
+        "path": document.path,
+        "interface": interface.model_dump(mode="json") if interface is not None else None,
+        "sockets": [
+            {"name": socket.name, "target": socket.bone, "offset": list(socket.offset)}
+            for socket in document.recipe.sockets
+        ],
+        "instances": [
+            {
+                "name": instance.name,
+                "object": instance.object,
+                "mode": instance.attach.mode,
+                "motion": [motion.name for motion in instance.motion],
+            }
+            for instance in document.recipe.instances
+        ],
+        "versions": registry.versions(document.name),
+    }
+
+
+def _catalog_list(arguments: dict[str, Any]) -> dict[str, Any]:
+    path = _library_root() / "catalog.json"
+    if not path.is_file():
+        return {"schemaVersion": "1.0", "objects": [], "warnings": []}
+    return load_catalog(path)
+
+
 HANDLERS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
     "character_schema": _schema,
     "character_bases": _bases,
@@ -357,6 +447,9 @@ HANDLERS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
     "character_preview": _preview,
     "character_export": _export,
     "character_delete": _delete,
+    "objects_list": _objects_list,
+    "objects_show": _objects_show,
+    "catalog_list": _catalog_list,
 }
 
 

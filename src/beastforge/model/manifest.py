@@ -162,6 +162,89 @@ class ManifestBudgets(Strict):
     triangles: int
 
 
+class ManifestSubObject(Strict):
+    """One published primitive of an object or instance."""
+
+    id: str
+    primitive: int
+
+
+class ManifestObject(Strict):
+    """The built object interface (manifest 1.3, additive)."""
+
+    origin: list[float]
+    up: Literal["Y"] = "Y"
+    forward: Literal["-Z"] = "-Z"
+    unit: Literal["m"] = "m"
+    bounds: Bounds
+    subobjects: list[ManifestSubObject]
+
+
+class ManifestAttachment(Strict):
+    """The resolved attachment of one spatial child."""
+
+    mode: Literal["world", "socket", "bone"]
+    socket: str | None = None
+    bone: str | None = None
+
+
+class ManifestInstanceTransform(Strict):
+    """The rest transform of one spatial child."""
+
+    translation: list[float]
+    rotation: list[float]
+    scale: list[float]
+
+
+class ManifestInstanceMotion(Strict):
+    """The per-instance view of one motion channel."""
+
+    address: str
+    kind: Literal["spin", "yaw", "oscillate"]
+    axis: list[float]
+    defaultRate: float
+    phase: float = 0.0
+
+
+class ManifestInstance(Strict):
+    """One spatial child subtree in the parent manifest."""
+
+    path: str
+    object: str
+    version: str
+    fingerprint: str
+    attach: ManifestAttachment
+    transform: ManifestInstanceTransform
+    bounds: Bounds
+    subobjects: list[ManifestSubObject]
+    sockets: list[ManifestSocket] = Field(default_factory=list)
+    motion: list[ManifestInstanceMotion] = Field(default_factory=list)
+    instances: list[ManifestInstance] = Field(default_factory=list)
+
+
+class ManifestMotionRange(Strict):
+    min: float
+    max: float
+
+
+class ManifestMotionChannel(Strict):
+    """One named control channel evaluated on global time."""
+
+    address: str
+    name: str
+    node: str
+    kind: Literal["spin", "yaw", "oscillate"]
+    mode: Literal["rotation"] = "rotation"
+    axis: list[float]
+    unbounded: bool
+    range: ManifestMotionRange | None = None
+    default: float = 0.0
+    defaultRate: float
+    phase: float = 0.0
+    units: Literal["deg"] = "deg"
+    timebase: Literal["global"] = "global"
+
+
 class Manifest(Strict):
     """The shipped sidecar gameplay contract (ADR 261114-1)."""
 
@@ -186,6 +269,9 @@ class Manifest(Strict):
     materials: list[ManifestMaterial]
     playback: Playback
     budgets: ManifestBudgets
+    object: ManifestObject | None = None
+    instances: list[ManifestInstance] = Field(default_factory=list)
+    motionChannels: list[ManifestMotionChannel] = Field(default_factory=list)
 
 
 class ReportFile(Strict):
@@ -245,7 +331,7 @@ class GenerationReport(Strict):
 
 class ShowroomFrame(Strict):
     view: Literal["front", "three-quarter", "side", "rear"]
-    pose: Literal["rest", "extreme-bend"]
+    pose: Literal["rest", "extreme-bend", "motion"]
     path: str
     sha256: str
 
@@ -326,6 +412,9 @@ class ShowroomReport(Strict):
 
 class ManifestVersionError(ValueError):
     """Raised when a manifest cannot be read by this consumer."""
+
+
+ManifestInstance.model_rebuild()
 
 
 REQUIRED_MANIFEST_FIELDS: tuple[str, ...] = (

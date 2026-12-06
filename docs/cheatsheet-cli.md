@@ -256,6 +256,44 @@ beastforge showroom --sheet docs/roster.png   # labelled contact sheet` |
 | Serve on a fixed port | `beastforge character studio --port {{port}}` |
 | Use a custom cache | `beastforge character studio --cache-dir {{dir}}` |
 
+## objects
+
+```bash
+# List every object version (versioned and legacy)
+beastforge objects list
+beastforge objects list --category prop --json
+beastforge objects list --tag crate --tag wood
+
+# Show the interface, sockets, sub-objects, instances and motion
+beastforge objects show cart
+beastforge objects show wheel@1.0.0 --json
+
+# Build a deterministic package tree and archive
+beastforge objects package wooden-crate@1.1.0 -o dist/packages
+beastforge objects package cart@1.0.0 --dry-run --json
+
+# Draft an object block for a legacy recipe
+beastforge objects adopt riot-rod --dry-run
+beastforge objects adopt riot-rod
+
+# Retire an unreferenced version
+beastforge objects withdraw wheel@0.9.0 --dry-run
+```
+
+## catalog
+
+```bash
+# Rebuild and commit library/catalog.json (and write packages)
+beastforge catalog build
+
+# Compare in memory, write nothing, exit 3 on drift
+beastforge catalog build --check
+
+# CI gate: rebuild every entry and report fingerprint drift
+beastforge catalog verify
+beastforge catalog verify wooden-crate@1.1.0 --json
+```
+
 ## beastforge-mcp
 
 > Run the MCP stdio server for the character studio.

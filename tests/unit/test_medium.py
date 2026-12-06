@@ -58,7 +58,7 @@ def test_water_creature_publishes_a_buoyant_environment() -> None:
         parts=resolution.parts,
     )
     payload = manifest_json(manifest)
-    assert payload["schemaVersion"] == "1.2"
+    assert payload["schemaVersion"] == "1.3"
     assert payload["environment"] == {
         "medium": "water",
         "gravity": [0.0, -2.0, 0.0],

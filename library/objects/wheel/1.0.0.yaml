@@ -1,0 +1,74 @@
+meta:
+  name: wheel
+  description: "A spoked cart wheel: a hub, four spokes and a segmented tyre, with the origin at the axle centre so spin rotates it about the axle."
+  category: prop
+  tags: [prop, wheel, cart, vehicle, component]
+  author: beastforge
+  tested_with: "0.6.0"
+  version: "1.0.0"
+
+object:
+  origin: [0.0, 0.0, 0.0]
+  bounds: auto
+  subobjects:
+    - hub
+    - hub-cap
+    - spoke-up
+    - spoke-down
+    - spoke-front
+    - spoke-back
+    - tyre-0
+    - tyre-45
+    - tyre-90
+    - tyre-135
+    - tyre-180
+    - tyre-225
+    - tyre-270
+    - tyre-315
+
+params:
+  - {name: tyre-radius, type: float, default: 0.3, min: 0.15, max: 0.6, unit: m, description: "Distance from the axle to the tyre tread."}
+  - {name: spokes, type: int, default: 4, min: 2, max: 12, unit: count, description: "Number of spokes drawn from hub to tyre."}
+
+budgets: {vertices: 4000, bones: 8, triangles: 8000, max_clip_ticks: 600}
+
+skeleton:
+  root: root
+  bones:
+    - {name: root, parent: null,
+       rest: {translation: [0, 0, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+  chains: []
+
+surfaces: []
+
+# The axle runs along X, so the wheel lies in the YZ plane and spin uses axis
+# [1, 0, 0]. Every piece is a separate box primitive.
+boxes:
+  - {name: hub, bone: root, center: [0.0, 0.0, 0.0], size: [0.16, 0.16, 0.16], material: steel}
+  - {name: hub-cap, bone: root, center: [0.10, 0.0, 0.0], size: [0.04, 0.10, 0.10], material: steel}
+  - {name: spoke-up, bone: root, center: [0.0, 0.16, 0.0], size: [0.05, 0.26, 0.035], material: wood}
+  - {name: spoke-down, bone: root, center: [0.0, -0.16, 0.0], size: [0.05, 0.26, 0.035], material: wood}
+  - {name: spoke-front, bone: root, center: [0.0, 0.0, -0.16], size: [0.05, 0.035, 0.26], material: wood}
+  - {name: spoke-back, bone: root, center: [0.0, 0.0, 0.16], size: [0.05, 0.035, 0.26], material: wood}
+  - {name: tyre-0, bone: root, center: [0.0, 0.30, 0.0], size: [0.12, 0.08, 0.18], rotation: [0, 0, 0], material: wood}
+  - {name: tyre-45, bone: root, center: [0.0, 0.212132, 0.212132], size: [0.12, 0.08, 0.18], rotation: [45, 0, 0], material: wood}
+  - {name: tyre-90, bone: root, center: [0.0, 0.0, 0.30], size: [0.12, 0.08, 0.18], rotation: [90, 0, 0], material: wood}
+  - {name: tyre-135, bone: root, center: [0.0, -0.212132, 0.212132], size: [0.12, 0.08, 0.18], rotation: [135, 0, 0], material: wood}
+  - {name: tyre-180, bone: root, center: [0.0, -0.30, 0.0], size: [0.12, 0.08, 0.18], rotation: [180, 0, 0], material: wood}
+  - {name: tyre-225, bone: root, center: [0.0, -0.212132, -0.212132], size: [0.12, 0.08, 0.18], rotation: [225, 0, 0], material: wood}
+  - {name: tyre-270, bone: root, center: [0.0, 0.0, -0.30], size: [0.12, 0.08, 0.18], rotation: [270, 0, 0], material: wood}
+  - {name: tyre-315, bone: root, center: [0.0, 0.212132, -0.212132], size: [0.12, 0.08, 0.18], rotation: [315, 0, 0], material: wood}
+
+materials:
+  - {name: wood, texture: weathered-wood, params: {seed: 41, grain: 7, warp: 0.1}, size: 256x256, metallic: 0.0, roughness: 0.86}
+  - {name: steel, texture: brushed-steel, params: {seed: 9, grain: 20}, size: 128x128, metallic: 0.85, roughness: 0.34}
+
+clips: []
+
+sockets:
+  - {name: axle, bone: root, offset: [0.0, 0.0, 0.0]}
+
+volumes:
+  - {name: wheel-hull, role: hit, center: [0.0, 0.0, 0.0], extents: [0.09, 0.36, 0.36]}
+
+phases: []

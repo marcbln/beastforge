@@ -205,6 +205,30 @@ The showroom renders fixed-camera turntable frames plus an extreme-bend pose,
 compares them under a documented perceptual tolerance, and emits a structural
 summary. A visual change is accepted only by an explicit `--accept`.
 
+## Compose and publish objects
+
+```bash
+# Validate and render a composed object
+beastforge validate cart
+beastforge render cart -o /tmp/objects
+
+# Inspect the interface and the spatial children
+beastforge objects show cart --json
+beastforge objects list --status active
+
+# Publish the catalog and a package
+beastforge catalog build
+beastforge catalog verify
+beastforge objects package wooden-crate@1.1.0 -o /tmp/packages
+```
+
+Use `instances[]` for whole objects that keep their own root, mesh and skin; use
+`parts[]` for presets that deform with the parent. A child is never merged and
+never contributes clips or events. `instances[].motion[]` is a global-time control
+channel in manifest 1.3, not baked animation. Legacy recipes warn
+(`object-interface-undeclared`) until `objects adopt NAME` is reviewed and
+committed; `validate --strict` promotes that warning to an error.
+
 ## Contribute
 
 - Add a recipe under `library/<category>/<name>.yaml`.

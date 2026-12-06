@@ -7,11 +7,20 @@ from pathlib import Path
 
 from beastforge import __version__
 from beastforge.config import Settings, find_library_root, find_texforge_library
-from beastforge.library import library_paths, project_relative, resolve_recipe_path
+from beastforge.library import (
+    is_versioned_object,
+    library_paths,
+    project_relative,
+    resolve_recipe_path,
+)
+from beastforge.model.errors import BeastforgeError
 from beastforge.model.findings import ValidationFinding
 from beastforge.model.loader import RecipeParseError, load_recipe
+from beastforge.objects.registry import ObjectRegistry
+from beastforge.objects.resolve import resolve_instances
 from beastforge.parts.registry import PresetRegistry
 from beastforge.parts.resolve import resolve_parts
+from beastforge.rig.skeleton import build_skeleton
 from beastforge.validation.gate import error_findings, run_gate
 
 
@@ -57,6 +66,7 @@ def _check_one(
     texforge_root: Path | None,
     cwd: Path | None,
     library_root: Path | None = None,
+    strict: bool = False,
 ) -> tuple[list[ValidationFinding], str]:
     label = project_relative(path, cwd=cwd)
     try:
@@ -66,15 +76,36 @@ def _check_one(
     registry = PresetRegistry.from_library_root(library_root, cwd=cwd)
     resolution = resolve_parts(recipe, registry, recipe_label=label)
     findings = list(resolution.findings)
+    if recipe.instances and library_root is not None:
+        try:
+            skeleton = build_skeleton(recipe.skeleton)
+        except BeastforgeError:
+            skeleton = None
+        if skeleton is not None:
+            object_registry = ObjectRegistry.from_library_root(library_root, cwd=cwd)
+            instance_resolution = resolve_instances(
+                recipe,
+                object_registry=object_registry,
+                preset_registry=registry,
+                parent_skeleton=skeleton,
+                recipe_label=label,
+                tool_version=__version__,
+            )
+            findings.extend(instance_resolution.findings)
     findings.extend(
         run_gate(
             recipe,
             recipe_label=label,
-            file_stem=path.stem,
+            file_stem=(
+                None
+                if library_root is not None and is_versioned_object(path, library_root)
+                else path.stem
+            ),
             document=document,
             settings=settings,
             texforge_root=texforge_root,
             resolved_parts=resolution.parts,
+            strict=strict,
         )
     )
     return findings, recipe.meta.name
@@ -85,7 +116,9 @@ def recipe_name_from_path(path: Path) -> str:
     return path.stem
 
 
-def validate_library(settings: Settings, *, cwd: Path | None = None) -> ValidateOutcome:
+def validate_library(
+    settings: Settings, *, cwd: Path | None = None, strict: bool = False
+) -> ValidateOutcome:
     """Validate every recipe in the library."""
     root = find_library_root(settings, cwd=cwd)
     texforge_root = find_texforge_library(settings, library_root=root)
@@ -98,6 +131,7 @@ def validate_library(settings: Settings, *, cwd: Path | None = None) -> Validate
             texforge_root=texforge_root,
             cwd=cwd,
             library_root=root,
+            strict=strict,
         )
         findings.extend(path_findings)
         creatures.append(name)
@@ -110,7 +144,9 @@ def validate_library(settings: Settings, *, cwd: Path | None = None) -> Validate
     )
 
 
-def validate_recipe(source: str, settings: Settings, *, cwd: Path | None = None) -> ValidateOutcome:
+def validate_recipe(
+    source: str, settings: Settings, *, cwd: Path | None = None, strict: bool = False
+) -> ValidateOutcome:
     """Validate one recipe by name or path."""
     path = resolve_recipe_path(source, settings, cwd=cwd)
     root = find_library_root(settings, cwd=cwd)
@@ -121,6 +157,7 @@ def validate_recipe(source: str, settings: Settings, *, cwd: Path | None = None)
         texforge_root=texforge_root,
         cwd=cwd,
         library_root=root,
+        strict=strict,
     )
     valid = not error_findings(findings)
     return ValidateOutcome(

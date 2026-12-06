@@ -1,0 +1,64 @@
+name: Library integrity
+
+on:
+  push:
+    paths:
+      - "library/**"
+      - "src/beastforge/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/library.yml"
+  pull_request:
+    paths:
+      - "library/**"
+      - "src/beastforge/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/library.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: library-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out beastforge
+        uses: actions/checkout@v4
+        with:
+          path: beastforge
+
+      - name: Check out the sibling texforge checkout
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/texforge
+          path: texforge
+          ssh-key: ${{ secrets.TEXFORGE_DEPLOY_KEY }}
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sync dependencies
+        working-directory: beastforge
+        run: uv sync --all-groups
+
+      - name: Validate the library
+        working-directory: beastforge
+        run: uv run beastforge validate
+
+      - name: Verify the committed catalog
+        working-directory: beastforge
+        run: uv run beastforge catalog verify
+
+      - name: Run the default test suite
+        working-directory: beastforge
+        run: uv run pytest -m "not slow and not viewer"

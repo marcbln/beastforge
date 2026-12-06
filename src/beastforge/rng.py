@@ -22,16 +22,23 @@ def recipe_digest(document: Mapping[str, Any]) -> str:
 
 
 def build_digest(
-    document: Mapping[str, Any], preset_documents: list[dict[str, Any]] | None = None
+    document: Mapping[str, Any],
+    preset_documents: list[dict[str, Any]] | None = None,
+    object_documents: list[dict[str, Any]] | None = None,
 ) -> str:
-    """Canonical build digest, including pinned preset content when present.
+    """Canonical build digest, including pinned preset and object content.
 
-    A recipe without presets keeps the historical recipe-only digest, so existing
-    goldens and cache keys are unaffected by the preset subsystem.
+    A recipe without presets or pinned objects keeps the historical recipe-only
+    digest, so existing goldens and cache keys are unaffected. When objects are
+    pinned, the recursively pinned documents are hashed in canonical order.
     """
-    if not preset_documents:
+    if not preset_documents and not object_documents:
         return recipe_digest(document)
-    payload = {"recipe": document, "presets": list(preset_documents)}
+    payload: dict[str, Any] = {"recipe": document}
+    if preset_documents:
+        payload["presets"] = list(preset_documents)
+    if object_documents:
+        payload["objects"] = list(object_documents)
     return hashlib.sha256(
         canonical_json(payload, trailing_newline=False).encode("utf-8")
     ).hexdigest()

@@ -24,6 +24,7 @@ import { ThumbnailManager } from "./lib/thumbnails.js";
 import { ClipPlayer, clipInventory, eventsForClip } from "./lib/clips.js";
 import { commitLabel, fetchBuildInfo, formatBuiltAt } from "./lib/build-info.js";
 import { renderInspector } from "./lib/inspector.js";
+import { MotionPlayer } from "./lib/motion.js";
 import { Stage, loadModel } from "./lib/stage.js";
 
 const els = {
@@ -69,6 +70,7 @@ const state = {
   manifests: new Map(),
   stage: null,
   player: null,
+  motion: null,
   gltf: null,
   entry: null,
   manifest: null,
@@ -471,13 +473,18 @@ async function openStage(current) {
     const gltf = await loadModel(assetUrl(entry));
     state.gltf = gltf;
     state.stage.setModel(gltf, manifest);
+    state.motion = new MotionPlayer(manifest, gltf.scene);
     state.stage.start();
     const player = new ClipPlayer(gltf, manifest, {
       onTime: updateTime,
       onClipChange: () => {},
     });
     state.player = player;
-    state.stage.onFrame = (dt) => player.update(dt);
+    // One global clock: motion channels and the clip player share `dt`.
+    state.stage.onFrame = (dt) => {
+      if (state.motion) state.motion.update(dt);
+      player.update(dt);
+    };
     renderClipList(manifest, player);
     activateClip(clip, { replace: false, announce: false });
     els.stageLoading.hidden = true;
@@ -653,6 +660,10 @@ function closeStage() {
 }
 
 function disposeStage() {
+  if (state.motion) {
+    state.motion.dispose();
+    state.motion = null;
+  }
   if (state.player) {
     state.player.dispose();
     state.player = null;

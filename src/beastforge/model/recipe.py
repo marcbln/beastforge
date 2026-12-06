@@ -3,6 +3,10 @@
 The models forbid unknown keys at every level. Structural typing is deliberately
 permissive for fields whose *semantic* rejection has a stable finding code
 (surface mode, identifiers, ranges); the validation gate owns those checks.
+
+``instances[]`` is the spatial composition axis: a referenced whole object keeps
+its own root, skeleton and mesh. It counts as geometry, exactly like
+``surfaces``, ``parts`` and ``boxes``.
 """
 
 from __future__ import annotations
@@ -10,6 +14,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
+
+from beastforge.model.object import Instance, ObjectInterface
 
 if TYPE_CHECKING:
     from beastforge.model.parts import PartInstance
@@ -289,24 +295,28 @@ class Budgets(StrictModel):
     bones: int = 64
     triangles: int = 60000
     max_clip_ticks: int = 600
+    max_instance_depth: int = 4
 
 
 class Recipe(StrictModel):
     """The complete declarative description of one creature or prop.
 
     ``surfaces`` and ``clips`` may be empty: an asset can be assembled entirely
-    from part presets or box primitives, and an anatomy-neutral asset may have
-    no authored clips. At least one of ``surfaces`` / ``parts`` / ``boxes`` is
-    required, enforced by the gate.
+    from part presets, box primitives or spatial instances, and an
+    anatomy-neutral asset may have no authored clips. At least one of
+    ``surfaces`` / ``parts`` / ``boxes`` / ``instances`` is required, enforced by
+    the gate.
     """
 
     meta: Meta
+    object: ObjectInterface | None = None
     params: list[Param] = Field(default_factory=list)
     budgets: Budgets = Field(default_factory=Budgets)
     skeleton: Skeleton
     surfaces: list[Surface] = Field(default_factory=list)
     parts: list[PartInstance] = Field(default_factory=list)
     boxes: list[Box] = Field(default_factory=list)
+    instances: list[Instance] = Field(default_factory=list)
     materials: list[Material] = Field(default_factory=list)
     clips: list[Clip] = Field(default_factory=list)
     sockets: list[Socket] = Field(default_factory=list)

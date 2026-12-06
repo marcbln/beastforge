@@ -243,6 +243,12 @@ The sidecar `<name>.manifest.json` is the gameplay contract. Its
 
 ### Manifest 1.1 additions
 
+Manifest 1.1 adds `parts[]` (resolved preset instances with their controls) and
+per-clip `source`. Manifest 1.2 adds `environment`. Manifest 1.3 adds the
+optional `object`, `instances[]` and `motionChannels[]` fields. All additions are
+optional to a reader: `read_manifest_compatible` is major-strict and
+minor-tolerant, so 1.0–1.2 payloads still load.
+
 `schemaVersion` is `"1.1"`. All additions are optional for a 1.0 reader:
 
 - `clips[].source`: `"authored"` (default when absent) or `"automatic"`.
@@ -259,6 +265,43 @@ Closure is a generation gate, not a runtime fact: the absence of a
 
 A consumer that ignores the manifest still gets a working animated creature;
 it simply loses the semantic gameplay data.
+
+## Object catalog and packages
+
+### `library/catalog.json`
+
+A generated, committed metadata document (`schemaVersion: "1.0"`). It lists every
+declared object version with `fingerprint = sha256(model.glb)`,
+`manifestSha256`, `recipeSha256`, the interface (`origin`, `bounds`, `up`,
+`forward`, `unit`, `sockets`, `subobjects`), direct `instances`, flattened
+`motion`, release-relative `thumbnail`/`package` paths and `status` /
+`supersededBy`. It contains no geometry. `catalog verify` rebuilds every entry
+and exits `3` on drift with one `catalog-fingerprint-mismatch` per object.
+
+### Package provenance
+
+Each package contains `recipe.yaml`, `model.glb`, `manifest.json`,
+`thumbnail.png`, `LICENCE` and `provenance.json`. The provenance records
+`object`, `fingerprint`, `manifestSha256`, `recipeSha256`, `buildDigest`,
+`toolVersion`, `texforgeVersion`, `licence` and a sorted `instances[]` list with
+each child's path, pin, fingerprint and recipe digest. It contains no clock,
+hostname, user or absolute path.
+
+### `objects` and `catalog` commands
+
+```bash
+beastforge objects list [--category C] [--tag T ...] [--status S] [--json]
+beastforge objects show NAME[@VERSION] [--json]
+beastforge objects package NAME@VERSION [-o DIR] [--force] [--dry-run] [--json]
+beastforge objects adopt NAME [--version V] [--dry-run] [--force]
+beastforge objects withdraw NAME@VERSION [--dry-run] [--json]
+beastforge catalog build [--check] [--json]
+beastforge catalog verify [NAME[@VERSION] ...] [--json]
+```
+
+Exit codes reuse the documented set: `0` success, `2` usage, `3` validation or
+fingerprint drift or refused withdrawal, `4` object/version/catalog entry not
+found.
 
 ## Versioning
 

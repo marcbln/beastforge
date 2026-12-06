@@ -17,31 +17,41 @@ from beastforge.validation.gate import error_findings, run_gate
 
 
 def _prop_paths(repo_root):
-    return sorted((repo_root / "library/props").glob("*.yaml"))
+    legacy = sorted((repo_root / "library/props").glob("*.yaml"))
+    versioned = sorted((repo_root / "library/objects").glob("*/*.yaml"))
+    return legacy + versioned
 
 
 def test_props_ship(repo_root) -> None:
-    assert {path.stem for path in _prop_paths(repo_root)} >= {"wooden-crate", "riot-rod"}
+    names = {
+        path.parent.name if path.parent.parent.name == "objects" else path.stem
+        for path in _prop_paths(repo_root)
+    }
+    assert names >= {"wooden-crate", "riot-rod", "wheel", "cart"}
 
 
 def test_every_prop_validates_clean(repo_root, settings) -> None:
     texforge_root = find_texforge_library(settings, library_root=find_library_root(settings))
     registry = PresetRegistry.from_library_root(repo_root / "library", cwd=repo_root)
     for path in _prop_paths(repo_root):
+        versioned = path.parent.parent.name == "objects"
         label = str(path.relative_to(repo_root))
         recipe, document = load_recipe(path, recipe_label=label)
         resolution = resolve_parts(recipe, registry, recipe_label=label)
         findings = run_gate(
             recipe,
             recipe_label=label,
-            file_stem=path.stem,
+            file_stem=None if versioned else path.stem,
             document=document,
             settings=settings,
             texforge_root=texforge_root,
             resolved_parts=resolution.parts,
         )
         assert not error_findings(findings), [item.model_dump() for item in findings]
-        assert recipe.meta.category == "prop"
+        if recipe.meta.category != "prop":
+            # ``library/objects/`` also hosts non-prop objects (e.g. mech-drone);
+            # the prop-specific shape checks below only apply to props.
+            continue
         assert recipe.boxes
         mesh = build_mesh(recipe, build_skeleton(recipe.skeleton), "test-seed")
         assert [surface.name for surface in mesh.surfaces] == [

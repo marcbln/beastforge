@@ -75,6 +75,9 @@ def test_handshake_and_tool_discovery(tmp_path: Path) -> None:
         "character_preview",
         "character_export",
         "character_delete",
+        "objects_list",
+        "objects_show",
+        "catalog_list",
     }
     # The initialized notification must not produce a response.
     assert 2 not in {message.get("id") for message in messages if "error" in message}

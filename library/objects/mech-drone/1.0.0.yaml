@@ -1,0 +1,74 @@
+meta:
+  name: mech-drone
+  description: "A hovering mech hull with four propeller instances at different phases; each rotor spins about its own local axis."
+  category: other
+  tags: [drone, mech, air, rotor, component]
+  author: beastforge
+  tested_with: "0.6.0"
+  version: "1.0.0"
+
+object:
+  origin: [0.0, 0.0, 0.0]
+  bounds: auto
+  subobjects:
+    - hull
+    - hull-top
+    - skid-left
+    - skid-right
+
+params: []
+
+budgets: {vertices: 6000, bones: 16, triangles: 12000, max_clip_ticks: 600}
+
+skeleton:
+  root: root
+  bones:
+    - {name: root, parent: null,
+       rest: {translation: [0, 0, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+  chains: []
+
+surfaces: []
+
+boxes:
+  - {name: hull, bone: root, center: [0.0, 0.0, 0.0], size: [0.8, 0.18, 0.6], material: steel}
+  - {name: hull-top, bone: root, center: [0.0, 0.12, 0.0], size: [0.5, 0.10, 0.4], material: steel}
+  - {name: skid-left, bone: root, center: [-0.3, -0.14, 0.0], size: [0.08, 0.08, 0.5], material: steel}
+  - {name: skid-right, bone: root, center: [0.3, -0.14, 0.0], size: [0.08, 0.08, 0.5], material: steel}
+
+materials:
+  - {name: steel, texture: brushed-aluminum, params: {seed: 83, grain: 11}, size: 128x128, metallic: 0.88, roughness: 0.3}
+
+clips: []
+
+sockets:
+  - {name: rotor-front-left, bone: root, offset: [-0.48, 0.16, -0.32]}
+  - {name: rotor-front-right, bone: root, offset: [0.48, 0.16, -0.32]}
+  - {name: rotor-rear-left, bone: root, offset: [-0.48, 0.16, 0.32]}
+  - {name: rotor-rear-right, bone: root, offset: [0.48, 0.16, 0.32]}
+
+instances:
+  - name: rotor-front-left
+    object: "propeller@1.0.0"
+    attach: {mode: socket, socket: rotor-front-left}
+    motion:
+      - {name: spin, mode: spin, axis: [0, 1, 0], default_rate: 600.0, phase: 0.0}
+  - name: rotor-front-right
+    object: "propeller@1.0.0"
+    attach: {mode: socket, socket: rotor-front-right}
+    motion:
+      - {name: spin, mode: spin, axis: [0, 1, 0], default_rate: 600.0, phase: 90.0}
+  - name: rotor-rear-left
+    object: "propeller@1.0.0"
+    attach: {mode: socket, socket: rotor-rear-left}
+    motion:
+      - {name: spin, mode: spin, axis: [0, 1, 0], default_rate: 600.0, phase: 180.0}
+  - name: rotor-rear-right
+    object: "propeller@1.0.0"
+    attach: {mode: socket, socket: rotor-rear-right}
+    motion:
+      - {name: spin, mode: spin, axis: [0, 1, 0], default_rate: 600.0, phase: 270.0}
+
+volumes:
+  - {name: drone-hull, role: hit, center: [0.0, 0.0, 0.0], extents: [0.4, 0.12, 0.3]}
+
+phases: []

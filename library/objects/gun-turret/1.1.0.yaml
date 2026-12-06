@@ -1,0 +1,52 @@
+meta:
+  name: gun-turret
+  description: "A fixed base with a yawing dome and a pitching barrel; the dome and barrel are spatial instances, so each is separately addressable."
+  category: prop
+  tags: [prop, turret, gun, vehicle, component]
+  author: beastforge
+  tested_with: "0.6.0"
+  version: "1.1.0"
+
+object:
+  origin: [0.0, 0.0, 0.0]
+  bounds: auto
+  subobjects:
+    - base
+    - base-ring
+
+params: []
+
+budgets: {vertices: 4000, bones: 12, triangles: 8000, max_clip_ticks: 600}
+
+skeleton:
+  root: root
+  bones:
+    - {name: root, parent: null,
+       rest: {translation: [0, 0, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+  chains: []
+
+surfaces: []
+
+boxes:
+  - {name: base, bone: root, center: [0.0, 0.06, 0.0], size: [0.9, 0.12, 0.9], material: steel}
+  - {name: base-ring, bone: root, center: [0.0, 0.14, 0.0], size: [0.7, 0.06, 0.7], material: steel}
+
+materials:
+  - {name: steel, texture: brushed-steel, params: {seed: 71, grain: 10}, size: 128x128, metallic: 0.82, roughness: 0.38}
+
+clips: []
+
+sockets:
+  - {name: dome-mount, bone: root, offset: [0.0, 0.17, 0.0]}
+
+instances:
+  - name: dome
+    object: "turret-dome@1.0.0"
+    attach: {mode: socket, socket: dome-mount}
+    motion:
+      - {name: yaw, mode: yaw, axis: [0, 1, 0], default_rate: 30.0, phase: 0.0}
+
+volumes:
+  - {name: turret-base, role: hit, center: [0.0, 0.1, 0.0], extents: [0.45, 0.1, 0.45]}
+
+phases: []

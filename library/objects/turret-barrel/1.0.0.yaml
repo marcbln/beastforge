@@ -1,0 +1,46 @@
+meta:
+  name: turret-barrel
+  description: "A single gun barrel with the origin at the breech pivot so pitch rotates about the mount."
+  category: prop
+  tags: [prop, turret, barrel, component]
+  author: beastforge
+  tested_with: "0.6.0"
+  version: "1.0.0"
+
+object:
+  origin: [0.0, 0.0, 0.0]
+  bounds: auto
+  subobjects:
+    - breech
+    - barrel
+    - muzzle
+
+params: []
+
+budgets: {vertices: 2000, bones: 8, triangles: 4000, max_clip_ticks: 600}
+
+skeleton:
+  root: root
+  bones:
+    - {name: root, parent: null,
+       rest: {translation: [0, 0, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+  chains: []
+
+surfaces: []
+
+boxes:
+  - {name: breech, bone: root, center: [0.0, 0.0, 0.0], size: [0.16, 0.16, 0.22], material: steel}
+  - {name: barrel, bone: root, center: [0.0, 0.0, -0.42], size: [0.08, 0.08, 0.62], material: steel}
+  - {name: muzzle, bone: root, center: [0.0, 0.0, -0.76], size: [0.11, 0.11, 0.08], material: steel}
+
+materials:
+  - {name: steel, texture: brushed-steel, params: {seed: 67, grain: 18}, size: 128x128, metallic: 0.85, roughness: 0.32}
+
+clips: []
+
+sockets: []
+
+volumes:
+  - {name: barrel-hull, role: hit, center: [0.0, 0.0, -0.4], extents: [0.08, 0.08, 0.44]}
+
+phases: []

@@ -31,7 +31,7 @@ def test_catalog_matches_schema(settings: Settings) -> None:
 def test_catalog_coverage_equals_loadable_set(settings: Settings) -> None:
     catalog = build_catalog(settings)
     loaded, _warnings = scan_with_warnings(settings)
-    expected = sorted(entry.name for entry in loaded)
+    expected = sorted({entry.name for entry in loaded})
     assert [entry.name for entry in catalog.creatures] == expected
     assert len(expected) == len(set(expected))
 

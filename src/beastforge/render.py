@@ -6,6 +6,7 @@ effect (research D5/D10, FR-007/012).
 
 from __future__ import annotations
 
+import copy
 import os
 import shutil
 import tempfile
@@ -19,7 +20,7 @@ from beastforge import __version__
 from beastforge.config import Settings, find_library_root, find_texforge_library
 from beastforge.export.gltf import TextureImage, build_glb
 from beastforge.export.manifest import build_manifest, manifest_json
-from beastforge.library import project_relative, resolve_recipe_path
+from beastforge.library import is_versioned_object, project_relative, resolve_recipe_path
 from beastforge.model.errors import BeastforgeError, IOFailure
 from beastforge.model.findings import CORE_CLIPS, ValidationFinding
 from beastforge.model.loader import load_recipe
@@ -34,6 +35,8 @@ from beastforge.model.manifest import (
     ReportTexture,
 )
 from beastforge.model.recipe import Material, Recipe
+from beastforge.objects.registry import ObjectRegistry
+from beastforge.objects.resolve import resolve_instances
 from beastforge.params import parse_set_tokens
 from beastforge.parts.registry import PresetRegistry
 from beastforge.parts.resolve import resolve_parts
@@ -84,16 +87,89 @@ def _inventory(recipe: Recipe, baked_clips: list) -> ReportInventory:
     )
 
 
+def _render_textures(
+    recipe: Recipe,
+    *,
+    library: TexforgeLibrary,
+    staging: Path,
+    texture_provider: Callable[[Material, Path], TextureImage] | None,
+) -> list[TextureImage]:
+    if texture_provider is None:
+        return [
+            library.render_material(material, staging_dir=staging)
+            for material in recipe.materials
+        ]
+    return [texture_provider(material, staging) for material in recipe.materials]
+
+
+def _assign_textures(
+    nodes,
+    *,
+    library: TexforgeLibrary,
+    staging: Path,
+    texture_provider: Callable[[Material, Path], TextureImage] | None,
+) -> None:
+    for node in nodes:
+        node.textures = _render_textures(
+            node.built.recipe,
+            library=library,
+            staging=staging,
+            texture_provider=texture_provider,
+        )
+        _assign_textures(
+            node.children,
+            library=library,
+            staging=staging,
+            texture_provider=texture_provider,
+        )
+
+
+def _strip_prefix(node, prefix: str):
+    clone = copy.copy(node)
+    if clone.path.startswith(prefix + "/"):
+        clone.path = clone.path[len(prefix) + 1 :]
+    clone.children = [_strip_prefix(child, prefix) for child in node.children]
+    return clone
+
+
+def _assign_fingerprints(nodes, *, tool_version: str) -> None:
+    for node in nodes:
+        standalone_children = [_strip_prefix(child, node.path) for child in node.children]
+        glb = build_glb(
+            recipe=node.built.recipe,
+            skeleton=node.built.skeleton,
+            mesh=node.built.mesh,
+            clips=node.built.clips,
+            textures=node.textures,
+            tool_version=tool_version,
+            instances=standalone_children,
+        )
+        node.fingerprint = sha256_hex(glb)
+        _assign_fingerprints(node.children, tool_version=tool_version)
+
+
+def _world_bounds(built: BuiltCreature, instances) -> tuple[list[float], list[float]]:
+    low = [float(value) for value in built.mesh.bounds_min]
+    high = [float(value) for value in built.mesh.bounds_max]
+    for node in instances:
+        for index in range(3):
+            low[index] = min(low[index], node.bounds_min[index])
+            high[index] = max(high[index], node.bounds_max[index])
+    return low, high
+
+
 def _validation_check(
     built: BuiltCreature,
     *,
     recipe_label: str,
-    file_stem: str,
+    file_stem: str | None,
     settings: Settings,
     texforge_root: Path | None,
     manifest: Manifest | None = None,
     registry: PresetRegistry | None = None,
     texforge_library: TexforgeLibrary | None = None,
+    instance_findings: list[ValidationFinding] | None = None,
+    world_bounds: tuple[list[float], list[float]] | None = None,
 ) -> list[ValidationFinding]:
     return run_gate(
         built.recipe,
@@ -108,6 +184,8 @@ def _validation_check(
         resolved_parts=built.parts,
         registry=registry,
         texforge_library=texforge_library,
+        instance_findings=instance_findings,
+        world_bounds=world_bounds,
     )
 
 
@@ -139,12 +217,15 @@ def render(
     recipe, document = load_recipe(path, recipe_label=label)
     overrides = parse_set_tokens(set_values or [])
     library_root = find_library_root(settings, cwd=cwd)
+    file_stem = None if is_versioned_object(path, library_root) else path.stem
     active_registry = registry or PresetRegistry.from_library_root(library_root, cwd=cwd)
     registry = active_registry
     resolution = resolve_parts(recipe, registry, recipe_label=label)
     resolution_errors = error_findings(resolution.findings)
     if resolution_errors:
         raise ValidationFailed(resolution_errors)
+    object_registry = ObjectRegistry.from_library_root(library_root, cwd=cwd)
+    object_documents = object_registry.documents_for(recipe.instances)
     built = prepare(
         recipe,
         document=document,
@@ -152,16 +233,32 @@ def render(
         overrides=overrides,
         tool_version=tool_version,
         resolved_parts=resolution.parts,
+        object_documents=object_documents,
     )
+    instance_resolution = resolve_instances(
+        recipe,
+        object_registry=object_registry,
+        preset_registry=registry,
+        parent_skeleton=built.skeleton,
+        recipe_label=label,
+        tool_version=tool_version,
+    )
+    resolution.findings.extend(instance_resolution.findings)
+    instance_errors = error_findings(instance_resolution.findings)
+    if instance_errors:
+        raise ValidationFailed(instance_errors)
+    world_bounds = _world_bounds(built, instance_resolution.instances)
     texforge_root = find_texforge_library(settings, library_root=library_root)
     findings = _validation_check(
         built,
         recipe_label=label,
-        file_stem=path.stem,
+        file_stem=file_stem,
         settings=settings,
         texforge_root=texforge_root,
         registry=registry,
         texforge_library=texforge_library,
+        instance_findings=instance_resolution.findings,
+        world_bounds=world_bounds,
     )
     errors = error_findings(findings)
     if errors:
@@ -217,15 +314,19 @@ def render(
 
     try:
         library = texforge_library or TexforgeLibrary(texforge_root)
-        if texture_provider is None:
-            textures = [
-                library.render_material(material, staging_dir=staging)
-                for material in recipe.materials
-            ]
-        else:
-            textures = [
-                texture_provider(material, staging) for material in recipe.materials
-            ]
+        textures = _render_textures(
+            recipe,
+            library=library,
+            staging=staging,
+            texture_provider=texture_provider,
+        )
+        _assign_textures(
+            instance_resolution.instances,
+            library=library,
+            staging=staging,
+            texture_provider=texture_provider,
+        )
+        _assign_fingerprints(instance_resolution.instances, tool_version=tool_version)
         manifest = build_manifest(
             recipe=recipe,
             recipe_path=label,
@@ -238,16 +339,20 @@ def render(
             tool_version=tool_version,
             texforge_version=texforge_version(),
             parts=built.parts,
+            instances=instance_resolution.instances,
+            world_bounds=world_bounds,
         )
         final_findings = _validation_check(
             built,
             recipe_label=label,
-            file_stem=path.stem,
+            file_stem=file_stem,
             settings=settings,
             texforge_root=texforge_root,
             manifest=manifest,
             registry=registry,
             texforge_library=texforge_library,
+            instance_findings=instance_resolution.findings,
+            world_bounds=world_bounds,
         )
         final_errors = error_findings(final_findings)
         if final_errors:
@@ -261,6 +366,7 @@ def render(
             clips=built.clips,
             textures=textures,
             tool_version=tool_version,
+            instances=instance_resolution.instances,
         )
         manifest_text = canonical_json(manifest_json(manifest))
         staged_glb = staging / glb_path.name

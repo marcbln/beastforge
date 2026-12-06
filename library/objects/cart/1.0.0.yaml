@@ -1,0 +1,90 @@
+meta:
+  name: cart
+  description: "A flat-bed cart with four spoked wheels and a crate; the wheels and crate are separate spatial instances, so each stays individually addressable."
+  category: prop
+  tags: [prop, cart, vehicle, wheel, crate, component]
+  author: beastforge
+  tested_with: "0.6.0"
+  version: "1.0.0"
+
+object:
+  origin: [0.0, 0.25, 0.0]
+  bounds: auto
+  subobjects:
+    - bed
+    - side-left
+    - side-right
+    - front
+    - rear
+    - axle-front
+    - axle-rear
+
+params: []
+
+budgets: {vertices: 8000, bones: 16, triangles: 16000, max_clip_ticks: 600}
+
+skeleton:
+  root: root
+  bones:
+    - {name: root, parent: null,
+       rest: {translation: [0, 0, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+  chains: []
+
+surfaces: []
+
+# The hull is the parent's own geometry. The wheels and crate are spatial
+# instances below; they are never merged into this mesh.
+boxes:
+  - {name: bed, bone: root, center: [0.0, 0.25, 0.0], size: [1.4, 0.08, 0.8], material: wood}
+  - {name: side-left, bone: root, center: [-0.66, 0.29, 0.0], size: [0.08, 0.12, 0.8], material: wood}
+  - {name: side-right, bone: root, center: [0.66, 0.29, 0.0], size: [0.08, 0.12, 0.8], material: wood}
+  - {name: front, bone: root, center: [0.0, 0.29, -0.36], size: [1.4, 0.12, 0.08], material: wood}
+  - {name: rear, bone: root, center: [0.0, 0.29, 0.36], size: [1.4, 0.12, 0.08], material: wood}
+  - {name: axle-front, bone: root, center: [0.0, 0.15, -0.35], size: [1.2, 0.06, 0.06], material: steel}
+  - {name: axle-rear, bone: root, center: [0.0, 0.15, 0.35], size: [1.2, 0.06, 0.06], material: steel}
+
+materials:
+  - {name: wood, texture: weathered-wood, params: {seed: 17, grain: 9, warp: 0.12}, size: 256x256, metallic: 0.0, roughness: 0.88}
+  - {name: steel, texture: brushed-steel, params: {seed: 5, grain: 16}, size: 128x128, metallic: 0.85, roughness: 0.36}
+
+clips: []
+
+sockets:
+  - {name: axle-front-left, bone: root, offset: [-0.6, 0.15, -0.35]}
+  - {name: axle-front-right, bone: root, offset: [0.6, 0.15, -0.35]}
+  - {name: axle-rear-left, bone: root, offset: [-0.6, 0.15, 0.35]}
+  - {name: axle-rear-right, bone: root, offset: [0.6, 0.15, 0.35]}
+
+instances:
+  - name: wheel-front-left
+    object: "wheel@1.0.0"
+    attach: {mode: socket, socket: axle-front-left}
+    motion:
+      - {name: roll, mode: spin, axis: [1, 0, 0], default_rate: 180.0, phase: 0.0}
+  - name: wheel-front-right
+    object: "wheel@1.0.0"
+    attach: {mode: socket, socket: axle-front-right}
+    motion:
+      - {name: roll, mode: spin, axis: [1, 0, 0], default_rate: 180.0, phase: 0.0}
+  - name: wheel-rear-left
+    object: "wheel@1.0.0"
+    attach: {mode: socket, socket: axle-rear-left}
+    motion:
+      - {name: roll, mode: spin, axis: [1, 0, 0], default_rate: 180.0, phase: 0.0}
+  - name: wheel-rear-right
+    object: "wheel@1.0.0"
+    attach: {mode: socket, socket: axle-rear-right}
+    motion:
+      - {name: roll, mode: spin, axis: [1, 0, 0], default_rate: 180.0, phase: 0.0}
+  - name: crate
+    object: "wooden-crate@1.1.0"
+    attach: {mode: bone, bone: root}
+    transform:
+      translation: [0.0, 0.29, 0.0]
+      rotation: [0.0, 18.0, 0.0]
+      scale: [1.0, 1.0, 1.0]
+
+volumes:
+  - {name: cart-hull, role: hit, center: [0.0, 0.4, 0.0], extents: [0.72, 0.4, 0.42]}
+
+phases: []

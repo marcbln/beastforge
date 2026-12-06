@@ -11,6 +11,7 @@ from beastforge.model.findings import CORE_CLIPS
 from beastforge.model.manifest import (
     Bounds,
     Manifest,
+    ManifestAttachment,
     ManifestBudgets,
     ManifestClip,
     ManifestControl,
@@ -18,21 +19,30 @@ from beastforge.model.manifest import (
     ManifestCreature,
     ManifestEnvironment,
     ManifestEvent,
+    ManifestInstance,
+    ManifestInstanceMotion,
+    ManifestInstanceTransform,
     ManifestJoint,
     ManifestMaterial,
+    ManifestMotionChannel,
+    ManifestMotionRange,
+    ManifestObject,
     ManifestPart,
     ManifestPhase,
     ManifestProvenance,
     ManifestSkeleton,
     ManifestSocket,
+    ManifestSubObject,
     ManifestTexture,
     ManifestVolume,
     Playback,
 )
 from beastforge.model.medium import profile_for
+from beastforge.model.object import MotionChannel, ResolvedInstance
 from beastforge.model.parts import ResolvedPart
 from beastforge.model.recipe import Clip, Event, Recipe
 from beastforge.rig.skeleton import BuiltSkeleton
+from beastforge.validation.objects import project_interface
 
 
 def event_time(event: Event) -> float | None:
@@ -64,7 +74,9 @@ def manifest_json(manifest: Manifest) -> dict[str, Any]:
     """Return the schema-shaped manifest mapping.
 
     ``parent`` is required-but-nullable, while ``volumes[].bone`` is optional:
-    emit the former as ``null`` and omit the latter when absent.
+    emit the former as ``null`` and omit the latter when absent. The 1.3
+    additions follow the contract omission rules so legacy manifests stay
+    byte-identical apart from the schema version.
     """
     payload = manifest.model_dump(mode="json")
     for volume in payload.get("volumes", []):
@@ -74,7 +86,101 @@ def manifest_json(manifest: Manifest) -> dict[str, Any]:
         for control in part.get("controls", []):
             if control.get("range") is None:
                 control.pop("range", None)
+    if payload.get("object") is None:
+        payload.pop("object", None)
+    if not payload.get("instances"):
+        payload.pop("instances", None)
+    else:
+        for instance in payload["instances"]:
+            _omit_instance_fields(instance)
+    if not payload.get("motionChannels"):
+        payload.pop("motionChannels", None)
+    else:
+        for channel in payload["motionChannels"]:
+            if channel.get("range") is None:
+                channel.pop("range", None)
     return payload
+
+
+def _omit_instance_fields(instance: dict[str, Any]) -> None:
+    attach = instance.get("attach", {})
+    for key in ("socket", "bone"):
+        if attach.get(key) is None:
+            attach.pop(key, None)
+    if not instance.get("instances"):
+        instance.pop("instances", None)
+    else:
+        for child in instance["instances"]:
+            _omit_instance_fields(child)
+
+
+def _manifest_instance(node: ResolvedInstance) -> ManifestInstance:
+    return ManifestInstance(
+        path=node.path,
+        object=node.object.name,
+        version=node.object.version,
+        fingerprint=node.fingerprint,
+        attach=ManifestAttachment(
+            mode=node.attach.mode, socket=node.attach.socket, bone=node.attach.bone
+        ),
+        transform=ManifestInstanceTransform(
+            translation=[float(value) for value in node.transform.translation],
+            rotation=[float(value) for value in node.transform.rotation],
+            scale=[float(value) for value in node.transform.scale],
+        ),
+        bounds=Bounds(
+            min=[float(value) for value in node.bounds_min],
+            max=[float(value) for value in node.bounds_max],
+        ),
+        subobjects=[
+            ManifestSubObject(id=sub.id, primitive=sub.primitive) for sub in node.subobjects
+        ],
+        sockets=[
+            ManifestSocket(
+                name=str(socket["name"]),
+                target=str(socket["target"]),
+                offset=[float(value) for value in socket["offset"]],
+            )
+            for socket in node.sockets
+        ],
+        motion=[
+            ManifestInstanceMotion(
+                address=channel.address,
+                kind=channel.kind,
+                axis=[float(value) for value in channel.axis],
+                defaultRate=channel.defaultRate,
+                phase=channel.phase,
+            )
+            for channel in node.motion
+        ],
+        instances=[_manifest_instance(child) for child in node.children],
+    )
+
+
+def _motion_channels(nodes: list[ResolvedInstance]) -> list[ManifestMotionChannel]:
+    channels: list[ManifestMotionChannel] = []
+    for node in nodes:
+        for channel in node.motion:
+            channels.append(_motion_channel(channel))
+        channels.extend(_motion_channels(node.children))
+    return channels
+
+
+def _motion_channel(channel: MotionChannel) -> ManifestMotionChannel:
+    return ManifestMotionChannel(
+        address=channel.address,
+        name=channel.name,
+        node=channel.node,
+        kind=channel.kind,
+        axis=[float(value) for value in channel.axis],
+        unbounded=channel.unbounded,
+        range=ManifestMotionRange(min=channel.range.min, max=channel.range.max)
+        if channel.range is not None
+        else None,
+        default=channel.default,
+        defaultRate=channel.defaultRate,
+        phase=channel.phase,
+    )
 
 
 def build_manifest(
@@ -90,6 +196,8 @@ def build_manifest(
     tool_version: str,
     texforge_version: str,
     parts: list[ResolvedPart] | None = None,
+    instances: list[ResolvedInstance] | None = None,
+    world_bounds: tuple[Any, Any] | None = None,
 ) -> Manifest:
     """Assemble the canonical manifest model for one built creature."""
     profile = profile_for(recipe.meta.medium)
@@ -149,6 +257,31 @@ def build_manifest(
         )
 
     bounds_min, bounds_max = mesh.bounds()
+    if world_bounds is not None:
+        bounds_min, bounds_max = world_bounds
+    resolved = instances or []
+    built_names = [surface_range.name for surface_range in mesh.surfaces]
+    interface = project_interface(
+        recipe,
+        bounds_min=[float(value) for value in bounds_min],
+        bounds_max=[float(value) for value in bounds_max],
+        built_names=built_names,
+    )
+    manifest_object = (
+        ManifestObject(
+            origin=[float(value) for value in interface["origin"]],
+            up=interface["up"],
+            forward=interface["forward"],
+            unit=interface["unit"],
+            bounds=Bounds(min=interface["bounds"]["min"], max=interface["bounds"]["max"]),
+            subobjects=[
+                ManifestSubObject(id=item["id"], primitive=item["primitive"])
+                for item in interface["subobjects"]
+            ],
+        )
+        if interface is not None
+        else None
+    )
     manifest_parts = [
         ManifestPart(
             name=part.name,
@@ -176,7 +309,7 @@ def build_manifest(
         for part in parts or []
     ]
     return Manifest(
-        schemaVersion="1.2",
+        schemaVersion="1.3",
         toolVersion=tool_version,
         creature=ManifestCreature(
             name=recipe.meta.name,
@@ -245,4 +378,7 @@ def build_manifest(
             bones=len(skeleton.names),
             triangles=mesh.triangle_count,
         ),
+        object=manifest_object,
+        instances=[_manifest_instance(node) for node in resolved],
+        motionChannels=_motion_channels(resolved),
     )

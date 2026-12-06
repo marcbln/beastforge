@@ -23,7 +23,7 @@ from beastforge.model.loader import RecipeParseError
 from beastforge.parts.registry import PresetRegistry
 from beastforge.utils.canonical import canonical_json
 
-SCHEMA_VERSION = "1.1"
+SCHEMA_VERSION = "1.2"
 SCHEMA_MAJOR = "1"
 GENERATOR = "beastforge"
 CATEGORY_ORDER: tuple[str, ...] = ("boss", "fighter", "quadruped", "swarm", "prop", "other")
@@ -46,7 +46,7 @@ class CatalogWarning:
 
 @dataclass(frozen=True)
 class CatalogEntry:
-    """One loadable creature as the gallery sees it."""
+    """One loadable creature name as the gallery sees it."""
 
     name: str
     category: str
@@ -58,6 +58,11 @@ class CatalogEntry:
     recipe_sha256: str
     asset: str
     manifest: str
+    versions: list[str] = field(default_factory=list)
+
+    @property
+    def current_version(self) -> str:
+        return self.recipe_version
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -67,6 +72,8 @@ class CatalogEntry:
             "medium": self.medium,
             "tags": list(self.tags),
             "recipeVersion": self.recipe_version,
+            "currentVersion": self.recipe_version,
+            "versions": list(self.versions) or [self.recipe_version],
             "testedWith": self.tested_with,
             "recipeSha256": self.recipe_sha256,
             "asset": self.asset,
@@ -113,12 +120,19 @@ def manifest_path(name: str, sha: str) -> str:
 
 
 def build_catalog(settings: Settings, *, cwd: Path | None = None) -> CatalogDocument:
-    """Scan the library and project every loadable recipe into a catalog."""
+    """Scan the library and project every loadable name into a catalog.
+
+    Catalog 1.2 lists one entry per name with ``currentVersion`` and a sorted
+    ``versions`` list, so multiple object versions are discoverable without a
+    duplicate-name warning. The current version supplies the asset and manifest
+    paths the viewer loads.
+    """
+    from beastforge.parts.registry import version_key
+
     root = find_library_root(settings, cwd=cwd)
     registry = PresetRegistry.from_library_root(root, cwd=cwd)
-    entries: list[CatalogEntry] = []
     warnings: list[CatalogWarning] = []
-    seen: set[str] = set()
+    grouped: dict[str, list[dict[str, Any]]] = {}
 
     for path in library_paths(root):
         relative = project_relative(path, cwd=cwd)
@@ -129,34 +143,53 @@ def build_catalog(settings: Settings, *, cwd: Path | None = None) -> CatalogDocu
         except RecipeParseError as exc:
             warnings.append(CatalogWarning(path=relative, message=exc.message))
             continue
-        if loaded.name in seen:
-            warnings.append(
-                CatalogWarning(
-                    path=relative,
-                    message=f"duplicate creature name {loaded.name!r}; entry skipped",
-                )
-            )
-            continue
-        seen.add(loaded.name)
         meta = _document.get("meta") if isinstance(_document, dict) else None
         medium = meta.get("medium", "land") if isinstance(meta, dict) else "land"
+        grouped.setdefault(loaded.name, []).append(
+            {
+                "version": loaded.version,
+                "entry": loaded,
+                "digest": digest,
+                "medium": str(medium),
+                "path": relative,
+            }
+        )
+
+    entries: list[CatalogEntry] = []
+    for name, candidates in grouped.items():
+        by_version: dict[str, dict[str, Any]] = {}
+        for candidate in candidates:
+            version = str(candidate["version"])
+            if version in by_version:
+                warnings.append(
+                    CatalogWarning(
+                        path=str(candidate["path"]),
+                        message=f"duplicate creature version {name}@{version}; entry skipped",
+                    )
+                )
+                continue
+            by_version[version] = candidate
+        ordered = [by_version[version] for version in sorted(by_version, key=version_key)]
+        current = ordered[-1]
+        loaded = current["entry"]
         entries.append(
             CatalogEntry(
                 name=loaded.name,
                 category=loaded.category,
                 description=loaded.description,
-                medium=str(medium),
+                medium=current["medium"],
                 tags=list(loaded.tags),
-                recipe_version=loaded.version,
+                recipe_version=str(current["version"]),
                 tested_with=loaded.tested_with,
-                recipe_sha256=digest,
-                asset=asset_path(loaded.name, digest),
-                manifest=manifest_path(loaded.name, digest),
+                recipe_sha256=current["digest"],
+                asset=asset_path(loaded.name, current["digest"]),
+                manifest=manifest_path(loaded.name, current["digest"]),
+                versions=[str(candidate["version"]) for candidate in ordered],
             )
         )
 
     entries.sort(key=lambda item: item.name)
-    warnings.sort(key=lambda item: item.path)
+    warnings.sort(key=lambda item: (item.path, item.message))
     present = {entry.category for entry in entries}
     categories = [category for category in CATEGORY_ORDER if category in present]
 

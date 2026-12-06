@@ -127,6 +127,38 @@ assembly's pinned preset or recipe changes.
 5. Update the catalog index in [specs/README.md](../specs/README.md) if the
    feature list changes.
 
+## Object versions, catalog and packages
+
+Versioned objects live at `library/objects/<name>/<version>.yaml`. A version file
+is immutable once published: editing geometry or the interface requires a new
+version file.
+
+```bash
+# Draft an interface for a legacy recipe, review it, then commit it
+uv run beastforge objects adopt riot-rod --dry-run
+uv run beastforge objects adopt riot-rod
+
+# Add a new version, then rebuild the catalog
+cp library/objects/wooden-crate/1.1.0.yaml library/objects/wooden-crate/1.2.0.yaml
+# edit meta.version and geometry, then:
+uv run beastforge catalog build
+
+# The CI gate
+uv run beastforge catalog verify
+
+# Build a distributable package
+uv run beastforge objects package wooden-crate@1.1.0 -o dist/packages
+```
+
+The archive is deterministic: entries sorted, `ZIP_STORED`, timestamp
+`(1980, 1, 1, 0, 0, 0)`, mode `0644`, no extra fields and no comment. Two builds
+of the same object produce identical bytes. Only `library/catalog.json` is
+committed; packages and thumbnails are release artifacts.
+
+`catalog build --check` rebuilds in memory and exits `3` on any difference.
+`objects withdraw NAME@VERSION` refuses while any catalogued object pins the
+version (`object-referenced`) and has no `--force` bypass.
+
 ## Release
 
 - The single version source is `src/beastforge/__init__.py::__version__`.

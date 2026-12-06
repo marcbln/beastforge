@@ -4,6 +4,6 @@ The single source of truth for the tool version is ``__version__`` below; the
 package metadata reads it via hatchling (``release:semver``, ``cli:version``).
 """
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 
 __all__ = ["__version__"]

@@ -6,7 +6,7 @@ exercise the build core directly (``architecture:separation``).
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from beastforge.anim.bake import BakedClip, bake_clips
@@ -16,6 +16,7 @@ from beastforge.geometry.mesh import Mesh, append_surface
 from beastforge.geometry.rigid import build_rigid_part
 from beastforge.geometry.shell import build_torso_shell
 from beastforge.geometry.sweep import sweep_surface
+from beastforge.model.object import ResolvedInstance
 from beastforge.model.parts import ResolvedPart
 from beastforge.model.recipe import Recipe
 from beastforge.params import resolve_params
@@ -38,6 +39,8 @@ class BuiltCreature:
     mesh: Mesh
     clips: list[BakedClip]
     parts: list[ResolvedPart] | None = None
+    resolved_instances: list[ResolvedInstance] | None = None
+    textures: list[Any] = field(default_factory=list)
 
 
 def _append(mesh: Mesh, surface, skeleton: BuiltSkeleton, seed: str) -> None:
@@ -118,6 +121,8 @@ def prepare(
     overrides: dict[str, Any] | None = None,
     tool_version: str,
     resolved_parts: list[ResolvedPart] | None = None,
+    object_documents: list[dict[str, Any]] | None = None,
+    resolved_instances: list[ResolvedInstance] | None = None,
 ) -> BuiltCreature:
     """Resolve parameters, derive the seed, and build rig/mesh/clips."""
     resolution = resolve_params(
@@ -126,7 +131,9 @@ def prepare(
         recipe_label=recipe_path,
         strict=True,
     )
-    digest = build_digest(document, preset_documents(resolved_parts))
+    digest = build_digest(
+        document, preset_documents(resolved_parts), object_documents
+    )
     seed = run_seed(digest, resolution.values)
     skeleton = build_skeleton(recipe.skeleton)
     mesh = build_mesh(recipe, skeleton, seed, resolved_parts=resolved_parts)
@@ -147,4 +154,5 @@ def prepare(
         mesh=mesh,
         clips=clips,
         parts=resolved_parts,
+        resolved_instances=resolved_instances,
     )

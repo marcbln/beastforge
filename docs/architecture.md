@@ -196,6 +196,41 @@ flowchart LR
 - **Surfaces**: CLI, HTTP, and MCP call the same store/compile/preview functions;
   none of them owns behaviour.
 
+## Composable object subsystem
+
+Feature 006 adds a second composition axis and a distributable object library
+without a second generator.
+
+- **Object interface.** An optional `object:` block declares `origin`, `up`,
+  `forward`, `unit`, `bounds` (`auto` or explicit) and the ordered
+  `subobjects[]` primitive list. The built primitive order is the check; a
+  mismatch is `subobject-mismatch`. Legacy recipes without the block warn
+  (`object-interface-undeclared`) until adopted.
+- **Versioned storage.** `library/objects/<name>/<version>.yaml` holds immutable
+  versions. `objects/registry.py` scans versioned and legacy files, deduplicates
+  `(name, version)` with the versioned source winning, and records warnings
+  rather than crashing.
+- **Spatial instances.** `objects/resolve.py` is pure: it parses exact
+  `name@MAJOR.MINOR.PATCH` pins, resolves declared child params, builds each
+  child through `pipeline.prepare()` with its own digest and seed, validates the
+  attachment, detects cycles and the depth cap, and returns a
+  `ResolvedInstance` tree. Structural `parts[]` still merge into the parent;
+  spatial `instances[]` never do.
+- **GLB emission.** `export/gltf.py` emits the parent mesh/skeleton/animations
+  and then one node subtree, mesh and skin per instance. Parent bones keep bare
+  names; child nodes are namespaced `<path>/<bone>`. Materials are deduplicated
+  by texture content hash and PBR tuple. Child clips and events are dropped.
+- **Motion channels.** `anim/motion.py` evaluates `spin`, `yaw` and `oscillate`
+  on global time. The manifest publishes a flat `motionChannels[]`; the GLB has
+  no track. The buildless viewer mirrors the evaluator in
+  `viewer/static/lib/motion.js`.
+- **Catalog and packages.** `objects/catalog.py` rebuilds every declared object
+  and records `sha256(model.glb)`, the interface, supersession and release
+  paths in `library/catalog.json`. `objects/package.py` writes the six-file
+  package and a deterministic `ZIP_STORED` archive with fixed timestamps and
+  modes. `catalog verify` is the CI drift gate; withdrawal is refused while a
+  version is referenced.
+
 ## Data flow and determinism
 
 1. Load YAML with `yaml.safe_load`, reject executable keys/tags, validate the

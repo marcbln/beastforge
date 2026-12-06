@@ -81,6 +81,15 @@
       "items": {
         "$ref": "#/$defs/phase"
       }
+    },
+    "object": {
+      "$ref": "#/$defs/objectInterface"
+    },
+    "instances": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/instance"
+      }
     }
   },
   "$defs": {
@@ -263,6 +272,10 @@
           "minimum": 1
         },
         "max_clip_ticks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_instance_depth": {
           "type": "integer",
           "minimum": 1
         }
@@ -1180,6 +1193,179 @@
             "exclusiveMinimum": 0
           },
           "description": "[su, sv] scale at this station; defaults to [1, 1] or the previous station."
+        }
+      }
+    },
+    "objectBounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max"
+      ],
+      "properties": {
+        "min": {
+          "$ref": "#/$defs/vec3"
+        },
+        "max": {
+          "$ref": "#/$defs/vec3"
+        }
+      }
+    },
+    "objectInterface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "subobjects"
+      ],
+      "properties": {
+        "origin": {
+          "$ref": "#/$defs/vec3"
+        },
+        "up": {
+          "enum": [
+            "Y"
+          ]
+        },
+        "forward": {
+          "enum": [
+            "-Z"
+          ]
+        },
+        "unit": {
+          "enum": [
+            "m"
+          ]
+        },
+        "bounds": {
+          "oneOf": [
+            {
+              "enum": [
+                "auto"
+              ]
+            },
+            {
+              "$ref": "#/$defs/objectBounds"
+            }
+          ]
+        },
+        "subobjects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        }
+      }
+    },
+    "attachment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "world",
+            "socket",
+            "bone"
+          ]
+        },
+        "socket": {
+          "$ref": "#/$defs/identifier"
+        },
+        "bone": {
+          "$ref": "#/$defs/identifier"
+        }
+      }
+    },
+    "instanceTransform": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "translation": {
+          "$ref": "#/$defs/vec3"
+        },
+        "rotation": {
+          "$ref": "#/$defs/vec3"
+        },
+        "scale": {
+          "$ref": "#/$defs/vec3"
+        }
+      }
+    },
+    "motion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "mode",
+        "axis",
+        "default_rate"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "mode": {
+          "enum": [
+            "spin",
+            "yaw",
+            "oscillate"
+          ]
+        },
+        "axis": {
+          "$ref": "#/$defs/vec3"
+        },
+        "default_rate": {
+          "type": "number"
+        },
+        "amplitude": {
+          "type": "number"
+        },
+        "phase": {
+          "type": "number"
+        }
+      }
+    },
+    "instance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "object"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "object": {
+          "type": "string",
+          "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?@\\d+\\.\\d+\\.\\d+$"
+        },
+        "attach": {
+          "$ref": "#/$defs/attachment"
+        },
+        "transform": {
+          "$ref": "#/$defs/instanceTransform"
+        },
+        "overrides": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "number",
+              "integer",
+              "string",
+              "boolean"
+            ]
+          }
+        },
+        "motion": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/motion"
+          }
         }
       }
     }

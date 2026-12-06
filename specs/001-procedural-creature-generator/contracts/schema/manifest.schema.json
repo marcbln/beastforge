@@ -160,6 +160,21 @@
     },
     "budgets": {
       "$ref": "#/$defs/budgets"
+    },
+    "object": {
+      "$ref": "#/$defs/manifestObject"
+    },
+    "instances": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/manifestInstance"
+      }
+    },
+    "motionChannels": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/motionChannel"
+      }
     }
   },
   "$defs": {
@@ -643,6 +658,292 @@
         "triangles": {
           "type": "integer",
           "minimum": 0
+        }
+      }
+    },
+    "subObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "primitive"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "primitive": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "manifestObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "up",
+        "forward",
+        "unit",
+        "bounds",
+        "subobjects"
+      ],
+      "properties": {
+        "origin": {
+          "$ref": "#/$defs/vec3"
+        },
+        "up": {
+          "enum": [
+            "Y"
+          ]
+        },
+        "forward": {
+          "enum": [
+            "-Z"
+          ]
+        },
+        "unit": {
+          "enum": [
+            "m"
+          ]
+        },
+        "bounds": {
+          "$ref": "#/$defs/bounds"
+        },
+        "subobjects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/subObject"
+          }
+        }
+      }
+    },
+    "manifestAttachment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "world",
+            "socket",
+            "bone"
+          ]
+        },
+        "socket": {
+          "type": "string"
+        },
+        "bone": {
+          "type": "string"
+        }
+      }
+    },
+    "manifestInstanceTransform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "translation",
+        "rotation",
+        "scale"
+      ],
+      "properties": {
+        "translation": {
+          "$ref": "#/$defs/vec3"
+        },
+        "rotation": {
+          "$ref": "#/$defs/vec3"
+        },
+        "scale": {
+          "$ref": "#/$defs/vec3"
+        }
+      }
+    },
+    "instanceMotion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "address",
+        "kind",
+        "axis",
+        "defaultRate"
+      ],
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "spin",
+            "yaw",
+            "oscillate"
+          ]
+        },
+        "axis": {
+          "$ref": "#/$defs/vec3"
+        },
+        "defaultRate": {
+          "type": "number"
+        },
+        "phase": {
+          "type": "number"
+        }
+      }
+    },
+    "manifestInstance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "object",
+        "version",
+        "fingerprint",
+        "attach",
+        "transform",
+        "bounds",
+        "subobjects"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "object": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "attach": {
+          "$ref": "#/$defs/manifestAttachment"
+        },
+        "transform": {
+          "$ref": "#/$defs/manifestInstanceTransform"
+        },
+        "bounds": {
+          "$ref": "#/$defs/bounds"
+        },
+        "subobjects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/subObject"
+          }
+        },
+        "sockets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/socket"
+          }
+        },
+        "motion": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/instanceMotion"
+          }
+        },
+        "instances": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/manifestInstance"
+          }
+        }
+      }
+    },
+    "motionRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max"
+      ],
+      "properties": {
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        }
+      }
+    },
+    "motionChannel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "address",
+        "name",
+        "node",
+        "kind",
+        "mode",
+        "axis",
+        "unbounded",
+        "default",
+        "defaultRate",
+        "phase",
+        "units",
+        "timebase"
+      ],
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "spin",
+            "yaw",
+            "oscillate"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "rotation"
+          ]
+        },
+        "axis": {
+          "$ref": "#/$defs/vec3"
+        },
+        "unbounded": {
+          "type": "boolean"
+        },
+        "range": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/motionRange"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "default": {
+          "type": "number"
+        },
+        "defaultRate": {
+          "type": "number"
+        },
+        "phase": {
+          "type": "number"
+        },
+        "units": {
+          "enum": [
+            "deg"
+          ]
+        },
+        "timebase": {
+          "enum": [
+            "global"
+          ]
         }
       }
     }

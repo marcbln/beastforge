@@ -41,7 +41,11 @@ def test_catalog_order_and_shape(settings: Settings) -> None:
 def test_catalog_covers_every_loadable_recipe(settings: Settings) -> None:
     catalog = build_catalog(settings)
     loaded, _warnings = scan_with_warnings(settings)
-    assert [entry.name for entry in catalog.creatures] == sorted(entry.name for entry in loaded)
+    assert [entry.name for entry in catalog.creatures] == sorted({entry.name for entry in loaded})
+    assert all(
+        entry.versions and entry.current_version == entry.versions[-1]
+        for entry in catalog.creatures
+    )
 
 
 def test_catalog_is_byte_identical(settings: Settings) -> None:

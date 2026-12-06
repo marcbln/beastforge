@@ -1,0 +1,55 @@
+meta:
+  name: turret-dome
+  description: "A low armoured dome on a ring, with a barrel mount bone; the origin is the yaw axis base."
+  category: prop
+  tags: [prop, turret, dome, component]
+  author: beastforge
+  tested_with: "0.6.0"
+  version: "1.0.0"
+
+object:
+  origin: [0.0, 0.0, 0.0]
+  bounds: auto
+  subobjects:
+    - dome-ring
+    - dome-shell
+    - hatch
+
+params: []
+
+budgets: {vertices: 3000, bones: 8, triangles: 6000, max_clip_ticks: 600}
+
+skeleton:
+  root: root
+  bones:
+    - {name: root, parent: null,
+       rest: {translation: [0, 0, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: barrel-mount, parent: root,
+       rest: {translation: [0, 0.28, -0.18], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+  chains: []
+
+surfaces: []
+
+boxes:
+  - {name: dome-ring, bone: root, center: [0.0, 0.04, 0.0], size: [0.62, 0.08, 0.62], material: steel}
+  - {name: dome-shell, bone: root, center: [0.0, 0.16, 0.0], size: [0.50, 0.20, 0.50], material: steel}
+  - {name: hatch, bone: root, center: [0.0, 0.28, 0.0], size: [0.20, 0.06, 0.20], material: steel}
+
+materials:
+  - {name: steel, texture: brushed-steel, params: {seed: 61, grain: 12}, size: 128x128, metallic: 0.8, roughness: 0.4}
+
+clips: []
+
+sockets: []
+
+instances:
+  - name: barrel
+    object: "turret-barrel@1.0.0"
+    attach: {mode: bone, bone: barrel-mount}
+    motion:
+      - {name: pitch, mode: oscillate, axis: [1, 0, 0], default_rate: 0.5, amplitude: 12.0, phase: 0.0}
+
+volumes:
+  - {name: dome-hull, role: hit, center: [0.0, 0.14, 0.0], extents: [0.31, 0.16, 0.31]}
+
+phases: []

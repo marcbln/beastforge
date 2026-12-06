@@ -25,6 +25,7 @@ from beastforge.validation.closure import check_closure
 from beastforge.validation.common import check_identifier, duplicates, finding
 from beastforge.validation.determinism import check_manifest, check_recipe_determinism
 from beastforge.validation.hooks import check_hooks
+from beastforge.validation.objects import check_object_interface, check_subobjects
 from beastforge.validation.parts import check_geometry_present, check_parts
 from beastforge.validation.skeleton import check_skeleton
 from beastforge.validation.skin import check_skin
@@ -188,6 +189,9 @@ def run_gate(
     resolved_parts: list[ResolvedPart] | None = None,
     registry: PresetRegistry | None = None,
     texforge_library: TexforgeLibrary | None = None,
+    instance_findings: list[ValidationFinding] | None = None,
+    world_bounds: tuple[Any, Any] | None = None,
+    strict: bool = False,
 ) -> list[ValidationFinding]:
     """Run the full gate and return findings in documented group order.
 
@@ -262,6 +266,21 @@ def run_gate(
             )
 
     if mesh is not None and skeleton is not None:
+        bounds = world_bounds
+        if bounds is None and mesh.vertex_count > 0:
+            bounds = mesh.bounds()
+        findings.extend(
+            check_object_interface(
+                recipe, recipe_label=recipe_label, bounds=bounds, strict=strict
+            )
+        )
+        findings.extend(
+            check_subobjects(
+                recipe,
+                recipe_label=recipe_label,
+                built_names=[surface_range.name for surface_range in mesh.surfaces],
+            )
+        )
         findings.extend(
             check_skin(
                 recipe,
@@ -279,6 +298,12 @@ def run_gate(
                 box_names={box.name for box in recipe.boxes},
             )
         )
+    else:
+        findings.extend(
+            check_object_interface(recipe, recipe_label=recipe_label, strict=strict)
+        )
+    if instance_findings:
+        findings.extend(instance_findings)
 
     findings.extend(
         check_clips(

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from io import BytesIO
+from typing import Any
 
 import numpy as np
 from PIL import Image
@@ -286,3 +287,154 @@ def encode_png(rgba: np.ndarray) -> bytes:
     image = Image.fromarray(rgba, mode="RGBA")
     image.save(buffer, format="PNG", pnginfo=PngImagePlugin.PngInfo())
     return buffer.getvalue()
+
+
+def _transform_positions(positions: np.ndarray, matrix: np.ndarray) -> np.ndarray:
+    homogeneous = np.concatenate(
+        [positions, np.ones((positions.shape[0], 1), dtype=np.float64)], axis=1
+    )
+    return (matrix @ homogeneous.T).T[:, :3]
+
+
+def _axis_rotation(axis: list[float], radians: float) -> np.ndarray:
+    values = np.asarray(axis, dtype=np.float64)
+    norm = float(np.linalg.norm(values))
+    if norm == 0.0:
+        return np.eye(4, dtype=np.float64)
+    x, y, z = values / norm
+    cosine, sine = np.cos(radians), np.sin(radians)
+    one_minus = 1.0 - cosine
+    rotation = np.eye(4, dtype=np.float64)
+    rotation[:3, :3] = np.array(
+        [
+            [
+                cosine + x * x * one_minus,
+                x * y * one_minus - z * sine,
+                x * z * one_minus + y * sine,
+            ],
+            [
+                y * x * one_minus + z * sine,
+                cosine + y * y * one_minus,
+                y * z * one_minus - x * sine,
+            ],
+            [
+                z * x * one_minus - y * sine,
+                z * y * one_minus + x * sine,
+                cosine + z * z * one_minus,
+            ],
+        ]
+    )
+    return rotation
+
+
+def compose_preview_scene(
+    recipe: Recipe,
+    built: Any,
+    instances: list[Any] | None,
+    *,
+    t: float = 0.0,
+):
+    """Merge the parent and every instance into one preview scene.
+
+    Instance transforms place each child mesh; ``t`` applies the declared
+    motion channels as a rotation about the instance origin. Returns
+    ``(mesh, material_source, textures)`` ready for :meth:`RenderScene.build`.
+    """
+    from types import SimpleNamespace
+
+    from beastforge.anim.motion import angle as channel_angle
+    from beastforge.model.recipe import Material
+
+    materials: list[Material] = []
+    textures: list[TextureImage] = []
+    positions: list[np.ndarray] = []
+    normals: list[np.ndarray] = []
+    uv: list[np.ndarray] = []
+    joints: list[np.ndarray] = []
+    weights: list[np.ndarray] = []
+    indices: list[np.ndarray] = []
+    surfaces: list[Any] = []
+    vertex_offset = 0
+    index_offset = 0
+
+    texture_by_name = {texture.material: texture for texture in getattr(built, "textures", [])}
+    for material in recipe.materials:
+        materials.append(material)
+        texture = texture_by_name.get(material.name)
+        if texture is not None:
+            textures.append(texture)
+
+    def append_mesh(mesh, matrix: np.ndarray, owner: str) -> None:
+        nonlocal vertex_offset, index_offset
+        transformed = _transform_positions(mesh.positions, matrix)
+        normal_matrix = matrix[:3, :3]
+        transformed_normals = (normal_matrix @ mesh.normals.T).T
+        lengths = np.linalg.norm(transformed_normals, axis=1)
+        lengths[lengths == 0.0] = 1.0
+        transformed_normals = transformed_normals / lengths[:, None]
+        positions.append(transformed)
+        normals.append(transformed_normals)
+        uv.append(mesh.uv)
+        joints.append(mesh.joints)
+        weights.append(mesh.weights)
+        indices.append(mesh.indices + vertex_offset)
+        for surface_range in mesh.surfaces:
+            from beastforge.geometry.mesh import SurfaceRange
+
+            key = (
+                surface_range.material
+                if not owner
+                else f"{owner}/{surface_range.material}"
+            )
+            surfaces.append(
+                SurfaceRange(
+                    name=surface_range.name if not owner else f"{owner}/{surface_range.name}",
+                    vertex_offset=surface_range.vertex_offset + vertex_offset,
+                    vertex_count=surface_range.vertex_count,
+                    index_offset=surface_range.index_offset + index_offset,
+                    index_count=surface_range.index_count,
+                    material=key,
+                )
+            )
+        vertex_offset += mesh.vertex_count
+        index_offset += mesh.triangle_count
+
+    append_mesh(built.mesh, np.eye(4, dtype=np.float64), "")
+
+    def walk(nodes: list[Any] | None, parent_matrix: np.ndarray) -> None:
+        for node in nodes or []:
+            matrix = parent_matrix @ np.asarray(node.world_matrix, dtype=np.float64)
+            if t != 0.0:
+                origin = matrix[:3, 3].copy()
+                for channel in node.motion:
+                    radians = np.radians(channel_angle(channel, t))
+                    rotation = _axis_rotation(channel.axis, float(radians))
+                    translation = np.eye(4, dtype=np.float64)
+                    translation[:3, 3] = origin
+                    inverse = np.eye(4, dtype=np.float64)
+                    inverse[:3, 3] = -origin
+                    matrix = translation @ rotation @ inverse @ matrix
+            append_mesh(node.built.mesh, matrix, node.path)
+            for material in node.built.recipe.materials:
+                key = f"{node.path}/{material.name}"
+                materials.append(material.model_copy(update={"name": key}))
+                texture = {item.material: item for item in node.textures}.get(material.name)
+                if texture is not None:
+                    from dataclasses import replace
+
+                    textures.append(replace(texture, material=key))
+            walk(node.children, matrix)
+
+    walk(instances, np.eye(4, dtype=np.float64))
+    from beastforge.geometry.mesh import Mesh
+
+    combined = Mesh(
+        positions=np.concatenate(positions, axis=0),
+        normals=np.concatenate(normals, axis=0),
+        uv=np.concatenate(uv, axis=0),
+        joints=np.concatenate(joints, axis=0),
+        weights=np.concatenate(weights, axis=0),
+        indices=np.concatenate(indices, axis=0),
+        surfaces=surfaces,
+    )
+    return combined, SimpleNamespace(materials=materials), textures

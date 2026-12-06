@@ -107,6 +107,17 @@ uv run beastforge character studio
 
 # Build the publishable static bundle
 uv run beastforge view --export site --force --no-browser
+
+# Compose an object from versioned library objects
+uv run beastforge validate cart
+uv run beastforge render cart -o /tmp/objects
+uv run beastforge objects show cart
+uv run beastforge objects list --status active
+
+# Publish and verify the catalog and a package
+uv run beastforge catalog build
+uv run beastforge catalog verify
+uv run beastforge objects package wooden-crate@1.1.0 -o /tmp/packages
 ```
 
 Generated outputs are a pair:
@@ -119,6 +130,31 @@ Generated outputs are a pair:
 The `.glb` embeds the rendered texforge texture set; no loose texture files are
 written. `render` runs the full validation gate before it commits the pair and
 refuses to overwrite existing outputs unless `--force` is passed.
+
+## Composable objects
+
+Objects can be composed from other objects without a second generator:
+
+- `parts[]` is the **structural** axis: a preset bound to bones, merged into the
+  parent skin.
+- `instances[]` is the **spatial** axis: `{name, object: "name@x.y.z", attach,
+  transform, overrides, motion}`. Each child keeps its own root, skeleton, mesh
+  and materials and becomes its own GLB node subtree. It never contributes clips
+  or events.
+- `library/objects/<name>/<version>.yaml` stores immutable object versions;
+  legacy `library/<category>/<name>.yaml` files keep working until adopted.
+- The `object:` block declares `origin`, `up`, `forward`, `unit`, `bounds` and the
+  ordered `subobjects[]` primitive list. `beastforge objects adopt NAME` drafts a
+  reviewable block for a legacy recipe.
+- `instances[].motion[]` declares `spin`, `yaw` or `oscillate`. It is published as
+  a global-time control channel in manifest 1.3; the GLB carries no track, so a
+  runtime can change the rate without re-baking.
+- `beastforge catalog build` writes the committed `library/catalog.json` with each
+  object's `sha256(model.glb)` fingerprint. `catalog verify` is the CI drift gate.
+- `beastforge objects package NAME@VERSION` writes the six-file package
+  (`recipe.yaml`, `model.glb`, `manifest.json`, `thumbnail.png`, `LICENCE`,
+  `provenance.json`) plus a deterministic `ZIP_STORED` archive.
+
 
 ## Configuration
 

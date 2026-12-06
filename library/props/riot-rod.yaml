@@ -11,6 +11,21 @@ params: []
 
 budgets: {vertices: 1000, bones: 8, triangles: 2000, max_clip_ticks: 600}
 
+# drafted by beastforge objects adopt; review before committing
+object:
+  origin:
+  - 0.0
+  - 0.0
+  - 0.0
+  bounds: auto
+  subobjects:
+  - shaft
+  - grip
+  - band-low
+  - band-high
+  - pommel
+  - collar
+  - striking-head
 skeleton:
   root: root
   bones:
