@@ -68,46 +68,78 @@ surfaces:
       taper: {start: 1.0, end: 0.72}
     material: armor
   - name: left-wing
-    mode: sweep
-    kind: limb-tube
-    bones: [wing-l-root, wing-l-tip]
-    rings: 8
-    segments: 8
-    radius: {start: 0.4, end: 0.12}
-    modifiers:
-      squash: [1.0, 0.22, 1.0]
+    mode: extrude
+    kind: extruded-solid
+    bones: [wing-l-root]
+    rigid_bone: wing-l-root
+    depth: 0.16
+    rotation: [0, 0, -3.7]
+    outline:
+      plane: XZ
+      path: "M 0 -0.24 L 0.40 -0.10 Q 0.55 -0.03 0.66 0.06 L 0.62 0.20 L 0.45 0.34 L 0 0.40 Z M 0.14 0.08 L 0.34 0.12 L 0.22 0.24 Z"
     material: armor
   - name: right-wing
-    mode: sweep
-    kind: limb-tube
-    bones: [wing-r-root, wing-r-tip]
-    rings: 8
-    segments: 8
-    radius: {start: 0.4, end: 0.12}
-    modifiers:
-      squash: [1.0, 0.22, 1.0]
+    mode: extrude
+    kind: extruded-solid
+    bones: [wing-r-root]
+    rigid_bone: wing-r-root
+    depth: 0.16
+    rotation: [0, 0, 3.7]
+    outline:
+      plane: XZ
+      path: "M 0 -0.24 L -0.40 -0.10 Q -0.55 -0.03 -0.66 0.06 L -0.62 0.20 L -0.45 0.34 L 0 0.40 Z M -0.14 0.08 L -0.34 0.12 L -0.22 0.24 Z"
     material: armor
-  - name: left-wing-pod
-    mode: sweep
-    kind: rigid-part
+  - name: left-winglet
+    mode: extrude
+    kind: extruded-solid
     bones: [wing-l-tip]
     rigid_bone: wing-l-tip
-    rings: 4
-    segments: 8
-    radius: {start: 0.15, end: 0.15}
-    modifiers:
-      squash: [0.55, 0.55, 1.35]
+    rotation: [0, 0, -12]
+    outline:
+      plane: XZ
+      points:
+        - [-0.035, -0.16]
+        - [0.035, -0.16]
+        - [0.035, 0.14]
+        - [0.00, 0.18]
+        - [-0.035, 0.14]
+    outline_end:
+      points:
+        - [-0.025, -0.12]
+        - [0.025, -0.12]
+        - [0.025, 0.10]
+        - [0.00, 0.13]
+        - [-0.025, 0.10]
+    scale: {start: [1.0, 1.0], end: [0.9, 0.9]}
+    axis:
+      points: [[0.00, 0.00, 0.00], [0.02, 0.03, -0.18], [0.05, 0.08, -0.36]]
+      samples: 8
     material: trim
-  - name: right-wing-pod
-    mode: sweep
-    kind: rigid-part
+  - name: right-winglet
+    mode: extrude
+    kind: extruded-solid
     bones: [wing-r-tip]
     rigid_bone: wing-r-tip
-    rings: 4
-    segments: 8
-    radius: {start: 0.15, end: 0.15}
-    modifiers:
-      squash: [0.55, 0.55, 1.35]
+    rotation: [0, 0, 12]
+    outline:
+      plane: XZ
+      points:
+        - [-0.035, -0.16]
+        - [0.035, -0.16]
+        - [0.035, 0.14]
+        - [0.00, 0.18]
+        - [-0.035, 0.14]
+    outline_end:
+      points:
+        - [-0.025, -0.12]
+        - [0.025, -0.12]
+        - [0.025, 0.10]
+        - [0.00, 0.13]
+        - [-0.025, 0.10]
+    scale: {start: [1.0, 1.0], end: [0.9, 0.9]}
+    axis:
+      points: [[0.00, 0.00, 0.00], [0.02, 0.03, -0.18], [0.05, 0.08, -0.36]]
+      samples: 8
     material: trim
   - name: left-engine
     mode: sweep

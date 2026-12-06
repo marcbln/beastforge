@@ -171,7 +171,8 @@ fix the exact path. Common fixes:
 | `clip-event-out-of-range` | Move the event inside the clip duration |
 | `volume-missing-hit` | Add a `role: hit` volume |
 | `material-unresolved` | Reference a texforge recipe by name |
-| `surface-unsupported-mode` | Use `mode: sweep` |
+| `surface-unsupported-mode` | Use `mode: sweep` (tubes) or `mode: extrude` + `kind: extruded-solid` (shaped solids) |
+| `surface-self-intersection` | Keep outline rings nested and non-crossing, or reduce extrusion-axis curvature |
 | `box-bone-missing` / `box-size-invalid` | Fix the box's bone or positive size |
 | `box-material-unresolved` | Declare the box material in `materials[]` |
 | `budget-exceeded` | Reduce geometry or raise a budget deliberately |

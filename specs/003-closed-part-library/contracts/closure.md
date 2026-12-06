@@ -50,6 +50,13 @@ indices and zero-length edges are always degenerate regardless of epsilon.
 - `swept-solid` and `shell` parts call `sweep_surface(..., caps=True)`.
   `limb-tube` and `torso-shell` are aliases for the same closed construction.
 - `rigid-part` uses the existing capped `rigid_surface`.
+- `extruded-solid` (with `mode: extrude`) builds a closed solid from a 2D
+  outline: an ear-clipped cap on the start and end section, plus one quad wall
+  per ring. A path may contain holes; each hole is bridged into its island
+  before ear clipping. Multi-section morphs and a curved `axis` only change the
+  ring positions, not the topology: the caps still close both ends. Ear
+  clipping keeps concave and perforated outlines closed; a fan is only valid
+  for convex, hole-free rings.
 - A cap is a triangle fan from the path endpoint to the first/last ring. The ring
   is planar and star-shaped about its centre, so the fan closes the end without a
   new algorithm.

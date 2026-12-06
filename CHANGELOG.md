@@ -8,6 +8,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Extruded solids.** A new `mode: extrude` / `kind: extruded-solid` surface
+  builds a closed solid from a 2D outline and a depth. An outline is either
+  `outline.points` (metres, closed implicitly, optional Catmull-Rom smoothing)
+  or an SVG-style `outline.path` (`M/L/H/V/C/S/Q/T/A/Z`, absolute or relative).
+  Add `outline.plane` (`XY`, `XZ`, `YZ`), `depth`, `center`, and `rotation`.
+  Caps are ear-clipped, so concave outlines stay closed and outward-wound.
+  Extruded surfaces bind rigidly to one bone. Use it for winglets, fins, blades,
+  plates, and panels that a round sweep can only approximate as an ellipsoid.
+- **Perforated, morphed, and curved extrusions.** An `outline.path` may carry
+  any number of closed subpaths; containment decides islands and holes, and
+  ear clipping bridges each hole into its island so the solid stays closed.
+  `outline_end` morphs to a second silhouette and `scale: {start, end}` scales
+  the sections; `stations` handles three or more sections with optional `at`
+  positions. Morph stations may list their holes in any order: rings are
+  matched by nesting depth and nearest centroid. `axis` replaces `depth` with
+  a curved extrusion path (`[u, v, w]` points in the outline frame, optional
+  Catmull-Rom `samples`) and rotation-minimising section frames. The gate
+  rejects unmatched morph rings, crossing rings, `depth` + `axis` together,
+  and an axis that folds a cross-section through an earlier one
+  (`surface-self-intersection`).
 - **`ash-crowned-colossus`** — a crown-forged siege mech boss built from closed
   boxes: slab armour, shoulder missile pods, twin arm cannons, hazard bands and
   an orange furnace lens. `land` medium, two weak points, five clips.
@@ -26,6 +46,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ignore the new field. Manifests are unchanged.
 
 ### Changed
+- **`siege-gunship` wings.** The main wings and the four wingtip pods are now
+  extruded planforms/blades instead of squashed capsules, so the tips read as
+  canted fins rather than ellipsoids. The wing's leading edge is a quadratic
+  path curve, both wings carry a lightening hole, and the wingtip pods are
+  spanwise tapered fins with a gently curved axis and a narrower tip section.
 - **Player chrome.** The stage now wears a video-player overlay: a large
   play/pause control and a YouTube-style progress bar sit on top of the WebGL
   canvas, with the clip chips and event marks in the bottom bar. The chrome fades

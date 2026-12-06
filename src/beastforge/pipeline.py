@@ -11,6 +11,7 @@ from typing import Any
 
 from beastforge.anim.bake import BakedClip, bake_clips
 from beastforge.geometry.box import build_box
+from beastforge.geometry.extrude import build_extrusion
 from beastforge.geometry.mesh import Mesh, append_surface
 from beastforge.geometry.rigid import build_rigid_part
 from beastforge.geometry.shell import build_torso_shell
@@ -40,7 +41,9 @@ class BuiltCreature:
 
 
 def _append(mesh: Mesh, surface, skeleton: BuiltSkeleton, seed: str) -> None:
-    if surface.kind == "rigid-part":
+    if surface.mode == "extrude":
+        geometry = build_extrusion(surface, skeleton)
+    elif surface.kind == "rigid-part":
         geometry = build_rigid_part(surface, skeleton, seed)
     elif surface.kind in {"torso-shell", "shell"}:
         geometry = build_torso_shell(surface, skeleton, seed)

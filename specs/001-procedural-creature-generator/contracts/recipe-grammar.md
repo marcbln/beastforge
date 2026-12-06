@@ -142,8 +142,8 @@ skeleton:
 ```yaml
 surfaces:
   - name: body
-    mode: sweep                # v1: only sweep; metaball is rejected explicitly
-    kind: torso-shell          # limb-tube | torso-shell | rigid-part
+    mode: sweep                # sweep | extrude; metaball is rejected explicitly
+    kind: torso-shell          # limb-tube | torso-shell | rigid-part | extruded-solid
     bones: [spine-01, head]    # ordered binding bones (must exist; contiguous)
     rings: 12
     segments: 16
@@ -175,7 +175,27 @@ surfaces:
     segments: 6
     radius: {start: 0.22, end: 0.22}
     material: chitin
+
+  - name: winglet
+    mode: extrude
+    kind: extruded-solid
+    bones: [wing-tip]
+    rigid_bone: wing-tip       # extruded solids are rigid
+    outline:
+      plane: YZ                # XY | XZ | YZ
+      path: "M 0 -0.18 L 0 0.12 Q 0.24 0.16 0.30 0.10 L 0.32 -0.04 Z M 0.10 0.02 L 0.22 0.04 L 0.16 0.10 Z"
+      # or: points: [[x, y], ...] with samples > 0 for a spline
+      # second and later subpaths are holes by containment
+    outline_end:               # optional morph target (two-section form)
+      path: "M 0 -0.14 L 0 0.10 Q 0.20 0.13 0.26 0.08 L 0.28 -0.03 Z M 0.09 0.02 L 0.19 0.03 L 0.14 0.08 Z"
+    scale: {start: [1.0, 1.0], end: [0.7, 0.8]}
+    depth: 0.07                # or replace depth with axis.points
+    material: trim
 ```
+
+`outline_end` + `scale` are the two-section shorthand. For three or more
+sections use `stations` (mutually exclusive with `outline_end`/`scale`):
+`[{at: 0, scale: [1, 1]}, {at: 0.5, outline: {...}}, {at: 1, scale: [0.5, 0.5]}]`.
 
 - Limbs are continuous swept tubes; torsos are ring shells bound along the spine
   (FR-015). Rigid parts bind to exactly one bone and do not deform (FR-016).
@@ -186,8 +206,25 @@ surfaces:
   texforge textures tile without manual mapping (FR-018).
 - Silhouette modifiers (`taper`, `twist`, `radial_noise`, `squash`, `scale`) are
   seeded and deterministic (FR-019).
-- Any `mode` other than `sweep` is rejected with `surface-unsupported-mode`
-  (FR-020) — no silent substitution.
+- `mode: extrude` turns a closed 2D outline into a solid: `outline.points`
+  (optional Catmull-Rom spline) or `outline.path` (SVG `M/L/H/V/C/S/Q/T/A/Z`),
+  a `plane`, and either a positive `depth` or an `axis`. A path may contain any
+  number of subpaths; containment decides islands and holes. Caps are
+  ear-clipped with hole bridging, so concave and perforated outlines stay
+  closed and outward-wound.
+- `outline_end` morphs to a second silhouette and `scale: {start, end}` scales
+  the sections; `stations` does the same for three or more sections with
+  optional `at` positions. Morph stations must share islands and holes, but
+  ring order is free: they are matched by nesting depth and nearest centroid.
+  Morphing resamples silhouettes by arc length, preserving the authored start.
+- `axis.points` are `[u, v, w]` in the outline frame (`w` along the normal),
+  optionally resampled with Catmull-Rom `samples`. Sections use
+  rotation-minimising frames. `axis` and `depth` are mutually exclusive. An
+  axis that folds a cross-section through an earlier one is rejected with
+  `surface-self-intersection` (distribute the bend or shrink the section).
+- Extruded surfaces bind rigidly to one bone.
+- Any `mode` other than `sweep` or `extrude` is rejected with
+  `surface-unsupported-mode` (FR-020) — no silent substitution.
 
 ## 6a. `boxes` (optional, props)
 

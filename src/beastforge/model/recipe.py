@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 if TYPE_CHECKING:
     from beastforge.model.parts import PartInstance
 
+Vec2 = Annotated[list[float], Field(min_length=2, max_length=2)]
 Vec3 = Annotated[list[float], Field(min_length=3, max_length=3)]
 Quat = Annotated[list[float], Field(min_length=4, max_length=4)]
 
@@ -87,6 +88,66 @@ class RadiusProfile(StrictModel):
     end: float
 
 
+class Silhouette(StrictModel):
+    """One or more closed 2D rings used as an extruded cross-section.
+
+    Set exactly one of ``points`` or ``path``. ``points`` are metres and the
+    polygon is implicitly closed (do not repeat the first point); ``samples`` >
+    0 resamples them as a closed centripetal Catmull-Rom spline. ``path`` is an
+    SVG-style command string (``M/L/H/V/C/S/Q/T/A/Z``, absolute or relative);
+    for a path, ``samples`` is the flattening steps per curve segment (0 uses
+    12). The first subpath is the outer ring and the rest are holes; nesting is
+    resolved by containment, so an island inside a hole is legal too.
+    """
+
+    points: Annotated[list[list[float]], Field(min_length=3)] | None = None
+    path: str | None = None
+    samples: int = 0
+
+
+class Outline(Silhouette):
+    """A silhouette placed in a named plane (``mode: extrude``)."""
+
+    plane: Literal["XY", "XZ", "YZ"] = "XY"
+
+
+class ScaleRange(StrictModel):
+    """A linear 2D scale profile applied to every cross-section."""
+
+    start: Vec2 = Field(default_factory=lambda: [1.0, 1.0])
+    end: Vec2 = Field(default_factory=lambda: [1.0, 1.0])
+
+
+class Axis(StrictModel):
+    """The path the cross-sections follow through the extrusion.
+
+    Points are ``[u, v, w]`` in the outline's own frame: ``u`` and ``v`` lie in
+    the outline plane and ``w`` runs along its normal. The first point is the
+    centre of the start cap and the last point is the centre of the end cap.
+    ``samples`` > 0 resamples the waypoints as a Catmull-Rom path with that many
+    cross-sections (0 keeps the waypoints as-is).
+    """
+
+    points: Annotated[list[Vec3], Field(min_length=2)]
+    samples: int = 0
+
+
+class Station(StrictModel):
+    """A cross-section along the extrusion: silhouette and/or 2D scale.
+
+    An omitted ``outline`` inherits the previous station (and the surface
+    ``outline`` before the first one); an omitted ``scale`` inherits the
+    previous station's scale, starting at ``[1, 1]``. ``at`` is the normalised
+    arc-length position along the axis (0 start, 1 end); omitted stations are
+    spaced evenly. A station silhouette has no plane of its own; it uses the
+    surface outline's plane.
+    """
+
+    at: float | None = None
+    outline: Silhouette | None = None
+    scale: Vec2 | None = None
+
+
 class Surface(StrictModel):
     """A skinned body region bound to bones at construction time."""
 
@@ -97,10 +158,20 @@ class Surface(StrictModel):
     rigid_bone: str | None = None
     rings: int = 1
     segments: int = 1
-    radius: RadiusProfile | Annotated[list[float], Field(min_length=1)]
+    radius: RadiusProfile | Annotated[list[float], Field(min_length=1)] | None = None
     blend: float = 0.25
     modifiers: Modifiers = Field(default_factory=Modifiers)
     material: str | None = None
+    # ``mode: extrude`` only: a closed outline swept through ``depth`` or along
+    # ``axis``, optionally morphed and scaled from station to station.
+    outline: Outline | None = None
+    outline_end: Silhouette | None = None
+    stations: Annotated[list[Station], Field(min_length=2)] | None = None
+    scale: ScaleRange | None = None
+    axis: Axis | None = None
+    depth: float | None = None
+    center: Vec3 = Field(default_factory=lambda: [0.0, 0.0, 0.0])
+    rotation: Vec3 = Field(default_factory=lambda: [0.0, 0.0, 0.0])
 
 
 class Box(StrictModel):

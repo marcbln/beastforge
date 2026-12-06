@@ -105,9 +105,11 @@ skeleton:
 
 ## Surfaces
 
-The only v1 mode is `sweep`. Kinds are `swept-solid`, `shell`, and `rigid-part`;
-`limb-tube` and `torso-shell` remain accepted aliases. Every kind is capped and
-therefore closed.
+Surfaces have two modes. `sweep` turns a cross-section into a tube along a bone
+chain; `extrude` turns a closed 2D outline into a shaped solid. Swept kinds are
+`swept-solid`, `shell`, and `rigid-part`; extruded surfaces use
+`extruded-solid`. `limb-tube` and `torso-shell` remain accepted aliases. Every
+kind is capped and therefore closed.
 
 ```yaml
 surfaces:
@@ -136,15 +138,69 @@ surfaces:
     segments: 6
     radius: {start: 0.22, end: 0.22}
     material: chitin
+
+  - name: winglet
+    mode: extrude
+    kind: extruded-solid
+    bones: [wing-tip]
+    rigid_bone: wing-tip
+    depth: 0.07
+    rotation: [0, 0, -12]
+    outline:
+      plane: YZ
+      path: "M 0 -0.18 L 0 0.12 L 0.10 0.14 Q 0.24 0.16 0.30 0.10 L 0.32 -0.04 L 0.18 -0.16 Z"
+    material: trim
+```
+
+Or as a point list, optionally smoothed as a closed spline:
+
+```yaml
+    outline:
+      plane: YZ
+      samples: 16
+      points: [[0, -0.18], [0, 0.12], [0.10, 0.14], [0.30, 0.10], [0.32, -0.04], [0.18, -0.16]]
+```
+
+A silhouette may carry holes, morph from one shape to another, scale across the
+extrusion, and follow a curved axis:
+
+```yaml
+  - name: blade
+    mode: extrude
+    kind: extruded-solid
+    bones: [blade-tip]
+    rigid_bone: blade-tip
+    outline:
+      plane: XZ
+      path: "M -0.5 -0.2 L 0.5 -0.2 L 0.5 0.2 L -0.5 0.2 Z M -0.1 -0.05 L 0.1 -0.05 L 0.1 0.05 L -0.1 0.05 Z"
+    outline_end:
+      path: "M -0.3 -0.1 L 0.3 -0.1 L 0.3 0.1 L -0.3 0.1 Z M -0.05 -0.02 L 0.05 -0.02 L 0.05 0.02 L -0.05 0.02 Z"
+    scale: {start: [1.0, 1.0], end: [0.6, 0.5]}
+    axis:
+      points: [[0, 0, -0.05], [0.1, 0.02, 0.15], [0.25, 0.05, 0.35]]
+      samples: 12
+```
+
+For three or more sections, replace `outline_end` and `scale` with explicit
+stations (they are mutually exclusive):
+
+```yaml
+    outline: {plane: XZ, path: "..."}
+    stations:
+      - {at: 0.0, scale: [1.0, 1.0]}
+      - {at: 0.5, outline: {path: "..."}, scale: [0.8, 0.9]}
+      - {at: 1.0, scale: [0.35, 0.5]}
 ```
 
 - A limb/torso is a continuous sweep along its bone chain. Skin weights are
   assigned at construction: 1–2 influences, blended across joints with a
   clamped smoothstep, normalized to 1.0.
 - `blend` is a joint-band fraction; it is clamped to at most `0.35 * bone_length`.
-- `radius` is a `{start, end}` linear profile or a per-position list.
+- `radius` is a `{start, end}` linear profile or a per-position list; it is
+  required by `sweep` and ignored by `extrude`.
 - `rings` is the number of cross-sections; `segments` is the number of radial
-  samples. Both must be positive (rings ≥ 2, segments ≥ 3).
+  samples. Both must be positive (rings ≥ 2, segments ≥ 3). `rings`, `segments`,
+  `blend`, and `modifiers` apply to `sweep` only.
 - UVs are emitted by the sweep: `U` along the sweep and `V` around it. The
   closing radial column is duplicated at `V = 1`, so the last quad wraps
   forward; caps project a small texture disc rather than collapsing the rim
@@ -152,7 +208,51 @@ surfaces:
 - Silhouette modifiers are seeded and deterministic: `taper`, `twist`,
   `radial_noise`, `squash`, `scale`.
 - A rigid part binds to exactly one bone with weight 1.0 and is capped.
-- Any `mode` other than `sweep` is rejected with `surface-unsupported-mode`.
+- An extruded surface is the shaped alternative: author the silhouette you want
+  in a plane and give it a thickness. `outline` is either `points` (metres,
+  closed implicitly) or an SVG-style `path`; `plane` is `XY`, `XZ`, or `YZ`.
+  `depth` is the straight thickness along the plane normal, centred on the bone.
+- `path` accepts `M`/`L`/`H`/`V`/`C`/`S`/`Q`/`T`/`A`/`Z`, absolute or relative,
+  with implicit repeated linetos after `M`. It may contain any number of closed
+  subpaths; `Z` is optional because a fill closes implicitly. Curves flatten at
+  `samples` steps per segment (`0` → 12).
+- Subpath nesting is decided by containment, not by order: a ring inside an odd
+  number of other rings is a hole, and an island inside a hole is solid again.
+  Holes may be any shape; the gate rejects rings that cross or leave no island
+  area. Ear-clipping bridges each hole into its island, so a perforated outline
+  stays one closed, outward-wound solid.
+- `points` with `samples > 0` are resampled as a closed centripetal
+  Catmull-Rom spline; `samples: 0` keeps the authored polygon crisp.
+- `outline_end` morphs the section from `outline` to the end silhouette. Both
+  must contain the same islands and holes, but may list them in **any order**:
+  rings are matched by nesting depth and nearest centroid. The builder resamples
+  them by arc length only when the silhouettes differ, keeping the authored
+  first point as the seam. A plain extrusion therefore keeps its crisp corners.
+- `scale: {start: [su, sv], end: [su, sv]}` scales every section linearly.
+  Scaling is applied in the outline plane before the axis frame, about the
+  outline origin `(0, 0)`; use `center` to move the pivot.
+- Use `stations` instead of `outline_end`/`scale` for three or more sections.
+  A station may override `outline` and `scale`; an omitted field inherits.
+  `at` is the normalised arc-length position along the axis; omitted positions
+  are evenly spaced. A station silhouette has no `plane`; it uses the surface
+  outline's plane.
+- `axis` replaces `depth` (setting both is rejected) with a curved extrusion
+  path. Points are `[u, v, w]` in the outline frame — `u`/`v` lie in the plane
+  and `w` runs along its normal. The first point is the centre of the start
+  cap. `samples > 0`
+  resamples the waypoints as a Catmull-Rom path with that many cross-sections.
+  Cross-sections use rotation-minimising frames, so a curved axis does not spin
+  the silhouette. The gate rejects a bend tight enough to fold one cross-section
+  through an earlier one (`surface-self-intersection`); distribute the curve
+  over more samples or reduce the section size instead of fixing it in render.
+- `center` and `rotation` (degrees, X then Y then Z) offset the finished
+  extrusion in bone space, like a box. `rotation` is applied after the axis.
+- Extruded caps are ear-clipped with hole bridging, so concave and perforated
+  outlines stay one closed solid. Extruded surfaces are rigid: exactly one bone,
+  weight 1.0. A wing, fin, blade, armour plate, or panel is a shape, not a
+  deformed tube.
+- Any `mode` other than `sweep` or `extrude` is rejected with
+  `surface-unsupported-mode`.
 - Every surface must be a closed solid. Caps are unconditional; there is no
   `open` or `two-sided` option.
 
@@ -427,6 +527,9 @@ so they cannot shorten a rigid part.
 
 - A belt, band, or cuff must be a short **swept** part between two closely spaced
   bones — see `humanoid-belt` (`@top` → `@low`) and `cloth-strip`.
+- A rigid shape that is not a capsule (a winglet, fin, blade, or plate) is an
+  **extruded** surface, not a squashed capsule. Squashing a circle only ever
+  produces an ellipsoid; an outline produces the silhouette you drew.
 - Offsets are in world axes. A vertical part is widened by `squash-x`/`squash-z`;
   a forward-pointing foot (bone rotated -90° about X) is widened by
   `squash-x` and flattened by `squash-y`.

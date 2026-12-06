@@ -361,22 +361,27 @@
         "name",
         "mode",
         "kind",
-        "bones",
-        "radius"
+        "bones"
       ],
       "properties": {
         "name": {
           "$ref": "#/$defs/identifier"
         },
         "mode": {
-          "const": "sweep",
-          "description": "Only sweep in v1; other values are rejected with surface-unsupported-mode."
+          "enum": [
+            "sweep",
+            "extrude"
+          ],
+          "description": "sweep builds a tube along bones; extrude builds a solid from outline + depth."
         },
         "kind": {
           "enum": [
             "limb-tube",
             "torso-shell",
-            "rigid-part"
+            "rigid-part",
+            "swept-solid",
+            "shell",
+            "extruded-solid"
           ]
         },
         "bones": {
@@ -437,6 +442,77 @@
         },
         "material": {
           "$ref": "#/$defs/identifier"
+        },
+        "outline": {
+          "$ref": "#/$defs/outline"
+        },
+        "depth": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Straight extrusion thickness in metres (mode: extrude); mutually exclusive with axis."
+        },
+        "center": {
+          "$ref": "#/$defs/vec3"
+        },
+        "rotation": {
+          "$ref": "#/$defs/vec3"
+        },
+        "outline_end": {
+          "$ref": "#/$defs/silhouette",
+          "description": "Two-section morph target; mutually exclusive with stations."
+        },
+        "stations": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/station"
+          },
+          "description": "Three or more cross-sections along the axis; mutually exclusive with outline_end/scale."
+        },
+        "scale": {
+          "$ref": "#/$defs/scaleRange",
+          "description": "Linear 2D scale profile applied across the extrusion; mutually exclusive with stations."
+        },
+        "axis": {
+          "$ref": "#/$defs/axis",
+          "description": "Curved extrusion axis; mutually exclusive with depth."
+        }
+      }
+    },
+    "outline": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "points": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          },
+          "description": "Closed 2D outline in metres; do not repeat the first point. Set exactly one of points/path."
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "SVG-style path (M/L/H/V/C/S/Q/T/A/Z, absolute or relative) with one or more closed subpaths. Containment decides islands and holes, so a second subpath nested in the first becomes a hole. Set exactly one of points/path."
+        },
+        "plane": {
+          "enum": [
+            "XY",
+            "XZ",
+            "YZ"
+          ],
+          "description": "Plane the outline lives in; the solid is extruded along its normal unless axis is set."
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "For points: >0 resamples a closed Catmull-Rom spline. For path: flattening steps per curve (0 uses 12)."
         }
       }
     },
@@ -1002,6 +1078,108 @@
           "items": {
             "$ref": "#/$defs/autoBehaviour"
           }
+        }
+      }
+    },
+    "silhouette": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "points": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          },
+          "description": "Closed 2D ring in metres; do not repeat the first point. Set exactly one of points/path."
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "SVG-style path (M/L/H/V/C/S/Q/T/A/Z, absolute or relative) with one or more closed subpaths. Containment decides islands and holes. Set exactly one of points/path."
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "For points: >0 resamples a closed Catmull-Rom spline. For path: flattening steps per curve (0 uses 12)."
+        }
+      }
+    },
+    "scaleRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "description": "[su, sv] scale of the start section; defaults to [1, 1]."
+        },
+        "end": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "description": "[su, sv] scale of the end section; defaults to [1, 1]."
+        }
+      }
+    },
+    "axis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "points"
+      ],
+      "properties": {
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/vec3"
+          },
+          "description": "Cross-section centres as [u, v, w] in the outline frame: u and v lie in the plane, w runs along its normal. First point is the start cap."
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 0,
+          "description": ">0 resamples the waypoints as a Catmull-Rom path with that many cross-sections (0 keeps the waypoints)."
+        }
+      }
+    },
+    "station": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Normalised position along the axis (0 start, 1 end); omitted stations are spaced evenly."
+        },
+        "outline": {
+          "$ref": "#/$defs/silhouette"
+        },
+        "scale": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "description": "[su, sv] scale at this station; defaults to [1, 1] or the previous station."
         }
       }
     }

@@ -49,7 +49,9 @@ class SurfaceGeometry:
     indices: np.ndarray
 
 
-def _radius_at(radius: RadiusProfile | list[float], u: float) -> float:
+def _radius_at(radius: RadiusProfile | list[float] | None, u: float) -> float:
+    if radius is None:
+        raise ValueError("a swept surface needs a radius profile")
     if isinstance(radius, RadiusProfile):
         return float(radius.start + (radius.end - radius.start) * u)
     values = [float(value) for value in radius]

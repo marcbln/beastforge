@@ -33,11 +33,12 @@ neither fails with `recipe-empty-geometry`. A root-only skeleton is valid.
 The existing `limb-tube` and `torso-shell` kinds remain accepted. Presets use the
 anatomy-neutral names:
 
-| Public kind | Alias | Builder |
-|-------------|-------|---------|
-| `swept-solid` | `limb-tube` | `sweep_surface(..., caps=True)` |
-| `shell` | `torso-shell` | `sweep_surface(..., caps=True)` |
-| `rigid-part` | — | `rigid_surface(...)` (already capped) |
+| Public kind | Alias | Mode | Builder |
+|-------------|-------|------|---------|
+| `swept-solid` | `limb-tube` | `sweep` | `sweep_surface(..., caps=True)` |
+| `shell` | `torso-shell` | `sweep` | `sweep_surface(..., caps=True)` |
+| `rigid-part` | — | `sweep` | `rigid_surface(...)` (already capped) |
+| `extruded-solid` | — | `extrude` | `build_extrusion(...)`, ear-clipped caps with hole bridging |
 
 No validation rule requires a torso, a limb, a chain, or a part family. A hull, a
 wing, a turret, and a leg are all just closed parts.
