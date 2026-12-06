@@ -20,3 +20,6 @@ hard-to-reverse technical decisions, one file per decision named
 | [261130-10](ADR__261130-10__biped-anatomy-and-fighter-moves.md) | A biped anatomy and two data-first move generators | 2026-11-30 |
 | [261202-11](ADR__261202-11__creature-medium-and-derived-physics.md) | A creature declares its medium; the manifest derives physics | 2026-12-02 |
 | [261202-12](ADR__261202-12__faces-as-closed-solid-parts.md) | A face is closed-solid geometry, not a painted texture | 2026-12-02 |
+| [261206-13](ADR__261206-13__object-package-contract.md) | An object is a versioned package with a declared interface | 2026-12-06 |
+| [261206-14](ADR__261206-14__structural-parts-and-spatial-instances.md) | Structural parts and spatial instances are two composition axes | 2026-12-06 |
+| [261206-15](ADR__261206-15__instance-motion-as-control-channels.md) | Instance motion is a control channel on global time | 2026-12-06 |
