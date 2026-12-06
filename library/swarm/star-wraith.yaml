@@ -1,0 +1,200 @@
+meta:
+  name: star-wraith
+  description: "A void angler: an indigo mantle trailing four cold streamers, a ring of pale eyes above a lamprey maw, and one glowing lure orb held out on a whip stalk to bait pilots into the dark."
+  category: swarm
+  medium: air
+  tags: [swarm, alien, angler, void, lure, brood, star-void]
+  author: canyon-strike
+  tested_with: "0.5.0"
+  version: "1.0.0"
+
+params:
+  - {name: mantle-scale, type: float, default: 1.0, min: 0.6, max: 1.6, unit: ratio,
+     description: "Uniform mantle and streamer scale."}
+  - {name: seed, type: int, default: 8088, min: 0, max: 1000000,
+     description: "Deterministic noise seed."}
+
+budgets: {vertices: 18000, bones: 48, triangles: 45000, max_clip_ticks: 600}
+
+skeleton:
+  root: root
+  bones:
+    - {name: root, parent: null,
+       rest: {translation: [0, 0.8, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: mantle-base, parent: root,
+       rest: {translation: [0, 0.02, 0.04], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: mantle-mid, parent: mantle-base,
+       rest: {translation: [0, 0.2, 0.02], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: mantle-crown, parent: mantle-mid,
+       rest: {translation: [0, 0.18, 0.02], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: maw, parent: mantle-base,
+       rest: {translation: [0, -0.08, -0.26], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: eye-l, parent: mantle-crown,
+       rest: {translation: [0.16, -0.02, -0.26], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: eye-r, parent: mantle-crown,
+       rest: {translation: [-0.16, -0.02, -0.26], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: stalk-1, parent: mantle-crown,
+       rest: {translation: [0, 0.1, -0.2], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: stalk-2, parent: stalk-1,
+       rest: {translation: [0, 0.06, -0.34], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: lure, parent: stalk-2,
+       rest: {translation: [0, -0.08, -0.26], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: s1-a, parent: mantle-base,
+       rest: {translation: [0.22, -0.06, 0.2], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: s1-b, parent: s1-a,
+       rest: {translation: [0.1, -0.26, 0.14], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: s1-c, parent: s1-b,
+       rest: {translation: [0.04, -0.3, 0.1], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: s2-a, parent: mantle-base,
+       rest: {translation: [-0.22, -0.06, 0.2], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: s2-b, parent: s2-a,
+       rest: {translation: [-0.1, -0.26, 0.14], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: s2-c, parent: s2-b,
+       rest: {translation: [-0.04, -0.3, 0.1], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: s3-a, parent: mantle-base,
+       rest: {translation: [0.1, -0.04, 0.32], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: s3-b, parent: s3-a,
+       rest: {translation: [0.06, -0.28, 0.2], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: s3-c, parent: s3-b,
+       rest: {translation: [0.02, -0.32, 0.14], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: s4-a, parent: mantle-base,
+       rest: {translation: [-0.1, -0.04, 0.32], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: s4-b, parent: s4-a,
+       rest: {translation: [-0.06, -0.28, 0.2], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: s4-c, parent: s4-b,
+       rest: {translation: [-0.02, -0.32, 0.14], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+  chains:
+    - {name: mantle, bones: [mantle-base, mantle-mid, mantle-crown]}
+    - {name: stalk, bones: [stalk-1, stalk-2]}
+    - {name: streamer-1, bones: [s1-a, s1-b, s1-c]}
+    - {name: streamer-2, bones: [s2-a, s2-b, s2-c]}
+    - {name: streamer-3, bones: [s3-a, s3-b, s3-c]}
+    - {name: streamer-4, bones: [s4-a, s4-b, s4-c]}
+
+surfaces:
+  - name: mantle-dome
+    mode: sweep
+    kind: torso-shell
+    bones: [mantle-base, mantle-mid, mantle-crown]
+    rings: 12
+    segments: 16
+    radius: [0.36, 0.44, 0.24]
+    blend: 0.3
+    modifiers:
+      taper: {start: 1.0, end: 0.9}
+      squash: [1.0, 1.02, 1.08]
+      radial_noise: {amplitude: 0.025, frequency: 5.0, seed: 27}
+    material: hide
+  - name: maw-ring
+    mode: sweep
+    kind: rigid-part
+    bones: [maw]
+    rigid_bone: maw
+    rings: 4
+    segments: 10
+    radius: {start: 0.14, end: 0.14}
+    modifiers:
+      squash: [1.0, 0.7, 1.0]
+    material: maw
+  - name: eye-left
+    mode: sweep
+    kind: rigid-part
+    bones: [eye-l]
+    rigid_bone: eye-l
+    rings: 4
+    segments: 8
+    radius: {start: 0.07, end: 0.07}
+    material: eye
+  - name: eye-right
+    mode: sweep
+    kind: rigid-part
+    bones: [eye-r]
+    rigid_bone: eye-r
+    rings: 4
+    segments: 8
+    radius: {start: 0.07, end: 0.07}
+    material: eye
+  - name: lure-orb
+    mode: sweep
+    kind: rigid-part
+    bones: [lure]
+    rigid_bone: lure
+    rings: 5
+    segments: 10
+    radius: {start: 0.11, end: 0.11}
+    material: lure
+  - name: streamer-1
+    mode: sweep
+    kind: limb-tube
+    bones: [s1-a, s1-b, s1-c]
+    rings: 10
+    segments: 7
+    radius: {start: 0.08, end: 0.012}
+    material: membrane
+  - name: streamer-2
+    mode: sweep
+    kind: limb-tube
+    bones: [s2-a, s2-b, s2-c]
+    rings: 10
+    segments: 7
+    radius: {start: 0.08, end: 0.012}
+    material: membrane
+  - name: streamer-3
+    mode: sweep
+    kind: limb-tube
+    bones: [s3-a, s3-b, s3-c]
+    rings: 10
+    segments: 7
+    radius: {start: 0.07, end: 0.01}
+    material: membrane
+  - name: streamer-4
+    mode: sweep
+    kind: limb-tube
+    bones: [s4-a, s4-b, s4-c]
+    rings: 10
+    segments: 7
+    radius: {start: 0.07, end: 0.01}
+    material: membrane
+
+materials:
+  - {name: hide, texture: leather, params: {seed: 88, grain-cells: 24,
+     base-color: "#2a2350", crease-color: "#0c0820"}, size: 256x256,
+     metallic: 0.0, roughness: 0.55}
+  - {name: membrane, texture: leather, params: {seed: 44, grain-cells: 18,
+     base-color: "#3a2a6a", crease-color: "#120a24"}, size: 128x128,
+     metallic: 0.0, roughness: 0.6}
+  - {name: maw, texture: dragon-scales, params: {seed: 31, scales: 9, rim-color: "#b48cff",
+     scale-light: "#5a2a8a", scale-dark: "#180828"}, size: 256x256,
+     metallic: 0.05, roughness: 0.4}
+  - {name: eye, texture: eye-iris, params: {sclera-color: "#0c0820", iris-color: "#c48cff",
+     pupil-color: "#080410", catchlight-color: "#e8d8ff", iris-radius: 0.13, pupil-radius: 0.05},
+     size: 128x128, metallic: 0.0, roughness: 0.16}
+  - {name: lure, texture: emissive-grid, params: {seed: 3, pitch: 4,
+     glow-color: "#8fffe0", deck-color: "#0a1420"}, size: 128x128,
+     metallic: 0.1, roughness: 0.3}
+
+clips:
+  - {name: idle, generator: breathe, duration: 1.8, loop: true,
+     params: {amplitude: 0.04, cycles: 1}}
+  - {name: locomotion, generator: swim, duration: 1.6, loop: true,
+     params: {amplitude: 0.18, cycles: 1.0, surge: 0.05, scull: 0.36}}
+  - name: attack
+    generator: telegraph-attack
+    ticks: 40
+    loop: false
+    params: {windup: 0.28, strike: 0.12, recovery: 0.26, reach: 0.8}
+    events:
+      - {name: impact, ticks: 26}
+  - {name: hurt, generator: recoil, duration: 0.35, loop: false,
+     params: {amplitude: 0.13, decay: 11.0}}
+  - {name: death, generator: death-collapse, duration: 1.0, loop: false,
+     params: {collapse: 0.9}}
+
+sockets:
+  - {name: lure, bone: lure, offset: [0, 0, -0.06]}
+  - {name: maw, bone: maw, offset: [0, 0, -0.1]}
+
+volumes:
+  - {name: mantle-hit, role: hit, center: [0, 0.9, 0.1], extents: [0.42, 0.4, 0.4]}
+  - {name: lure-weak, role: weak-point, center: [0, 0.96, -0.94],
+     extents: [0.12, 0.12, 0.12], bone: lure}

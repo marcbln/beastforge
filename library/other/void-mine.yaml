@@ -1,0 +1,138 @@
+meta:
+  name: void-mine
+  description: "A derelict orbital mine: a dark cellular-metal shell bristling with three gunmetal prongs, one angry red lens watching the gap between them."
+  category: other
+  medium: air
+  tags: [mine, machine, void, trap, emplacement, star-void]
+  author: canyon-strike
+  tested_with: "0.5.0"
+  version: "1.0.0"
+
+params:
+  - {name: shell-scale, type: float, default: 1.0, min: 0.6, max: 1.5, unit: ratio,
+     description: "Uniform shell and prong scale."}
+  - {name: seed, type: int, default: 3313, min: 0, max: 1000000,
+     description: "Deterministic noise seed."}
+
+budgets: {vertices: 12000, bones: 24, triangles: 30000, max_clip_ticks: 600}
+
+skeleton:
+  root: root
+  bones:
+    - {name: root, parent: null,
+       rest: {translation: [0, 0.55, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: shell, parent: root,
+       rest: {translation: [0, 0, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: prong-up, parent: shell,
+       rest: {translation: [0, 0.34, 0.04], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: prong-l, parent: shell,
+       rest: {translation: [0.32, -0.12, -0.1], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: prong-r, parent: shell,
+       rest: {translation: [-0.32, -0.12, -0.1], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: lens, parent: shell,
+       rest: {translation: [0, 0.02, -0.32], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: core, parent: shell,
+       rest: {translation: [0, 0, 0.12], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+  chains: []
+
+surfaces:
+  - name: shell-body
+    mode: sweep
+    kind: rigid-part
+    bones: [shell]
+    rigid_bone: shell
+    rings: 7
+    segments: 12
+    radius: {start: 0.32, end: 0.32}
+    modifiers:
+      squash: [1.0, 0.92, 1.06]
+      radial_noise: {amplitude: 0.03, frequency: 3.0, seed: 11}
+    material: shell
+  - name: prong-top
+    mode: sweep
+    kind: rigid-part
+    bones: [prong-up]
+    rigid_bone: prong-up
+    rings: 4
+    segments: 6
+    radius: {start: 0.1, end: 0.1}
+    modifiers:
+      squash: [0.32, 1.9, 0.32]
+    material: gunmetal
+  - name: prong-left
+    mode: sweep
+    kind: rigid-part
+    bones: [prong-l]
+    rigid_bone: prong-l
+    rings: 4
+    segments: 6
+    radius: {start: 0.1, end: 0.1}
+    modifiers:
+      squash: [1.8, 0.34, 0.34]
+    material: gunmetal
+  - name: prong-right
+    mode: sweep
+    kind: rigid-part
+    bones: [prong-r]
+    rigid_bone: prong-r
+    rings: 4
+    segments: 6
+    radius: {start: 0.1, end: 0.1}
+    modifiers:
+      squash: [1.8, 0.34, 0.34]
+    material: gunmetal
+  - name: lens-eye
+    mode: sweep
+    kind: rigid-part
+    bones: [lens]
+    rigid_bone: lens
+    rings: 4
+    segments: 10
+    radius: {start: 0.12, end: 0.12}
+    modifiers:
+      squash: [1.0, 1.0, 0.6]
+    material: lens
+  - name: charge-core
+    mode: sweep
+    kind: rigid-part
+    bones: [core]
+    rigid_bone: core
+    rings: 4
+    segments: 8
+    radius: {start: 0.14, end: 0.14}
+    material: shell
+
+materials:
+  - {name: shell, texture: cellular-metal, params: {seed: 45, cells: 10,
+     plate-color: "#3c3244", etch-dark: "#120a1a", etch-light: "#8fa8c8"}, size: 256x256,
+     metallic: 0.6, roughness: 0.4}
+  - {name: gunmetal, texture: brushed-steel, params: {seed: 19, grain: 22}, size: 128x128,
+     metallic: 0.8, roughness: 0.3}
+  - {name: lens, texture: eye-iris, params: {sclera-color: "#1a0604", iris-color: "#ff4a2a",
+     pupil-color: "#140402", catchlight-color: "#ffd8b0", iris-radius: 0.15, pupil-radius: 0.06},
+     size: 128x128, metallic: 0.0, roughness: 0.15}
+
+clips:
+  - {name: idle, generator: breathe, duration: 1.8, loop: true,
+     params: {amplitude: 0.02, cycles: 1}}
+  - {name: locomotion, generator: hover-bob, duration: 1.6, loop: true,
+     params: {amplitude: 0.05, cycles: 1}}
+  - name: attack
+    generator: telegraph-attack
+    ticks: 30
+    loop: false
+    params: {windup: 0.2, strike: 0.1, recovery: 0.18, reach: 0.3}
+    events:
+      - {name: impact, ticks: 20}
+  - {name: hurt, generator: recoil, duration: 0.3, loop: false,
+     params: {amplitude: 0.1, decay: 12.0}}
+  - {name: death, generator: death-collapse, duration: 0.8, loop: false,
+     params: {collapse: 0.95}}
+
+sockets:
+  - {name: lens, bone: lens, offset: [0, 0, -0.06]}
+
+volumes:
+  - {name: shell-hit, role: hit, center: [0, 0.55, 0], extents: [0.36, 0.34, 0.38]}
+  - {name: lens-weak, role: weak-point, center: [0, 0.57, -0.34],
+     extents: [0.11, 0.1, 0.1], bone: lens}

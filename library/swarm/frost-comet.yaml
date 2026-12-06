@@ -1,0 +1,156 @@
+meta:
+  name: frost-comet
+  description: "A splintered ice comet: a cracked frozen core with two shard fins and a crumbling tail of snow boulders dragging behind its fall."
+  category: swarm
+  medium: air
+  tags: [swarm, ice, comet, void, shard, star-void]
+  author: canyon-strike
+  tested_with: "0.5.0"
+  version: "1.0.0"
+
+params:
+  - {name: core-scale, type: float, default: 1.0, min: 0.6, max: 1.6, unit: ratio,
+     description: "Uniform core and tail scale."}
+  - {name: seed, type: int, default: 7707, min: 0, max: 1000000,
+     description: "Deterministic noise seed."}
+
+budgets: {vertices: 14000, bones: 32, triangles: 35000, max_clip_ticks: 600}
+
+skeleton:
+  root: root
+  bones:
+    - {name: root, parent: null,
+       rest: {translation: [0, 0.55, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: core, parent: root,
+       rest: {translation: [0, 0, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: tail-1, parent: root,
+       rest: {translation: [0.05, 0.02, 0.42], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: tail-2, parent: tail-1,
+       rest: {translation: [-0.11, -0.07, 0.32], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: tail-3, parent: tail-2,
+       rest: {translation: [0.1, 0.11, 0.28], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: fin-l, parent: core,
+       rest: {translation: [0.3, 0.04, 0.08], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: fin-r, parent: core,
+       rest: {translation: [-0.3, 0.04, 0.08], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+    - {name: heart, parent: core,
+       rest: {translation: [0, 0.0, -0.26], rotation: [0, 0, 0, 1], scale: [1, 1, 1]}}
+  chains:
+    - {name: tail, bones: [tail-1, tail-2, tail-3]}
+
+surfaces:
+  - name: ice-core
+    mode: sweep
+    kind: rigid-part
+    bones: [core]
+    rigid_bone: core
+    rings: 7
+    segments: 12
+    radius: {start: 0.34, end: 0.34}
+    modifiers:
+      squash: [1.0, 0.88, 1.12]
+      radial_noise: {amplitude: 0.06, frequency: 4.0, seed: 17}
+    material: ice
+  - name: tail-boulder-1
+    mode: sweep
+    kind: rigid-part
+    bones: [tail-1]
+    rigid_bone: tail-1
+    rings: 6
+    segments: 9
+    radius: {start: 0.2, end: 0.2}
+    modifiers:
+      squash: [1.0, 0.82, 1.0]
+      radial_noise: {amplitude: 0.05, frequency: 5.0, seed: 23}
+    material: ice
+  - name: tail-boulder-2
+    mode: sweep
+    kind: rigid-part
+    bones: [tail-2]
+    rigid_bone: tail-2
+    rings: 5
+    segments: 8
+    radius: {start: 0.15, end: 0.15}
+    modifiers:
+      radial_noise: {amplitude: 0.05, frequency: 6.0, seed: 31}
+    material: ice
+  - name: tail-boulder-3
+    mode: sweep
+    kind: rigid-part
+    bones: [tail-3]
+    rigid_bone: tail-3
+    rings: 5
+    segments: 8
+    radius: {start: 0.1, end: 0.1}
+    modifiers:
+      radial_noise: {amplitude: 0.04, frequency: 7.0, seed: 41}
+    material: ice
+  - name: fin-left
+    mode: sweep
+    kind: rigid-part
+    bones: [fin-l]
+    rigid_bone: fin-l
+    rings: 4
+    segments: 6
+    radius: {start: 0.16, end: 0.16}
+    modifiers:
+      squash: [1.35, 0.3, 0.9]
+    material: frost
+  - name: fin-right
+    mode: sweep
+    kind: rigid-part
+    bones: [fin-r]
+    rigid_bone: fin-r
+    rings: 4
+    segments: 6
+    radius: {start: 0.16, end: 0.16}
+    modifiers:
+      squash: [1.35, 0.3, 0.9]
+    material: frost
+  - name: heart-knot
+    mode: sweep
+    kind: rigid-part
+    bones: [heart]
+    rigid_bone: heart
+    rings: 4
+    segments: 8
+    radius: {start: 0.1, end: 0.1}
+    modifiers:
+      squash: [1.0, 0.9, 1.0]
+    material: heart
+
+materials:
+  - {name: ice, texture: marble-veined, params: {seed: 912, vein-scale: 5, flow: 0.3,
+     body-color: "#9fc8e8", vein-color: "#274a78"}, size: 256x256,
+     metallic: 0.1, roughness: 0.34}
+  - {name: frost, texture: cellular-metal, params: {seed: 12, cells: 9,
+     plate-color: "#4a6280", etch-dark: "#0e1a2a", etch-light: "#cfe4ff"}, size: 128x128,
+     metallic: 0.45, roughness: 0.42}
+  - {name: heart, texture: eye-iris, params: {sclera-color: "#0a1422", iris-color: "#9fd8ff",
+     pupil-color: "#040810", catchlight-color: "#eaf6ff", iris-radius: 0.16, pupil-radius: 0.05},
+     size: 128x128, metallic: 0.0, roughness: 0.18}
+
+clips:
+  - {name: idle, generator: breathe, duration: 1.5, loop: true,
+     params: {amplitude: 0.03, cycles: 1}}
+  - {name: locomotion, generator: hover-bob, duration: 1.1, loop: true,
+     params: {amplitude: 0.08, cycles: 1}}
+  - name: attack
+    generator: telegraph-attack
+    ticks: 22
+    loop: false
+    params: {windup: 0.14, strike: 0.08, recovery: 0.1, reach: 0.35}
+    events:
+      - {name: impact, ticks: 14}
+  - {name: hurt, generator: recoil, duration: 0.3, loop: false,
+     params: {amplitude: 0.12, decay: 12.0}}
+  - {name: death, generator: death-collapse, duration: 0.7, loop: false,
+     params: {collapse: 0.9}}
+
+sockets:
+  - {name: heart, bone: heart, offset: [0, 0, -0.05]}
+
+volumes:
+  - {name: core-hit, role: hit, center: [0, 0.55, 0.12], extents: [0.4, 0.36, 0.44]}
+  - {name: heart-weak, role: weak-point, center: [0, 0.55, -0.26],
+     extents: [0.12, 0.11, 0.12], bone: heart}

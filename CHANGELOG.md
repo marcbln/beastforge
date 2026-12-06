@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Star Void bestiary (canyon-strike).** Three gameplay recipes for the
+  eighth Canyon Strike sector: `swarm/frost-comet` (cracked ice core, shard
+  fins, crumbling snow-boulder tail), `swarm/star-wraith` (indigo angler
+  mantle, four cold streamers, emissive-grid lure orb) and `other/void-mine`
+  (cellular-metal shell, three gunmetal prongs, red watch-lens). All `air`
+  medium, five-clip sets, one hit volume plus one manifest weak point each;
+  baked into canyon-strike-3d with the 0.5.0 tool.
 - **Composable object library (006).** Objects can be composed from versioned
   library objects. An optional `object:` block declares `origin`, `up`,
   `forward`, `unit`, `bounds` and the ordered `subobjects[]` primitive list;
